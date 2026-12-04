@@ -4,13 +4,14 @@ import struct
 from v100_group_font import FONTS, group_font
 from v100_group_touch import sender_ui_address
 from v100_receiver_f import RECEIVERS
-from v100_sender_power import MOUNT_FONTS, native_power_draw
+from v100_sender_power import native_power_draw
 
 
 SENDER_MENU_STATE = 0x1000FFD0
 SENDER_MENU_MAGIC = 0x5343524C
 SENDER_SET_HELD = 0x1000FFD8
 SENDER_DRAG_TARGET = 0x1000FFDC
+SENDER_DRAG_OCCURRED = 0x1000FFE0
 
 
 @dataclass(frozen=True)
@@ -78,13 +79,11 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
     palette = struct.unpack_from("<I", image.original, palette_literal - image.base)[0]
     assert 0x20000000 <= palette < 0x20001000
     make_tile = target(rx_tiles + 0x16, "bl")
-    make_label = target(rx_tiles + 0x60, "bl")
     assert make_tile == target(sender.row_loop + 0x1a, "bl")
     stock_power_controls = int(target(sender.row_loop + 0xce, "bl"), 16) - image.base
     make_slider = target(stock_power_controls + 0x1e, "bl")
     create_slider = target(int(make_slider, 16) - image.base + 0xe, "bl")
     create_object = target(int(make_tile, 16) - image.base + 0x12, "bl")
-    value_font = MOUNT_FONTS[mount][2]
     load_direct = 0x3704a + sender.ui_shift
     load_animated = {"C": 0x405de, "N": 0x3fe2e, "S": 0x407a6, "F": 0x4074e, "O": 0x3fbda}[mount]
     leave_sender = {"C": 0x14ec4, "N": 0x142bc, "S": 0x15184, "F": 0x15030, "O": 0x143e4}[mount]
@@ -110,11 +109,6 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
     extra_rows = extra_letters + 10
     row_count = stock_rows + extra_rows
     e_font = FONTS[mount][1]
-    letter_e_setup = "" if mount == "C" else f"""
-        cmp r5, #0
-        it eq
-        ldreq r1, ={e_font:#x}
-    """
     e_state = "" if mount == "C" else f"""
         cbnz r0, state_high
         ldr r0, ={sender.group_mode + 5:#x}
@@ -367,42 +361,25 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         movs r1, #0
         movs r2, #0
         bl {ui(0x35f80)}
+        @ The row renderer paints the border. Keep its width for layout.
         mov r0, r6
-        bl numeric_border
+        movs r1, #2
+        movs r2, #0
+        bl {ui(0x35e7a)}
         mov r0, r6
-        movs r2, #4
-        bl attach_number
-        mov r0, r6
-        movs r2, #5
-        bl attach_number
-        mov r0, r6
-        movs r2, #6
-        bl attach_number
+        adr.w r1, numeric_row_event
+        adds r1, #1
+        movs r2, #0
+        mov r3, r5
+        bl {ui(0x3178c)}
         mov r0, r4
         movs r1, #0
         bl {ui(0x32c54)}
         bl {ui(0x32e1c)}
-        cbz r0, create_labels
+        cbz r0, create_power_slider
         mov r1, r6
         bl {focus_add}
-    create_labels:
-        ldr r1, ={font:#x}
-        {letter_e_setup}
-        movw ip, #0xce59
-        mvn r2, #3
-        movs r3, #11
-        bl number_label
-        cmp r5, #{extra_letters}
-        ite lo
-        addlo.w r2, r5, #{0x47 - extra_letters}
-        addhs.w r2, r5, #{0x30 - extra_letters}
-        adr.w r1, group_fmt
-        bl {ui(0x30ce6)}
-        ldr r1, ={value_font:#x}
-        movw ip, #0xffff
-        movs r2, #190
-        movs r3, #11
-        bl number_label
+    create_power_slider:
         @ Register only the row as a wheel focus target. Suppress the
         @ stock slider class's automatic group membership at construction.
         bl {ui(0x2e348)}
@@ -454,18 +431,6 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         adr.w r1, numeric_power_input
         adds r1, #1
         movs r2, #0
-        mov r3, r5
-        bl {ui(0x3178c)}
-        mov r0, r6
-        adr.w r1, draw_number_power
-        adds r1, #1
-        movs r2, #0x16
-        mov r3, r5
-        bl {ui(0x3178c)}
-        mov r0, r6
-        adr.w r1, group_color_mark
-        adds r1, #1
-        movs r2, #0x16
         mov r3, r5
         bl {ui(0x3178c)}
         mov r0, r6
@@ -521,50 +486,27 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         add sp, #68
         pop {{r4-r7,pc}}
 
-    {native_power_draw(mount, SENDER_DRAG_TARGET)}
-
-    number_label:
+    {native_power_draw(mount, SENDER_DRAG_TARGET, (font, e_font), extra_letters)}
+    numeric_row_event:
+        ldrb r1, [r0,#8]
+        cmp r1, #0x16
+        beq row_paint
+        subs r1, #4
+        cmp r1, #2
+        bls numeric_event
+        bx lr
+    row_paint:
         push {{r4,lr}}
-        sub sp, #16
-        strd r1, ip, [sp]
-        adr.w r0, blank_text
-        str r0, [sp,#8]
-        mov r0, r6
-        movs r1, #1
-        bl {make_label}
-        add sp, #16
-        pop {{r4,pc}}
-
-    attach_number:
-        adr.w r1, numeric_event
-        adds r1, #1
-        mov r3, r5
-        b.w {ui(0x3178c)}
+        mov r4, r0
+        bl draw_number_power
+        mov r0, r4
+        pop.w {{r4,lr}}
+        b.w group_color_mark
 
     get_number:
         add.w r1, r0, #{stock_rows}
         mov r0, r4
         b.w {ui(0x32c54)}
-
-    numeric_border:
-        push {{r4,lr}}
-        mov r4, r0
-        movs r1, #2
-        movs r2, #0
-        bl {ui(0x35e7a)}
-        mov r0, r4
-        movw r1, #0x2945
-        movs r2, #0
-        bl {ui(0x35e58)}
-        mov r0, r4
-        movw r1, #0xffff
-        movs r2, #2
-        bl {ui(0x35e58)}
-        mov r0, r4
-        movw r1, #0xfce1
-        movs r2, #10
-        pop.w {{r4,lr}}
-        b.w {ui(0x35e58)}
 
     added_group_state:
         {e_state}
@@ -646,14 +588,31 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         ldr r1, ={SENDER_DRAG_TARGET:#x}
         movs r2, #0
         str r2, [r1]
+        ldr r1, ={SENDER_DRAG_OCCURRED:#x}
+        strb r2, [r1]
         bx lr
 
+    numeric_power_released:
+        ldr r2, [r0,#4]
+        ldr r1, ={SENDER_DRAG_TARGET:#x}
+        ldr r3, [r1]
+        cmp r2, r3
+        it ne
+        bxne lr
+        movs r3, #0
+        str r3, [r1]
+        ldr r0, [r2,#4]
+        b.w {invalidate_screen}
     numeric_power_input:
         ldrb r1, [r0,#8]
         cmp r1, #0x1c
         beq.w numeric_event
         cmp r1, #1
         beq numeric_power_pressed
+        cmp r1, #3
+        beq numeric_power_released
+        cmp r1, #8
+        beq numeric_power_released
         cmp r1, #4
         it ne
         bxne lr
@@ -661,14 +620,10 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         @ The stock-width hit area handles drag under the power readout.
         @ A short tap changes mode only if the slider never handled a drag.
         push.w {{r4-r8,lr}}
-        ldr r2, [r0,#4]
-        ldr r1, ={SENDER_DRAG_TARGET:#x}
-        ldr r3, [r1]
-        cmp r2, r3
-        itt eq
-        moveq r3, #0
-        streq r3, [r1]
-        beq number_done
+        ldr r1, ={SENDER_DRAG_OCCURRED:#x}
+        ldrb r1, [r1]
+        cmp r1, #0
+        bne.w number_done
         ldr r2, [r0,#0x10]
         cmp r2, #0
         beq number_done
@@ -720,6 +675,9 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
     number_slide:
         ldr r0, ={SENDER_DRAG_TARGET:#x}
         str r5, [r0]
+        ldr r0, ={SENDER_DRAG_OCCURRED:#x}
+        movs r1, #1
+        strb r1, [r0]
         ldrb r0, [r7]
         cmp r0, #1
         bne number_done
@@ -827,34 +785,13 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         itt hi
         movhi r6, #80
         strbhi r6, [r1]
-        mov r0, r4
-        movs r1, #0
-        bl {ui(0x32c54)}
-        ldrb r2, [r7]
-        cmp r2, #1
-        ite eq
-        moveq r2, #255
-        movne r2, #127
-        movs r1, #0x56
-        movs r3, #0
-        bl {ui(0x3597a)}
-        mov r0, r4
-        movs r1, #1
-        bl {ui(0x32c54)}
         ldrb r1, [r7]
         cmp r1, #1
-        bne number_off
-        adr.w r1, blank_text
-        bl {ui(0x30ce6)}
-        rsb.w r6, r6, #100
-        b number_bar
-    number_off:
-        adr.w r1, off_text
-        bl {ui(0x30ce6)}
-        movs r6, #0
-    number_bar:
+        ite eq
+        rsbeq.w r6, r6, #100
+        movne r6, #0
         mov r0, r4
-        movs r1, #2
+        movs r1, #0
         bl {ui(0x32c54)}
         ldr r1, =0x2000005a
         ldrb r1, [r1]
@@ -876,9 +813,6 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         add sp, #4
         pop {{r4-r7,pc}}
 
-    off_text:
-        .asciz "OFF"
-    .align 1
 
     bar_value:
         push {{r4-r6,lr}}
@@ -1062,11 +996,6 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         movs r0, #0
         pop.w {{r4-r8,pc}}
     .align 2
-    group_fmt:
-        .asciz "%c"
-    blank_text:
-        .asciz ""
-    .align 2
     thirds:
         .byte 0,3,7,10,13,17,20,23,27,30,33,37,40,43,47,50
         .byte 53,57,60,63,67,70,73,77,80,83,87,90,93,97,100
@@ -1083,3 +1012,39 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
     for at, entry in ((sender.encoder_positive, start + 8), (sender.encoder_negative, start + 12)):
         assert image.instruction(at + 2).op_str == "r0, [r0]"
         image.jump(at, entry, "Route encoder edits exclusively to the focused added row")
+
+    # Zoom opens on top of the live Sender screen. Its close handler
+    # rebuilds the stock focus group without reconstructing this list.
+    restore_focus = sender.focus_call + 0xe
+    assert target(restore_focus, "b.w") == focus_add
+    at = image.inject(f"""
+        push {{r4-r8,lr}}
+        mov r4, r0
+        bl {focus_add}
+        ldr r0, ={sender.list_root:#x}
+        ldr r5, [r0]
+        cbz r5, restored
+        mov r0, r5
+        bl {ui(0x3450c)}
+        cbz r0, restored
+        movs r6, #{stock_rows}
+    restore_row:
+        mov r0, r5
+        mov r1, r6
+        bl {ui(0x32c54)}
+        movs r7, r0
+        beq restored
+        bl {ui(0x32e1c)}
+        cmp r0, r4
+        beq next_row
+        mov r0, r4
+        mov r1, r7
+        bl {focus_add}
+    next_row:
+        adds r6, #1
+        cmp r6, #{row_count}
+        blo restore_row
+    restored:
+        pop {{r4-r8,pc}}
+    """, "Restore the existing Sender rows to the native focus group after a modal")
+    image.jump(restore_focus, at, "Restore Sender focus after the native modal closes")

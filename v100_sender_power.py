@@ -9,11 +9,80 @@ MOUNT_FONTS = {
 }
 
 
-def native_power_draw(mount: str, drag_target: int) -> str:
+def native_power_draw(mount: str, drag_target: int, caption_fonts=None, extra_letters: int = 2) -> str:
     """Return Thumb-2 assembly fragment defining ``draw_number_power`` for *mount*."""
     if mount not in MOUNT_FONTS:
         raise ValueError(f"Unsupported V100 mount: {mount!r}")
     num_font, slash_font, denom_font, icon_font = MOUNT_FONTS[mount]
+    keep_group_index = ""
+    paint_captions = ""
+    caption_glyph = ""
+    if caption_fonts is not None:
+        group_font, e_font = caption_fonts
+        keep_group_index = "mov r10, r0"
+        e_font_select = "" if extra_letters < 2 else f"""
+    cmp r10, #0
+    it eq
+    ldreq r0, ={e_font:#x}"""
+        paint_captions = f"""
+    /* Draw the former label objects at their native glyph origins. */
+    movs r0, #0
+    str r0, [sp, #0]
+    str r0, [sp, #16]
+    str r0, [sp, #20]
+    str r0, [sp, #24]
+    str r0, [sp, #28]
+    mvn r0, #0
+    str r0, [sp, #4]
+    str r0, [sp, #8]
+    movw r0, #0xce59
+    str r0, [sp, #12]
+    movs r0, #127
+    cmp r9, #1
+    it eq
+    moveq r0, #255
+    strb r0, [sp, #26]
+    movw r0, #0x0401
+    strh r0, [sp, #28]
+    add r0, r8, #23
+    strh r0, [sp, #34]
+    ldr r0, ={group_font:#x}{e_font_select}
+    str r0, [sp, #0]
+    cmp r10, #{extra_letters}
+    ite lo
+    addlo r3, r10, #{0x47 - extra_letters}
+    addhs r3, r10, #{0x30 - extra_letters}
+    add r0, r7, #14
+    bl .Lcaption_glyph
+
+    cmp r9, #1
+    beq .Lmanual_caption_done
+    ldr r0, ={denom_font:#x}
+    str r0, [sp, #0]
+    movw r0, #0xffff
+    strh r0, [sp, #12]
+    movs r0, #255
+    strb r0, [sp, #26]
+    add r0, r7, #208
+    movs r3, #0x4f         /* O */
+    bl .Lcaption_glyph
+    add r0, r7, #240
+    movs r3, #0x46         /* F */
+    bl .Lcaption_glyph
+    add r0, r7, #266
+    movs r3, #0x46         /* F */
+    bl .Lcaption_glyph
+.Lmanual_caption_done:
+        """
+        caption_glyph = """
+.Lcaption_glyph:
+    strh r0, [sp, #32]
+    mov r0, r5
+    mov r1, sp
+    add r2, sp, #32
+    ldr ip, [r5, #0x20]
+    bx ip
+        """
     return f"""
 .align 2
 draw_number_power:
@@ -23,6 +92,7 @@ draw_number_power:
     ldr r4, [r0, #0x4]          /* target obj */
     ldr r5, [r0, #0x10]         /* draw_ctx */
     ldr r0, [r0, #0xc]          /* user_data = extra group index */
+    {keep_group_index}
     bl added_group_state        /* r0 = mode ptr, r1 = power ptr */
 
     ldrb r9, [r0]               /* r9 = mode (1 = M, else OFF) */
@@ -69,6 +139,7 @@ draw_number_power:
     movw ip, #0x2945
     bl .Ldraw_rect
 
+    {paint_captions}
     /* OFF mode: no +/-, no rail, no manual fraction */
     cmp r9, #1
     bne .Ldone
@@ -302,6 +373,7 @@ draw_number_power:
     add sp, sp, #44
     pop {{r4-r11, pc}}
 
+    {caption_glyph}
 /* Shared native draw_rect helper:
  *   r0..r3 = x1, y1, x2, y2
  *   r5     = draw_ctx

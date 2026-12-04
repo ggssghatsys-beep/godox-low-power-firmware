@@ -144,3 +144,45 @@ def add_group_touch(image, mount, confirm_sender_row):
     """
     at = image.inject(source, "Tap the original Sender group badges to change flash mode")
     image.change(finish, image.assemble(finish, f"bl {image.addr(at)}"), "Register native group badge taps")
+
+    # The stock encoder handler toggles CHECKED. Touch enters LVGL
+    # editing without setting CHECKED, so SET must recognize either.
+    set_check = {
+        "C": (0x13b92, 0x0803c544, 0x20000a2c, 0x20001600),
+        "N": (0x12f64, 0x0803bd70, 0x200009f0, 0x200015c4),
+        "S": (0x13e2c, 0x0803c690, 0x20000a30, 0x20001604),
+        "F": (0x13cfe, 0x0803c620, 0x200009e0, 0x200015b4),
+        "O": (0x130b2, 0x0803bb24, 0x20000a2c, 0x20001600),
+    }[mount]
+    check_state, native_check_addr, encoder, stock_list = set_check
+    native_check = image.instruction(check_state)
+    assert (native_check.mnemonic, native_check.op_str) == ("bl", f"#{native_check_addr:#x}")
+    at = image.inject(f"""
+        push {{r4-r6,lr}}
+        bl {native_check_addr:#x}
+        mov r6, r0
+        ldr r0, ={encoder:#x}
+        ldr r0, [r0]
+        cmp r4, r0
+        bne checked
+        ldr r0, ={stock_list:#x}
+        ldr r0, [r0]
+        ldr r1, [r5,#4]
+        cmp r0, r1
+        bne checked
+        mov r0, r5
+        bl {ui(0x32e1c)}
+        movs r4, r0
+        beq checked
+        bl {ui(0x2e354)}
+        cbz r0, checked
+        movs r6, #1
+        mov r0, r4
+        movs r1, #0
+        bl {ui(0x2e508)}
+    checked:
+        mov r0, r6
+        pop {{r4-r6,pc}}
+    """, "SET recognizes a native Sender row already editing after a touch")
+    image.change(check_state, image.assemble(check_state, f"bl {image.addr(at)}"),
+                 "Exit native Sender editing with one SET press")
