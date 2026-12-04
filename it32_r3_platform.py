@@ -1,6 +1,8 @@
 from pathlib import Path
 import struct
 
+from it32_center_touch import install_it32_center_touch
+
 from firmware_work import Image
 
 
@@ -81,11 +83,56 @@ def patch_display(img):
 
 
 def patch_group_touch(img, badge_target, edit_outline):
+    confirm_row = img.inject("""
+        push {r4-r6,lr}
+        mov r4, r0
+        bl 0x804cd88
+        cbz r0, confirm_done
+        mov r5, r0
+        bl 0x804854c
+        cmp r0, r4
+        beq confirm_target
+        ldr r1, =0x20000b1a
+        movs r2, #0
+        strb r2, [r1]
+        mov r0, r5
+        movs r1, #0
+        bl 0x80486f4
+    confirm_target:
+        mov r0, r4
+        bl 0x804842c
+        mov r0, r4
+        movs r1, #6
+        bl 0x804b806
+        mov r0, r5
+        movs r1, #1
+        bl 0x80486f4
+    confirm_done:
+        pop {r4-r6,pc}
+    """, "Confirm a sender row and leave the previous row's edit state")
+    touch_action = img.inject(f"""
+        push {{r4,lr}}
+        mov r4, r0
+        bl 0x804cd88
+        cbz r0, touch_done
+        bl 0x804854c
+        cmp r0, r4
+        bne touch_select
+        movs r0, #1
+        pop {{r4,pc}}
+    touch_select:
+        mov r0, r4
+        bl {img.addr(confirm_row)}
+    touch_done:
+        movs r0, #0
+        pop {{r4,pc}}
+    """, "Select another sender row or request a mode change on the current row")
+
     # Enter the stock main Gr long-press mode update with the selected row.
     # Keep its call frame, accessory limits, display refresh and send path.
-    callback = img.inject("""
-        push {r0,lr}
-        push.w {r0,r4-r11,lr}
+    callback = img.inject(f"""
+        push {{r0,lr}}
+        push.w {{r0,r4-r11,lr}}
         ldr r1, [r0,#12]
         cmp r1, #4
         bhs ignore
@@ -99,16 +146,10 @@ def patch_group_touch(img, badge_target, edit_outline):
         beq ignore
         ldr r8, =0x20000aea
         strb r1, [r8]
-        @ The current group may have been chosen by touch, SET or encoder.
-        @ Its LVGL focus suffices, independently of the edit/outline state.
         ldr r0, =0x200019ec
-        ldr.w r4, [r0,r1,lsl #2]
-        mov r0, r4
-        bl 0x804cd88
+        ldr.w r0, [r0,r1,lsl #2]
+        bl {img.addr(touch_action)}
         cbz r0, ignore
-        bl 0x804854c
-        cmp r0, r4
-        bne select_only
         movs r4, #0xff
         ldr r7, =0x20000da4
         mov.w r11, #1
@@ -117,42 +158,23 @@ def patch_group_touch(img, badge_target, edit_outline):
         adds r0, #1
         str r0, [sp,#36]
         b.w 0x8025d4a
-    select_only:
-        pop.w {r3,r4-r11,lr}
-        b finish_badge
     ignore:
-        pop.w {r3,r4-r11,lr}
-        pop {r0,pc}
+        pop.w {{r3,r4-r11,lr}}
+        pop {{r0,pc}}
     finish_badge:
         @ The stock mode change clears the key-focus state. Confirm the
         @ tapped row after the release and clear the previous edit.
-        push {r4,r5}
-        ldr r0, [sp,#8]
+        ldr r0, [sp]
         ldr r1, [r0,#12]
-        ldr r0, =0x200019e8
-        adds r0, #4
-        ldr.w r4, [r0,r1,lsl #2]
-        mov r0, r4
-        bl 0x804cd88
-        cbz r0, badge_done
-        mov r5, r0
-        movs r1, #0
-        bl 0x80486f4
-        mov r0, r4
-        bl 0x804842c
-        mov r0, r4
-        movs r1, #6
-        bl 0x804b806
-        mov r0, r5
-        movs r1, #1
-        bl 0x80486f4
-    badge_done:
-        pop {r4,r5}
-        pop {r0,pc}
+        ldr r0, =0x200019ec
+        ldr.w r0, [r0,r1,lsl #2]
+        bl {img.addr(confirm_row)}
+        pop {{r0,pc}}
     """, "Select a native Gr row first and cycle its mode on subsequent taps")
 
-    # The full group name pane receives short taps. The added rows register
-    # their own handler because their mode and browse actions differ.
+    bind_center, eligible = install_it32_center_touch(img, callback)
+
+    # Register the stock records' mode adapter on the original group names.
     register = img.inject(f"""
         push.w {{r0-r4,lr}}
         cmp r4, #4
@@ -166,6 +188,12 @@ def patch_group_touch(img, badge_target, edit_outline):
         movs r2, #4
         mov r3, r4
         bl 0x804b6f0
+        ldr r0, =0x200019e8
+        rsb r1, r4, r4, lsl #3
+        add.w r0, r0, r1, lsl #2
+        ldr r0, [r0,#0x64]
+        mov r1, r4
+        bl {img.addr(bind_center)}
     done:
         pop.w {{r0-r4,lr}}
         b.w 0x804fed8
@@ -174,6 +202,7 @@ def patch_group_touch(img, badge_target, edit_outline):
     assert img.instruction(at).mnemonic == "bl"
     assert img.instruction(at).op_str == "#0x804fed8"
     img.change(at, img.assemble(at, f"bl {img.addr(register)}"), "Register native Gr badge touch during row construction")
+    return bind_center, eligible, touch_action, confirm_row
 
 
 def patch_sender_d_link(img):

@@ -2,8 +2,14 @@
 from dataclasses import dataclass
 import struct
 from v100_group_font import FONTS, group_font
-from v100_group_touch import confirm_sender_row, sender_ui_address
+from v100_group_touch import sender_ui_address
 from v100_receiver_f import RECEIVERS
+from v100_sender_power import MOUNT_FONTS, native_power_draw
+
+
+SENDER_MENU_STATE = 0x1000FFD0
+SENDER_MENU_MAGIC = 0x5343524C
+SENDER_SET_HELD = 0x1000FFD8
 
 
 @dataclass(frozen=True)
@@ -50,7 +56,7 @@ SENDERS = {
 }
 
 
-def add_sender_rows(image, mount, step):
+def add_sender_rows(image, mount, step, confirm_sender_row):
     sender = SENDERS[mount]
     addr = image.addr
     font, _ = group_font(image, mount, sender.ui_shift)
@@ -77,8 +83,7 @@ def add_sender_rows(image, mount, step):
     make_slider = target(stock_power_controls + 0x1e, "bl")
     create_slider = target(int(make_slider, 16) - image.base + 0xe, "bl")
     create_object = target(int(make_tile, 16) - image.base + 0x12, "bl")
-    value_font = {"C": 0x0805ad94, "N": 0x0805a28c, "S": 0x0805ad10,
-                  "F": 0x0805ad80, "O": 0x0805a03c}[mount]
+    value_font = MOUNT_FONTS[mount][2]
     load_direct = 0x3704a + sender.ui_shift
     load_animated = {"C": 0x405de, "N": 0x3fe2e, "S": 0x407a6, "F": 0x4074e, "O": 0x3fbda}[mount]
     leave_sender = {"C": 0x14ec4, "N": 0x142bc, "S": 0x15184, "F": 0x15030, "O": 0x143e4}[mount]
@@ -86,6 +91,8 @@ def add_sender_rows(image, mount, step):
     assert invalidate_screen == target(load_animated, "b.w") == ui(0x343f0)
     prepare_transition = target(leave_sender, "bl")
     assert prepare_transition == ui(0x2e3d0)
+    assert image.instruction(leave_sender - 0x1c).op_str == "r6, r0"
+    assert image.instruction(0x358aa + sender.ui_shift).op_str == "r0, [r2, #0x12]"
     continuation = image.instruction(sender.periodic_end)
     assert continuation.mnemonic == "ldr" and continuation.size == 2
     stock_wireless_rows = 5 if mount == "C" else 4
@@ -171,7 +178,7 @@ def add_sender_rows(image, mount, step):
     strip_after_load:
         @ The native transition releases the previous screen before this
         @ invalidate call. Keep the extra buttons out of the overlap peak.
-        push {{r4-r6,lr}}
+        push {{r3-r8,r12,lr}}
         mov r5, r0
         ldr r0, ={sender.screen:#x}
         ldrb r0, [r0]
@@ -194,34 +201,126 @@ def add_sender_rows(image, mount, step):
         movs r0, #0
         bl get_number
         cbnz r0, strip_ready
+        movs r6, #0
+    clear_stock_slider_gesture:
+        movs r1, #28
+        mul r0, r6, r1
+        adds r0, #0x78
+        ldr r1, ={sender.list_root:#x}
+        ldr r0, [r1, r0]
+        cbz r0, next_stock_slider
+        mov.w r1, #0x8000
+        bl {ui(0x32152)}
+    next_stock_slider:
+        adds r6, #1
+        cmp r6, #5
+        blo clear_stock_slider_gesture
         bl build_numeric_rows
+        ldr r0, ={SENDER_MENU_STATE:#x}
+        ldr r1, [r0]
+        ldr r2, ={SENDER_MENU_MAGIC:#x}
+        cmp r1, r2
+        bne strip_ready
+        movs r1, #0
+        str r1, [r0]
+        ldrb r6, [r0, #4]
+        cmp r6, #{row_count}
+        bhs strip_ready
+        ldrb r7, [r0, #5]
+        ldrsh r8, [r0, #6]
+        mov r0, r4
+        mov r1, r6
+        bl {ui(0x32c54)}
+        cbz r0, strip_ready
+        mov r6, r0
+        bl {ui(0x2e240)}
+        mov r0, r6
+        bl {ui(0x32e1c)}
+        cbz r0, strip_ready
+        mov r1, r7
+        bl {ui(0x2e508)}
+        mov r0, r4
+        mov r1, r8
+        movs r2, #0
+        bl {ui(0x35898)}
     strip_ready:
         mov r0, r5
-        pop.w {{r4-r6,lr}}
+        pop.w {{r3-r8,r12,lr}}
         b.w {invalidate_screen}
 
     strip_before_leave:
         @ The role transition has passed its early exits. Release the
         @ extra controls before the destination and old screen coexist.
-        push {{r0-r6,lr}}
+        push {{r0-r8,lr}}
         ldr r0, ={sender.screen:#x}
         ldrb r0, [r0]
         cmp r0, #1
-        bne leave_ready
+        bne leaving_another_screen
         ldr r0, ={sender.list_root:#x}
         ldr r4, [r0]
-        cbz r4, leave_ready
+        cbz r4, clear_saved_without_list
         mov r0, r4
         bl {ui(0x3450c)}
-        cbz r0, leave_ready
+        cbz r0, clear_saved_without_list
+        cmp r6, #5
+        bne clear_saved_focus
+        movs r8, #0
+        ldr r0, [r4, #8]
+        cbz r0, capture_focus
+        ldrsh r8, [r0, #0x12]
+        rsbs r8, r8, #0
+    capture_focus:
+        mov r0, r4
+        movs r1, #0
+        bl {ui(0x32c54)}
+        cbz r0, clear_saved_focus
+        bl {ui(0x32e1c)}
+        cbz r0, clear_saved_focus
+        mov r5, r0
+        bl {ui(0x2e360)}
+        movs r6, r0
+        beq clear_saved_focus
+        movs r7, #0
+    find_focused_row:
+        mov r0, r4
+        mov r1, r7
+        bl {ui(0x32c54)}
+        cmp r0, r6
+        beq save_focused_row
+        adds r7, #1
+        cmp r7, #{row_count}
+        blo find_focused_row
+    clear_saved_focus:
+        ldr r0, ={SENDER_MENU_STATE:#x}
+        movs r1, #0
+        str r1, [r0]
+        b delete_number
+    save_focused_row:
+        mov r0, r5
+        bl {ui(0x2e354)}
+        ldr r1, ={SENDER_MENU_STATE:#x}
+        ldr r2, ={SENDER_MENU_MAGIC:#x}
+        str r2, [r1]
+        strb r7, [r1, #4]
+        strb r0, [r1, #5]
+        strh r8, [r1, #6]
     delete_number:
         movs r0, #0
         bl get_number
         cbz r0, leave_ready
         bl {ui(0x3228c)}
         b delete_number
+    leaving_another_screen:
+        cmp r6, #0
+        beq clear_saved_without_list
+        cmp r6, #2
+        bne leave_ready
+    clear_saved_without_list:
+        ldr r0, ={SENDER_MENU_STATE:#x}
+        movs r1, #0
+        str r1, [r0]
     leave_ready:
-        pop.w {{r0-r6,lr}}
+        pop.w {{r0-r8,lr}}
         b.w {prepare_transition}
 
     build_numeric_rows:
@@ -266,6 +365,12 @@ def add_sender_rows(image, mount, step):
         mov r0, r6
         movs r2, #4
         bl attach_number
+        mov r0, r6
+        movs r2, #5
+        bl attach_number
+        mov r0, r6
+        movs r2, #6
+        bl attach_number
         mov r0, r4
         movs r1, #0
         bl {ui(0x32c54)}
@@ -276,6 +381,7 @@ def add_sender_rows(image, mount, step):
     create_labels:
         ldr r1, ={font:#x}
         {letter_e_setup}
+        movw ip, #0xce59
         mvn r2, #3
         movs r3, #11
         bl number_label
@@ -286,18 +392,29 @@ def add_sender_rows(image, mount, step):
         adr.w r1, group_fmt
         bl {ui(0x30ce6)}
         ldr r1, ={value_font:#x}
-        movs r2, #158
-        movs r3, #10
+        movw ip, #0xffff
+        movs r2, #190
+        movs r3, #11
         bl number_label
+        @ Register only the row as a wheel focus target. Suppress the
+        @ stock slider class's automatic group membership at construction.
+        bl {ui(0x2e348)}
+        str r0, [sp,#0]
+        movs r0, #0
+        bl {ui(0x2e4fc)}
         mov r0, r6
         bl {create_slider}
-        movs r7, r0
+        mov r7, r0
+        ldr r0, [sp,#0]
+        bl {ui(0x2e4fc)}
+        cmp r7, #0
         beq rows_ready
-        mov.w r1, #374
+        mov r0, r7
+        mov.w r1, #434
         movs r2, #24
         bl {ui(0x35b44)}
         mov r0, r7
-        movs r1, #78
+        movs r1, #26
         movs r2, #43
         bl {ui(0x35a94)}
         mov r0, r7
@@ -305,13 +422,9 @@ def add_sender_rows(image, mount, step):
         movs r2, #0
         bl {ui(0x35e4e)}
         mov r0, r7
-        movs r1, #255
+        movs r1, #0
         mov.w r2, #0x20000
         bl {ui(0x35e4e)}
-        mov r0, r7
-        movw r1, #0xfce1
-        mov.w r2, #0x20000
-        bl {ui(0x35e36)}
         mov r0, r7
         movs r1, #0
         mov.w r2, #0x30000
@@ -333,6 +446,18 @@ def add_sender_rows(image, mount, step):
         mov r0, r7
         movs r2, #0x1c
         bl attach_number
+        mov r0, r7
+        adr.w r1, numeric_power_tap
+        adds r1, #1
+        movs r2, #4
+        mov r3, r5
+        bl {ui(0x3178c)}
+        mov r0, r6
+        adr.w r1, draw_number_power
+        adds r1, #1
+        movs r2, #0x16
+        mov r3, r5
+        bl {ui(0x3178c)}
         mov r0, r6
         adr.w r1, group_color_mark
         adds r1, #1
@@ -392,11 +517,12 @@ def add_sender_rows(image, mount, step):
         add sp, #68
         pop {{r4-r7,pc}}
 
+    {native_power_draw(mount)}
+
     number_label:
         push {{r4,lr}}
         sub sp, #16
-        movw r0, #0xffff
-        strd r1, r0, [sp]
+        strd r1, ip, [sp]
         adr.w r0, blank_text
         str r0, [sp,#8]
         mov r0, r6
@@ -445,9 +571,100 @@ def add_sender_rows(image, mount, step):
 
     numeric_event:
         push.w {{r4-r8,lr}}
+        ldr r2, [r0,#0x10]
         ldr r4, [r0,#0xc]
         ldr r5, [r0,#4]
         ldrb r6, [r0,#8]
+        cmp r6, #4
+        blo number_state
+        cmp r6, #6
+        bhi number_state
+        cmp r2, #0
+        beq number_state
+        ldr r0, [r2]
+        ldrb r0, [r0]
+        and r0, r0, #0xf
+        cmp r0, #4
+        beq numeric_physical_event
+        cmp r0, #2
+        beq numeric_physical_event
+        cmp r6, #4
+        bne number_state
+        bl check_side_tap
+        cmp r0, #2
+        blo number_side_step
+        b number_state
+    numeric_physical_event:
+        ldr r0, ={sender.control:#x}
+        ldrb r0, [r0]
+        and r0, r0, #3
+        cmp r0, #2
+        beq number_done
+        cmp r6, #4
+        beq numeric_physical_short
+        cmp r6, #5
+        beq numeric_physical_long
+        cmp r6, #6
+        beq numeric_physical_repeat
+        b number_done
+    numeric_physical_short:
+        mov r0, r5
+        bl {ui(0x32e1c)}
+        cmp r0, #0
+        beq number_done
+        mov r4, r0
+        bl {ui(0x2e354)}
+        cmp r0, #0
+        ite eq
+        moveq r1, #1
+        movne r1, #0
+        mov r0, r4
+        bl {ui(0x2e508)}
+        b number_done
+    numeric_physical_long:
+        ldr r0, ={SENDER_SET_HELD:#x}
+        movs r1, #0
+        strb r1, [r0]
+        b number_done
+    numeric_physical_repeat:
+        ldr r0, ={SENDER_SET_HELD:#x}
+        ldrb r1, [r0]
+        cmp r1, #0
+        bne number_done
+        movs r1, #1
+        strb r1, [r0]
+        mov r0, r4
+        bl added_group_state
+        mov r7, r0
+        mov r8, r1
+        b toggle_number_mode
+    numeric_power_tap:
+        @ The bottom of the power digits overlaps the slider's hit area.
+        @ Treat a short tap there like the label, while a drag still uses
+        @ the slider's VALUE_CHANGED event.
+        push.w {{r4-r8,lr}}
+        ldr r2, [r0,#0x10]
+        cmp r2, #0
+        beq number_done
+        ldr r4, [r0,#0xc]
+        ldr r5, [r0,#4]
+        ldr r5, [r5,#4]
+        bl check_side_tap
+        cmp r0, #2
+        blo number_side_step
+        ldrsh r0, [r2,#0xa]
+        ldrsh r1, [r5,#0x16]
+        subs r0, r0, r1
+        cmp r0, #59
+        bhs number_done
+        ldrsh r0, [r2,#8]
+        ldrsh r1, [r5,#0x14]
+        subs r0, r0, r1
+        subs r0, #150
+        cmp r0, #195
+        bhs number_done
+        movs r6, #4
+    number_state:
         mov r0, r4
         bl added_group_state
         mov r7, r0
@@ -464,8 +681,9 @@ def add_sender_rows(image, mount, step):
         b number_done
     number_tap:
         mov r0, r5
-        bl confirm_numeric
+        bl {confirm_sender_row}
         cbz r0, number_done
+    toggle_number_mode:
         ldrb r0, [r7]
         cmp r0, #1
         ite eq
@@ -490,13 +708,18 @@ def add_sender_rows(image, mount, step):
         cmp r0, #100
         bhi number_done
         rsb.w r0, r0, #100
-    number_set_power:
         ldrb.w r1, [r8]
         cmp r1, r0
         beq number_done
         strb.w r0, [r8]
         mov r0, r5
-        bl confirm_numeric
+        bl {confirm_sender_row}
+        b number_repaint
+    number_set_power:
+        ldrb.w r1, [r8]
+        cmp r1, r0
+        beq number_done
+        strb.w r0, [r8]
     number_repaint:
         mov r0, r5
         mov r1, r4
@@ -504,8 +727,65 @@ def add_sender_rows(image, mount, step):
     number_done:
         pop.w {{r4-r8,pc}}
 
-    confirm_numeric:
-        {confirm_sender_row(ui)}
+    check_side_tap:
+        @ Route stock-geometry minus (x46..113) and plus (x410..477), y13..69
+        @ without toggling M/OFF. Return 2 outside both rectangles.
+        ldrsh r0, [r2,#0xa]
+        ldrsh r1, [r5,#0x16]
+        subs r0, r0, r1
+        subs r0, #13
+        cmp r0, #57
+        bhs check_side_none
+        ldrsh r0, [r2,#8]
+        ldrsh r1, [r5,#0x14]
+        subs r0, r0, r1
+        subs r1, r0, #46
+        cmp r1, #68
+        blo side_minus
+        subs r1, r0, #410
+        cmp r1, #68
+        blo side_plus
+    check_side_none:
+        movs r0, #2
+        bx lr
+    side_minus:
+        movs r0, #1
+        bx lr
+    side_plus:
+        movs r0, #0
+        bx lr
+    number_side_step:
+        ldr r1, ={sender.control:#x}
+        ldrb r1, [r1]
+        and r1, r1, #3
+        cmp r1, #2
+        beq number_done
+        mov r6, r0
+        mov r0, r4
+        bl added_group_state
+        mov r7, r0
+        mov r8, r1
+        ldrb r0, [r7]
+        cmp r0, #1
+        bne number_done
+        mov r0, r6
+        ldrb.w r1, [r8]
+        bl step_numeric_power
+        b number_set_power
+
+    step_numeric_power:
+        push {{r3,lr}}
+        ldr r2, =0x2000005a
+        ldrb r2, [r2]
+        cmp r2, #0
+        ite eq
+        moveq r2, #1
+        movne r2, #3
+        bl {addr(step)}
+        cmp r0, #100
+        it hi
+        movhi r0, #100
+        pop {{r3,pc}}
 
     refresh_number:
         push {{r4-r7,lr}}
@@ -520,22 +800,23 @@ def add_sender_rows(image, mount, step):
         movhi r6, #80
         strbhi r6, [r1]
         mov r0, r4
+        movs r1, #0
+        bl {ui(0x32c54)}
+        ldrb r2, [r7]
+        cmp r2, #1
+        ite eq
+        moveq r2, #255
+        movne r2, #127
+        movs r1, #0x56
+        movs r3, #0
+        bl {ui(0x3597a)}
+        mov r0, r4
         movs r1, #1
         bl {ui(0x32c54)}
         ldrb r1, [r7]
         cmp r1, #1
         bne number_off
-        adds r1, r6, #9
-        movs r2, #10
-        udiv r1, r1, r2
-        mul r3, r1, r2
-        subs r3, r3, r6
-        movs r2, #1
-        lsl r2, r2, r1
-        cmp r3, #0
-        ite eq
-        adreq.w r1, whole_power
-        adrne.w r1, part_power
+        adr.w r1, blank_text
         bl {ui(0x30ce6)}
         rsb.w r6, r6, #100
         b number_bar
@@ -562,13 +843,11 @@ def add_sender_rows(image, mount, step):
         movs r1, #100
     number_slider_ready:
         bl bar_value
+        mov r0, r4
+        bl {ui(0x343f0)}
         add sp, #4
         pop {{r4-r7,pc}}
 
-    whole_power:
-        .asciz "M    1/%u"
-    part_power:
-        .asciz "M    1/%u +0.%u"
     off_text:
         .asciz "OFF"
     .align 1
@@ -742,14 +1021,8 @@ def add_sender_rows(image, mount, step):
         bne adjusted_or_disabled
         mov r5, r1
         ldrb r1, [r5]
-        ldr r2, =0x2000005a
-        ldrb r2, [r2]
-        cmp r2, #0
-        ite eq
-        moveq r2, #1
-        movne r2, #3
         mov r0, r8
-        bl {addr(step)}
+        bl step_numeric_power
         strb r0, [r5]
         mov r0, r6
         mov r1, r7

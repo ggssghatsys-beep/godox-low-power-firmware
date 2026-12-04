@@ -6,7 +6,7 @@ import re
 import firmware_work as stock
 from ad200_duration_display import mark_ad_estimated_duration
 from it32_r3_platform import power_table
-from v100_group_touch import add_group_touch
+from v100_group_touch import add_group_touch, add_sender_confirmation
 from v100_sender_e import add_sender_rows
 from v100_receiver_f import add_receiver_f
 
@@ -203,8 +203,9 @@ def build_v100(model="V100N"):
         b.w {image.addr(0xaa54 + rx)}
     ""","Show denominator 1024 in receiver mode")
     image.jump(0xa9bc + rx, wide, "Extend receiver readout")
-    add_sender_rows(image, mount, 0x14e48 + rotary)
-    add_group_touch(image, mount)
+    confirm_sender_row = add_sender_confirmation(image, mount)
+    add_sender_rows(image, mount, 0x14e48 + rotary, confirm_sender_row)
+    add_group_touch(image, mount, confirm_sender_row)
     add_receiver_f(image, mount)
     return image
 

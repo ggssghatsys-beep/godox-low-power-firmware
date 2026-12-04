@@ -1,4 +1,4 @@
-"""Make the native Sender group badge use the native mode-change action on tap."""
+"""Use the native Sender mode change when its group badge or value is tapped."""
 
 
 GROUP_BADGES = {
@@ -11,13 +11,19 @@ GROUP_BADGES = {
 
 def sender_ui_address(image, mount, shift, offset):
     # Canon uses a separate displacement for these LVGL group entry points.
-    if mount == "C" and offset in (0x2d718, 0x2e240, 0x2e354, 0x2e360, 0x2e3d0, 0x2e420, 0x2e508):
+    if mount == "C" and offset in (0x2d718, 0x2e240, 0x2e348, 0x2e354,
+                                  0x2e360, 0x2e3d0, 0x2e420, 0x2e4fc, 0x2e508):
         shift -= 4
     return image.addr(offset + shift)
 
 
-def confirm_sender_row(ui):
-    return f"""
+def add_sender_confirmation(image, mount):
+    _, shift = GROUP_BADGES[mount]
+
+    def ui(offset):
+        return sender_ui_address(image, mount, shift, offset)
+
+    source = f"""
         push {{r4-r6,lr}}
         mov r4, r0
         bl {ui(0x32e1c)}
@@ -37,9 +43,10 @@ def confirm_sender_row(ui):
     no_group:
         pop {{r4-r6,pc}}
     """
+    return image.addr(image.inject(source, "Share Sender row tap selection across all groups"))
 
 
-def add_group_touch(image, mount):
+def add_group_touch(image, mount, confirm_sender_row):
     finish, shift = GROUP_BADGES[mount]
     original = image.instruction(finish)
     assert original.mnemonic == "bl" and original.op_str.startswith("#0x")
@@ -51,12 +58,11 @@ def add_group_touch(image, mount):
     send = ui(0x2d718)
     row_index = "r5" if mount == "C" else "r4"
 
-    # The constructor has five native rows at this point. Register only on
-    # each badge so tapping a number or sliding the power bar retains the
-    # native behavior. The native held-row handler applies mode, enable and
-    # wireless dirty bits together. Event 5 resets its repeat counter. The
-    # synthetic hold omits the touch device because the native handler
-    # filters out holds from that device.
+    # The constructor has five native rows at this point. The native
+    # held-row handler applies mode, enable and wireless dirty bits
+    # together. Event 5 resets its repeat counter. The synthetic hold
+    # omits the touch device because the native handler filters out
+    # holds from that device.
     source = f"""
         cmp {row_index}, #5
         bne native_finish
@@ -94,6 +100,20 @@ def add_group_touch(image, mount):
         movs r2, #4
         ldr r3, [r7,#4]
         bl {ui(0x3178c)}
+        @ Also register short-click on the row's native slider (list_root+0x68+28*i+0x10)
+        @ so tapping the central mode/power-text region cycles mode without breaking
+        @ horizontal power drag or vertical list scroll.
+        rsb r0, r4, r4, lsl #3
+        lsls r0, r0, #2
+        add r0, r0, r5
+        ldr r0, [r0,#0x78]
+        cbz r0, skip_slider
+        adr.w r1, badge_tap
+        adds r1, #1
+        movs r2, #4
+        ldr r3, [r7,#4]
+        bl {ui(0x3178c)}
+    skip_slider:
         adds r4, #1
         cmp r4, #5
         blo row
@@ -105,7 +125,7 @@ def add_group_touch(image, mount):
         push {{r4,lr}}
         ldr r4, [r0,#0xc]
         mov r0, r4
-        bl confirm_row
+        bl {confirm_sender_row}
         cbz r0, badge_done
         mov r0, r4
         movs r1, #5
@@ -121,8 +141,6 @@ def add_group_touch(image, mount):
         bl {ui(0x2e508)}
     badge_done:
         pop {{r4,pc}}
-    confirm_row:
-        {confirm_sender_row(ui)}
     """
     at = image.inject(source, "Tap the original Sender group badges to change flash mode")
     image.change(finish, image.assemble(finish, f"bl {image.addr(at)}"), "Register native group badge taps")

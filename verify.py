@@ -18,12 +18,12 @@ from verify_it32_touch import verify_native_group_taps
 
 
 INPUTS = {
-    "it32": ("Godox_iT32_V1.18.zip", "22fa271854ea19dd8fcb947bf6aaea6a02e613006a8de8d32eff5a04d64ccfb9"),
-    "v100c": ("Godox_Firmware_V100C_V1.11.zip", "3715a9f8102538cc32aa00d28b65a59aac94b31214a03786b781f7eb059d62b3"),
-    "v100n": ("Godox_Firmware_V100N_V1.05.zip", "2b74629c86fc81c8b8d89945b5745d60092e4bc0b04712a01a98a09cc63795de"),
-    "v100s": ("Godox_Firmware_V100S_V1.06.zip", "c66ae65f90bc6422ba9eae297d0ace031082103e076677c71f862ed1060ee2d1"),
-    "v100f": ("Godox_Firmware_V100F_V1.03.zip", "d06ea5a5ec573a644ac5d0c1ab251a7469f20e947e96c7b33dc8444c2b6a7f43"),
-    "v100o": ("Godox_Firmware_V100O_V1.04.zip", "e6ece38fa3814dd452de9aed794d724f25d3313b75fc63c9eed04f17102a90a7"),
+    "it32": ("Godox_iT32_V1.18.zip", "49180baca686f3a2c2784a432bbc7dde00aaa1af01fd8f2b6362f2bb9947e4b0"),
+    "v100c": ("Godox_Firmware_V100C_V1.11.zip", "ebbb582a8ff908e1093dbb394c27cca304e01bff162b95ea13efe64d8211bc59"),
+    "v100n": ("Godox_Firmware_V100N_V1.05.zip", "a926fd6efc5c90f38af0c21fd4db81eda7d9b105dfff89d4f58aac3f7af88ca7"),
+    "v100s": ("Godox_Firmware_V100S_V1.06.zip", "6227864e82449605e0f9b56189e16b31362738d98c87546717a276fbbcd779fd"),
+    "v100f": ("Godox_Firmware_V100F_V1.03.zip", "5f37514945de9e3ab79bc77a97c7894eb7696fc6158f69a4d6686f781ae75449"),
+    "v100o": ("Godox_Firmware_V100O_V1.04.zip", "f5e54408e2553bcfdb89d32cf9bbdac7d69b929cf496a5e0709ddb24d9d1f40e"),
     "ad200proii": ("Godox_AD200ProII_V1.05.zip", "fe51e4785d025568df29958f54a13371efaed2c814fcdc2436dbccbdec16eabc"),
 }
 STOP = 0x0811f000
@@ -155,7 +155,8 @@ def verify(originals):
             if key == "it32":
                 compare_timing(before,after,0xce04,0x20000b05,80,after_address=MANUAL)
                 compare_timing(before,after,0xce44,0x20000b11,80,after_address=MULTI)
-                for accessory in (1, 2):
+                # C/Cm share ID 1. N, S, O, F and L each use a distinct ID.
+                for accessory in (1, 2, 3, 4, 5, 7):
                     verify_native_group_taps(ThumbImage(model, built), accessory)
             if key.startswith("v100"):
                 verify_v100_auxiliary(model[-1], original, built)

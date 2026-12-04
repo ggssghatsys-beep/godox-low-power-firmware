@@ -5,6 +5,7 @@ import re
 
 import firmware_work as stock
 from group_font_glyphs import extend_group_font
+from it32_menu_restore import install_it32_menu_restore
 from it32_r3_platform import lower_table_it32, stride_it32, patch_bars, patch_display, patch_group_touch, patch_sender_d_link
 from it32_receiver_e import patch_receiver_e
 
@@ -139,6 +140,8 @@ def install_native_d(img):
         add sp, #8
         pop {r4-r6,pc}
     """, "Cover the entire visible Gr name pane with a transparent touch target")
+    bind_center_touch, center_click_eligible, sender_touch, confirm_row = patch_group_touch(img, badge_target, edit_outline)
+    save_menu_state, restore_menu_state = install_it32_menu_restore(img)
     source = """
     start_row:
         cmp r4, #5
@@ -272,6 +275,9 @@ def install_native_d(img):
         movs r1, #50
         movs r2, #0
         bl 0x804fec4
+        ldr r0, [r4, #0xd4]
+        movs r1, #0xff
+        bl BIND_CENTER_TOUCH
         ldr r0, [r4, #0xd4]
         adr.w r1, d_event
         adds r1, #1
@@ -418,8 +424,13 @@ def install_native_d(img):
         movs r1, #2
         mov r2, r7
         bl 0x804fa1a
+        @ Reuse the first native row's main background color.
+        ldr r0, [r8,#4]
+        movs r1, #0
+        movs r2, #0x20
+        bl 0x804d950
+        mov r1, r0
         mov r0, r5
-        movw r1, #0x2945
         movs r2, #0
         bl 0x804fdc8
         mov r0, r5
@@ -435,6 +446,16 @@ def install_native_d(img):
         movs r1, #0
         movs r2, #0x20
         bl 0x804fe16
+        @ Resolve the native border width so white and yellow focus states
+        @ have the same visible two-pixel border as the existing rows.
+        ldr r0, [r8,#4]
+        movs r1, #0
+        movs r2, #0x32
+        bl 0x804d950
+        mov r1, r0
+        mov r0, r5
+        movs r2, #0
+        bl 0x804fe0c
         mov r0, r5
         bl SENDER_EDIT_OUTLINE
         mov r0, r5
@@ -587,6 +608,7 @@ def install_native_d(img):
         bne finish_screen_load
         bl append_loaded_rows
         bl 0x803e128
+        bl RESTORE_MENU_STATE
     finish_screen_load:
         mov r0, r4
         pop.w {r4-r6,lr}
@@ -596,6 +618,23 @@ def install_native_d(img):
         @ Release the outgoing private rows before building a new screen.
         @ The four stock rows remain available for the normal animation.
         push {r4-r6,lr}
+        mov r6, r0
+        ldr r0, =0x20000be4
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne clear_sender_focus
+        cmp r4, #3
+        blo clear_departed_menu
+        cmp r4, #7
+        bhi clear_departed_menu
+        bl SAVE_MENU_STATE
+        b clear_sender_focus
+    clear_departed_menu:
+        ldr r0, =0x1000ffb8
+        movs r1, #0
+        str r1, [r0]
+    clear_sender_focus:
+        mov r0, r6
         bl 0x80485bc
         ldr r0, =0x20000be4
         ldrb r0, [r0]
@@ -682,6 +721,16 @@ def install_native_d(img):
         mov r1, r6
         movs r2, #0
         bl 0x804fdc8
+        @ The native Gr badge keeps the same text color in both modes
+        @ and halves its opacity when the group is off.
+        ldr r0, [r4,#0x44]
+        movs r1, #0x56
+        cmp r5, #1
+        ite eq
+        moveq r2, #0xff
+        movne r2, #0x7f
+        movs r3, #0
+        bl 0x804f900
         add sp, #24
         pop {r4-r6,pc}
 
@@ -757,6 +806,10 @@ def install_native_d(img):
         beq numeric_press
         cmp r6, #2
         beq numeric_drag
+        cmp r6, #3
+        beq numeric_release
+        cmp r6, #8
+        beq numeric_release
         cmp r6, #4
         beq numeric_power_click
         cmp r6, #0x18
@@ -770,6 +823,10 @@ def install_native_d(img):
         beq defocused
         cmp r6, #4
         beq click_row
+        cmp r6, #5
+        beq physical_set_hold
+        cmp r6, #6
+        beq physical_set_hold
         cmp r6, #13
         bne event_done
         ldr r0, [r8,#16]
@@ -800,6 +857,8 @@ def install_native_d(img):
         bl 0x804f7b0
         b event_done
     defocused:
+        movs r0, #0
+        strb r0, [r4,#37]
         mov r0, r5
         movs r1, #6
         bl 0x804c138
@@ -821,6 +880,37 @@ def install_native_d(img):
     set_focus:
         bl select_d
         b event_done
+    physical_set_hold:
+        @ Factory Gr changes mode on the first long-press repeat. Keep
+        @ the arm byte beside the group ID and ignore pointer long-presses.
+        bl 0x80494cc
+        cmp r0, #0
+        beq.w event_done
+        ldr r0, [r0]
+        cmp r0, #0
+        beq.w event_done
+        ldrb r0, [r0]
+        cmp r0, #4
+        bne.w event_done
+        mov r0, r5
+        bl 0x804cd88
+        cmp r0, #0
+        beq.w event_done
+        bl 0x804854c
+        cmp r0, r5
+        bne.w event_done
+        cmp r6, #5
+        beq arm_physical_set
+        ldrb r0, [r4,#37]
+        cmp r0, #0
+        beq.w event_done
+        movs r0, #0
+        strb r0, [r4,#37]
+        b.w toggle_mode
+    arm_physical_set:
+        movs r0, #1
+        strb r0, [r4,#37]
+        b.w event_done
     numeric_paint:
         @ Draw compact control details on the row. The ten rows share the
         @ draw implementation and require no per-row bar or button widgets.
@@ -841,10 +931,12 @@ def install_native_d(img):
         strh.w r0, [sp,#4]
         movs r0, #2
         movs r1, #2
-        movs r2, #46
+        @ The native pane is 46 pixels wide with its final two pixels
+        @ covered by the adjoining power area.
+        movs r2, #44
         movs r3, #65
         bl numeric_rectangle
-        ldr r1, [r4,#36]
+        ldrb r1, [r4,#36]
         subs r1, #6
         ldr r0, =0x20000d74
         ldrh.w r0, [r0,r1,lsl #1]
@@ -875,13 +967,6 @@ def install_native_d(img):
         ldrb r0, [r0]
         cmp r0, #1
         bne numeric_paint_text
-        movw r0, #0x2945
-        strh.w r0, [sp,#4]
-        movs r0, #44
-        movs r1, #61
-        movw r2, #270
-        movs r3, #6
-        bl numeric_rectangle
         ldr r0, [r4,#32]
         ldrb r0, [r0]
         rsb.w r0, r0, #101
@@ -890,67 +975,205 @@ def install_native_d(img):
         @ The bounded product computes floor(value / 101).
         movw r1, #10382
         mul r0, r0, r1
-        lsrs r2, r0, #20
-        movw r0, #0xffe0
+        lsrs r6, r0, #20
+        @ The native bar's track is transparent. Draw its indicator with
+        @ the same resolved color and radius as the native first-row bar.
+        ldr r7, =0x200019e8
+        ldr r7, [r7,#0x68]
+        mov r0, r7
+        mov.w r1, #0x20000
+        movs r2, #0x20
+        bl 0x804d950
         strh.w r0, [sp,#4]
+        mov r0, r7
+        mov.w r1, #0x20000
+        movs r2, #0x0b
+        bl 0x804d950
+        strh r0, [sp]
         movs r0, #44
         movs r1, #61
+        mov r2, r6
         movs r3, #6
         bl numeric_rectangle
     numeric_paint_text:
-        mov r0, sp
-        bl 0x8043b64
-        ldr r0, =SENDER_GROUP_FONT
-        str r0, [sp]
-        movw r0, #0xffff
-        strh.w r0, [sp,#12]
-        movs r0, #2
-        strb.w r0, [sp,#28]
-        ldrh r0, [r5,#0x14]
-        ldrh r1, [r5,#0x16]
-        adds r0, #2
-        adds r1, #19
-        strh.w r0, [sp,#56]
-        strh.w r1, [sp,#58]
-        adds r0, #45
-        adds r1, #24
-        strh.w r0, [sp,#60]
-        strh.w r1, [sp,#62]
-        ldr r0, [r4,#36]
-        adr.w r3, digits
-        add.w r3, r3, r0, lsl #1
-        subs r3, #12
-        bl numeric_label
-        ldr r0, [r4,#28]
-        ldrb r0, [r0]
-        cmp r0, #1
-        bne numeric_off_text
-        ldr r0, =0x0806ffd0
-        str r0, [sp]
-        ldr r0, [r4,#32]
-        ldrb r0, [r0]
-        adr.w r3, numeric_power_texts
-        add.w r3, r3, r0, lsl #4
-        movs r7, #23
-        b numeric_power_text
-    numeric_off_text:
-        ldr r0, =0x0807bee4
-        str r0, [sp]
-        adr.w r3, off_text
-        movs r7, #16
-    numeric_power_text:
-        ldrh r0, [r5,#0x14]
-        ldrh r1, [r5,#0x16]
-        adds r0, #94
-        adds r1, r1, r7
-        strh.w r0, [sp,#56]
-        strh.w r1, [sp,#58]
-        adds r0, #171
-        adds r1, #34
-        strh.w r0, [sp,#60]
-        strh.w r1, [sp,#62]
-        bl numeric_label
-        add sp, #64
+        mov     r0, sp
+        bl      0x8043b64
+        ldr.w   r0, =SENDER_GROUP_FONT
+        str     r0, [sp]
+        ldr     r0, =0x200019e8
+        ldr     r0, [r0, #0x38]
+        movs    r1, #0
+        movs    r2, #0x55
+        bl      0x804d950
+        strh    r0, [sp, #12]
+        ldr     r0, [r4, #28]
+        ldrb    r0, [r0]
+        cmp     r0, #1
+        itt     ne
+        movne   r0, #0x7f
+        strbne  r0, [sp, #26]
+        movs    r0, #2
+        strb    r0, [sp, #28]
+
+        ldrh    r0, [r5, #0x14]
+        ldrh    r1, [r5, #0x16]
+        adds    r2, r0, #2
+        strh    r2, [sp, #56]
+        add.w    r2, r1, #19
+        strh    r2, [sp, #58]
+        add.w    r2, r0, #47
+        strh    r2, [sp, #60]
+        add.w    r2, r1, #43
+        strh    r2, [sp, #62]
+
+        ldrb    r0, [r4, #36]
+        subs    r0, #6
+        lsls    r0, r0, #1
+        ldr.w   r3, =digits
+        adds    r3, r3, r0
+        bl      numeric_label
+
+        movw    r0, #0xffff
+        strh    r0, [sp, #12]
+        movs    r0, #0xff
+        strb    r0, [sp, #26]
+        ldr     r0, [r4, #28]
+        ldrb    r0, [r0]
+        cmp     r0, #1
+        bne     numeric_paint_off
+
+        ldr     r0, [r4, #32]
+        ldrb    r0, [r0]
+        movw    ip, #0xcccd
+        mul     r1, r0, ip
+        lsrs    r1, r1, #19
+        add.w   r2, r1, r1, lsl #2
+        sub.w   r2, r0, r2, lsl #1
+        str     r2, [sp, #32]
+
+        cbz     r2, numeric_den_ready
+        adds    r1, r1, #1
+    numeric_den_ready:
+        ldr.w   r0, =numeric_denominators
+        add.w   r3, r0, r1, lsl #3
+        ldrb    r2, [r3, #5]
+        movw    r0, #351
+        subs    r0, r0, r2
+        lsrs    r0, r0, #1
+        str     r0, [sp, #36]
+        str     r2, [sp, #40]
+
+        ldr.w   r1, =0x0807bee4
+        movs    r2, #17
+        str     r2, [sp, #44]
+        movs    r2, #51
+        str     r2, [sp, #48]
+        ldr     r2, [sp, #40]
+        adds    r2, r0, r2
+        subs    r2, r2, #1
+        bl      numeric_segment
+
+        ldr.w   r3, =numeric_numerator
+        ldr.w   r1, =0x08070160
+        ldr     r0, [sp, #36]
+        sub.w    r0, r0, #25
+        add.w    r2, r0, #12
+        mov.w   ip, #32
+        str     ip, [sp, #44]
+        mov.w   ip, #49
+        str     ip, [sp, #48]
+        bl      numeric_segment
+
+        ldr.w   r3, =numeric_slash
+        ldr.w   r1, =0x0807009c
+        ldr     r0, [sp, #36]
+        sub.w    r0, r0, #11
+        add.w    r2, r0, #8
+        mov.w   ip, #33
+        str     ip, [sp, #44]
+        mov.w   ip, #49
+        str     ip, [sp, #48]
+        bl      numeric_segment
+
+        ldr     r2, [sp, #32]
+        cbz     r2, numeric_paint_exit
+        ldr.w   r0, =numeric_fractions
+        add.w   r3, r0, r2, lsl #3
+        ldr.w   r1, =0x08070b78
+        ldr     r0, [sp, #36]
+        ldr     r2, [sp, #40]
+        adds    r0, r0, r2
+        adds    r0, r0, #3
+        add.w    r2, r0, #43
+        mov.w   ip, #33
+        str     ip, [sp, #44]
+        mov.w   ip, #50
+        str     ip, [sp, #48]
+        bl      numeric_segment
+        b       numeric_paint_exit
+
+    numeric_paint_off:
+        ldr.w   r3, =off_text
+        ldr.w   r1, =0x0807bee4
+        movs    r0, #135
+        movs    r2, #214
+        mov.w   ip, #17
+        str     ip, [sp, #44]
+        mov.w   ip, #51
+        str     ip, [sp, #48]
+        bl      numeric_segment
+
+    numeric_paint_exit:
+        add     sp, #64
+        b       numeric_paint_done
+
+    numeric_segment:
+        str     r1, [sp]
+        ldrh    ip, [r5, #0x14]
+        adds    r0, r0, ip
+        strh    r0, [sp, #56]
+        adds    r2, r2, ip
+        strh    r2, [sp, #60]
+        ldrh    ip, [r5, #0x16]
+        ldr     r0, [sp, #44]
+        adds    r0, r0, ip
+        strh    r0, [sp, #58]
+        ldr     r0, [sp, #48]
+        adds    r0, r0, ip
+        strh    r0, [sp, #62]
+        b       numeric_label
+
+        .align 2
+    numeric_denominators:
+        DENOMINATOR_RECORDS
+
+    numeric_numerator:
+        .asciz "1"
+    numeric_slash:
+        .asciz "/"
+        .align 2
+    numeric_fractions:
+        .asciz  "+0.0"
+        .byte   0, 0, 0
+        .asciz  "+0.9"
+        .byte   0, 0, 0
+        .asciz  "+0.8"
+        .byte   0, 0, 0
+        .asciz  "+0.7"
+        .byte   0, 0, 0
+        .asciz  "+0.6"
+        .byte   0, 0, 0
+        .asciz  "+0.5"
+        .byte   0, 0, 0
+        .asciz  "+0.4"
+        .byte   0, 0, 0
+        .asciz  "+0.3"
+        .byte   0, 0, 0
+        .asciz  "+0.2"
+        .byte   0, 0, 0
+        .asciz  "+0.1"
+        .byte   0, 0, 0
+    .align 2
     numeric_paint_done:
         b event_done
 
@@ -985,6 +1208,7 @@ def install_native_d(img):
         b.w 0x8044ad4
 
     numeric_press:
+        bl numeric_restore_bubble
         bl numeric_touch_point
         str r0, [r4,#44]
         b event_done
@@ -1001,7 +1225,7 @@ def install_native_d(img):
         subs r1, r8, r1
         it mi
         rsbmi r1, r1, #0
-        ubfx r2, r7, #16, #14
+        ubfx r2, r7, #16, #13
         subs r2, r0, r2
         it mi
         rsbmi r2, r2, #0
@@ -1017,6 +1241,20 @@ def install_native_d(img):
         cmp r1, r2
         blo event_done
         orr r7, r7, #0x80000000
+        str r7, [r4,#44]
+        uxth r0, r7
+        cmp r0, #96
+        blo numeric_drag_value
+        cmp r0, #268
+        bhs numeric_drag_value
+        mov r0, r5
+        mov.w r1, #0x8000
+        bl 0x804dd00
+        cbz r0, numeric_drag_value
+        mov r0, r5
+        mov.w r1, #0x8000
+        bl 0x804c0be
+        orr r7, r7, #0x20000000
         str r7, [r4,#44]
     numeric_drag_value:
         ldr r0, [r4,#28]
@@ -1051,6 +1289,22 @@ def install_native_d(img):
         orr r7, r7, #0x40000000
         str r7, [r4,#44]
         b event_done
+    numeric_release:
+        bl numeric_restore_bubble
+        b event_done
+    numeric_restore_bubble:
+        ldr r0, [r4,#44]
+        cmn r0, #1
+        it eq
+        bxeq lr
+        tst r0, #0x20000000
+        it eq
+        bxeq lr
+        bic r0, r0, #0x20000000
+        str r0, [r4,#44]
+        mov r0, r5
+        mov.w r1, #0x8000
+        b.w 0x804b792
     numeric_power_click:
         ldr r0, [r4,#44]
         @ The native input API reports (-1,-1) for encoder SET.
@@ -1062,9 +1316,9 @@ def install_native_d(img):
         cmp r0, #50
         blo name_click
         cmp r0, #96
-        blo touch_darker
+        blo darker
         cmp r0, #268
-        bhs touch_brighter
+        bhs brighter_power
         b name_click
     numeric_touch_point:
         push {r4,lr}
@@ -1084,45 +1338,28 @@ def install_native_d(img):
         bne event_done
         ldr r1, [r4,#12]
         cmp r0, r1
-        beq confirm_power_row
+        bne child_side_click
+        bl CENTER_CLICK_ELIGIBLE
+        cbnz r0, name_click
+        b event_done
+    child_side_click:
         ldr r1, [r4,#20]
         cmp r0, r1
-        beq touch_darker
+        beq brighter_power
         ldr r1, [r4,#24]
         cmp r0, r1
-        beq touch_brighter
+        beq darker
     name_click:
-        @ A tap on another row selects it. A tap on the current row
-        @ changes its mode even when focus came from the encoder.
         mov r0, r5
-        bl 0x804cd88
-        movs r7, r0
+        bl SENDER_TOUCH_ACTION
+        cmp r0, #0
         beq event_done
-        bl 0x804854c
-        cmp r0, r5
-        bne confirm_power_row
-        bl confirm_group_focus
-        b toggle_mode
-    confirm_power_row:
-        bl confirm_group_focus
-        b event_done
-    confirm_group_focus:
-        push {r4,lr}
-        bl select_d
         mov r0, r5
-        bl 0x804cd88
-        cbz r0, confirm_group_done
-        movs r1, #1
-        bl 0x80486f4
-    confirm_group_done:
-        pop {r4,pc}
-    touch_darker:
-        bl select_d
+        bl SENDER_CONFIRM_ROW
+        b toggle_mode
     darker:
         movs r1, #1
         b adjust
-    touch_brighter:
-        bl select_d
     brighter_power:
         movs r1, #0
     adjust:
@@ -1345,24 +1582,26 @@ def install_native_d(img):
     digits:
         .asciz "0","1","2","3","4","5","6","7","8","9"
     .align 2
-    numeric_power_texts:
-        NUMERIC_POWER_TEXTS
-    .align 2
     slide_depths:
         .byte 0,3,7,10,13,17,20,23,27,30,33,37,40,43,47,50
         .byte 53,57,60,63,67,70,73,77,80,83,87,90,93,97,100
     .align 2
     """
-    powers = []
-    for raw_power in range(101):
-        power_text = f"1/{1 << ((raw_power + 9) // 10)}"
-        if raw_power % 10:
-            power_text += f" +0.{10 - raw_power % 10}"
-        powers.append(f'.asciz "{power_text}"\n.space {15 - len(power_text)}')
-    source = (source.replace("NUMERIC_POWER_TEXTS", "\n".join(powers))
+    denominators = []
+    for stop in range(11):
+        denominator = str(1 << stop)
+        cell_width = 27 * len(denominator)
+        denominators.append(f'.asciz "{denominator}"\n.space {4 - len(denominator)}\n.byte {cell_width}, 0, 0')
+    source = (source.replace("DENOMINATOR_RECORDS", "\n".join(denominators))
               .replace("SENDER_GROUP_FONT", f"{group_font:#x}")
               .replace("SENDER_BADGE_TARGET", img.addr(badge_target))
-              .replace("SENDER_EDIT_OUTLINE", img.addr(edit_outline)))
+              .replace("SENDER_EDIT_OUTLINE", img.addr(edit_outline))
+              .replace("BIND_CENTER_TOUCH", img.addr(bind_center_touch))
+              .replace("CENTER_CLICK_ELIGIBLE", img.addr(center_click_eligible))
+              .replace("SENDER_TOUCH_ACTION", img.addr(sender_touch))
+              .replace("SENDER_CONFIRM_ROW", img.addr(confirm_row))
+              .replace("SAVE_MENU_STATE", img.addr(save_menu_state))
+              .replace("RESTORE_MENU_STATE", img.addr(restore_menu_state)))
     source = re.sub(r"\bldr (r\d+), =", r"ldr.w \1, =", source)
     # Assemble a small branch table to recover the internal entry points.
     entries = ("start_row", "add_to_stock_focus", "refresh_screen", "sync_extra", "after_screen_load", "leave_sender")
@@ -1393,7 +1632,6 @@ def install_native_d(img):
     img.jump(0x32172, trampoline, "Append the extended groups to the stock focus order")
     # At the continuation, the function restores the saved caller LR.
     assert img.instruction(0x321B6).mnemonic.startswith("pop")
-    patch_group_touch(img, badge_target, edit_outline)
 
 
 def build():
