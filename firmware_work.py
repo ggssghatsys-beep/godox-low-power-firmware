@@ -7,13 +7,17 @@ from capstone import Cs, CS_ARCH_ARM, CS_MODE_THUMB, CS_MODE_MCLASS
 from keystone import Ks, KS_ARCH_ARM, KS_MODE_THUMB
 
 ROOT = Path(__file__).resolve().parent
+# File offsets. The five stock main images end before this range. The
+# native auxiliary updater reads a separate 32 KiB window at 0xF0000.
+V100_PATCH_START = 0xB5000
+V100_PATCH_END = 0xB8000
 SPECS = {
     "AD200": (0x0800C000, 0x5E8B0, "30783860ede87b4bd30678cf820a8f2f6e0d8bc505344d42de1d3561c69f400b"),
-    "V100C": (0x08008000, 0xB6000, "a3a3107a7198eca7a5b642b299f27e99ccb7f002c29e19f21b48f1b22def75cd"),
-    "V100N": (0x08008000, 0xF6000, "f0c033412ac92a062c59f664fb933203c93386da3c80f405988ff4d421ee7b00"),
-    "V100S": (0x08008000, 0xB6000, "f11908d90e71f53fa5cf19329d27b330bffbe12ed5172376b5f82a1b977ecd02"),
-    "V100F": (0x08008000, 0xB6000, "fe92fbacce29e2ec22784371900f73bbe3e5052c49cc7e66845c276ab5fc7787"),
-    "V100O": (0x08008000, 0xB6000, "ed75d761ba9ddc52f9bbc8855480a75298de539f2f48582d0157390e85c3b732"),
+    "V100C": (0x08008000, V100_PATCH_START, "a3a3107a7198eca7a5b642b299f27e99ccb7f002c29e19f21b48f1b22def75cd"),
+    "V100N": (0x08008000, V100_PATCH_START, "f0c033412ac92a062c59f664fb933203c93386da3c80f405988ff4d421ee7b00"),
+    "V100S": (0x08008000, V100_PATCH_START, "f11908d90e71f53fa5cf19329d27b330bffbe12ed5172376b5f82a1b977ecd02"),
+    "V100F": (0x08008000, V100_PATCH_START, "fe92fbacce29e2ec22784371900f73bbe3e5052c49cc7e66845c276ab5fc7787"),
+    "V100O": (0x08008000, V100_PATCH_START, "ed75d761ba9ddc52f9bbc8855480a75298de539f2f48582d0157390e85c3b732"),
     "iT32": (0x0800C000, 0x90274, "34667d1b2b9dabad7b368cd8c711ad56520b327eddf34e76273cef9985705dc2"),
 }
 DIS = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)
@@ -58,6 +62,9 @@ class Image:
         if self.model == "AD200":
             assert at >= len(self.original)
             self.data.extend(b"\xff" * (at+len(payload)-len(self.data)))
+        elif self.model.startswith("V100"):
+            if at < V100_PATCH_START or at + len(payload) > V100_PATCH_END:
+                raise ValueError(f"{self.model} patch exceeds the reserved application area: {desc}")
         else:
             upper = 0xa0000 if self.model == "iT32" else len(self.original)
             assert at+len(payload) <= upper

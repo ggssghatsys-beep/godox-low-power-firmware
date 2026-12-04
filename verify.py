@@ -3,27 +3,53 @@ from argparse import ArgumentParser
 from hashlib import sha256
 from itertools import product
 from pathlib import Path
+import struct
 from tempfile import TemporaryDirectory
 
-from unicorn import Uc, UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB
+from unicorn import Uc, UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_MCLASS, UC_MODE_THUMB
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3, UC_ARM_REG_PC, UC_ARM_REG_SP, UC_ARM_REG_LR
 
-from firmware_work import SPECS
+from firmware_work import DIS, SPECS
 from build_other_r3 import V100_UI_SHIFTS
 from it32_receiver_e import MANUAL, MULTI
 from patch import MODELS, patch, read_original
+from verify_it32_touch import verify_native_group_taps
 
 
 INPUTS = {
-    "it32": ("Godox_iT32_V1.18.zip", "3db2f7f038fd153cdc2bca804f9ce82af2074d15f92091a913d68f0d49e012f7"),
-    "v100c": ("Godox_Firmware_V100C_V1.11.zip", "29d50a27afbcf168fd9d3a0af881668afad9aef82b5a236f05b01e71b34fc8af"),
-    "v100n": ("Godox_Firmware_V100N_V1.05.zip", "29b4c021187ad3d59a457f8ddee4cfb2782c423e09cfe769403e41f8e7323c9b"),
-    "v100s": ("Godox_Firmware_V100S_V1.06.zip", "5055a965e0f577296e9fa37bf55f7d641fc9d2152d667385e30dc23d84d097b2"),
-    "v100f": ("Godox_Firmware_V100F_V1.03.zip", "5624398acc5329f5206c22e5d3a09b2f273770775caca6941adedbc99332e2dc"),
-    "v100o": ("Godox_Firmware_V100O_V1.04.zip", "168058f55fc48916d7a173d037697207248a8d38e4c1a974edd6154fcd19469d"),
+    "it32": ("Godox_iT32_V1.18.zip", "22fa271854ea19dd8fcb947bf6aaea6a02e613006a8de8d32eff5a04d64ccfb9"),
+    "v100c": ("Godox_Firmware_V100C_V1.11.zip", "3715a9f8102538cc32aa00d28b65a59aac94b31214a03786b781f7eb059d62b3"),
+    "v100n": ("Godox_Firmware_V100N_V1.05.zip", "2b74629c86fc81c8b8d89945b5745d60092e4bc0b04712a01a98a09cc63795de"),
+    "v100s": ("Godox_Firmware_V100S_V1.06.zip", "c66ae65f90bc6422ba9eae297d0ace031082103e076677c71f862ed1060ee2d1"),
+    "v100f": ("Godox_Firmware_V100F_V1.03.zip", "d06ea5a5ec573a644ac5d0c1ab251a7469f20e947e96c7b33dc8444c2b6a7f43"),
+    "v100o": ("Godox_Firmware_V100O_V1.04.zip", "e6ece38fa3814dd452de9aed794d724f25d3313b75fc63c9eed04f17102a90a7"),
     "ad200proii": ("Godox_AD200ProII_V1.05.zip", "804059f9b2c13ab68420bd52174744866699885ee3ee7aad7b220aa85d9319bb"),
 }
 STOP = 0x0811f000
+
+# Native auxiliary-update entry, acknowledgement state and accessory ID.
+V100_AUX_UPDATE = {
+    "C": (0x0802d0b0, 0x20000460, 0x20000580),
+    "N": (0x0802c8e0, 0x20000420, 0x20000540),
+    "S": (0x0802d27c, 0x20000460, 0x20000582),
+    "F": (0x0802d21c, 0x20000410, 0x20000532),
+    "O": (0x0802c720, 0x2000045c, 0x2000057c),
+}
+
+
+def verify_ad200_group_reference(original):
+    """Read the address-indexed RGB565 table and verify the full group font."""
+    vm = ThumbImage("AD200", original)
+    vm.cpu.reg_write(UC_ARM_REG_SP, 0x1000f000)
+    vm.cpu.emu_start(0x0800c191, 0x0800c248, count=3_000_000)
+    assert vm.cpu.reg_read(UC_ARM_REG_PC) == 0x0800c248
+    palette = struct.unpack("<16H", vm.cpu.mem_read(0x200004dc, 32))
+    assert palette == (0xfb20, 0x060e, 0x801f, 0xf80e, 0xddbf, 0x07f9, 0x04df, 0xcff5,
+                       0xfc10, 0xfdcf, 0xf800, 0x07e0, 0x001f, 0x07ff, 0xf81f, 0xffe0)
+    font = 0x080499f0
+    glyph_callback = int.from_bytes(vm.cpu.mem_read(font, 4), "little") & ~1
+    for char in "ABCDEF0123456789":
+        assert vm.call(glyph_callback - vm.base, font, 0x20028000, ord(char), 0)
 
 
 class ThumbImage:
@@ -38,14 +64,71 @@ class ThumbImage:
     def byte(self,address,value):
         self.cpu.mem_write(address,bytes([value]))
 
-    def call(self, offset, *args):
+    def call(self, offset, *args, count=50000):
         for register, value in zip((UC_ARM_REG_R0,UC_ARM_REG_R1,UC_ARM_REG_R2,UC_ARM_REG_R3),args):
             self.cpu.reg_write(register,value)
         self.cpu.reg_write(UC_ARM_REG_SP,0x20030000)
         self.cpu.reg_write(UC_ARM_REG_LR,STOP | 1)
-        self.cpu.emu_start((self.base+offset) | 1,STOP,count=50000)
+        self.cpu.emu_start((self.base+offset) | 1,STOP,count=count)
         assert self.cpu.reg_read(UC_ARM_REG_PC) == STOP
         return self.cpu.reg_read(UC_ARM_REG_R0)
+
+
+def verify_v100_auxiliary(mount, original, candidate):
+    """Capture the actual ARM updater's 512 packets, including erased padding."""
+    entry, state, accessory_id = V100_AUX_UPDATE[mount]
+    expected = original[0xf0000:].ljust(0x8000, b"\xff")
+    vm = ThumbImage("V100" + mount, candidate)
+    # Flash beyond the physical BIN is erased. Unicorn maps it as zeros.
+    vm.cpu.mem_write(vm.base + len(candidate), b"\xff" * (0xf8000 - len(candidate)))
+    vm.byte(accessory_id, 0x7b)
+    vm.byte(state, 1)
+    packets = []
+    page_sums = []
+    declarations = []
+    completions = []
+
+    def receive(cpu):
+        address = cpu.reg_read(UC_ARM_REG_R0)
+        length = cpu.reg_read(UC_ARM_REG_R1)
+        packet = bytes(cpu.mem_read(address, length))
+        if packet[0] == 0xc8:
+            declarations.append(packet[1:])
+            vm.byte(state + 2, 1)
+            vm.byte(state + 3, 0)
+        elif packet[0] == 0xc0:
+            assert length == 70 and packet[3] == 64
+            assert int.from_bytes(packet[1:3], "little") == len(packets)
+            assert int.from_bytes(packet[-2:], "little") == (sum(packet[:-2]) + 1) & 0xffff
+            packets.append(packet[4:-2])
+        elif packet[0] == 0xc1:
+            page_sums.append(int.from_bytes(packet[1:5], "little"))
+            vm.byte(state + 3, 0)
+        elif packet[0] == 0xc3:
+            completions.append(packet)
+        elif packet[0] == 0xc5:
+            vm.byte(state + 1, 1)
+        else:
+            raise AssertionError(packet.hex())
+
+    def peripheral(cpu, address, size, transmit):
+        if transmit:
+            receive(cpu)
+        cpu.reg_write(UC_ARM_REG_R0, 0)
+        cpu.reg_write(UC_ARM_REG_PC, cpu.reg_read(UC_ARM_REG_LR))
+
+    # Only stub external I/O, UI progress and delays. The real checksum,
+    # length, address, packet formatting and copy loops all execute.
+    for delta in (0x16, 0x54, 0x62, 0x13c, 0x150, 0x260, 0x288, 0x28c, 0x290, 0x294):
+        at = entry + delta
+        ins = next(DIS.disasm(bytes(vm.cpu.mem_read(at, 4)), at))
+        assert ins.mnemonic == "bl"
+        target = int(ins.op_str[1:], 16)
+        vm.cpu.hook_add(UC_HOOK_CODE, peripheral, delta == 0x54, begin=target, end=target)
+    assert vm.call(entry - vm.base, count=5_000_000) == 0
+    assert declarations == [sum(expected).to_bytes(4, "little") + b"\x00\x80"]
+    assert page_sums == [sum(expected[i:i+1024]) for i in range(0, len(expected), 1024)]
+    assert len(completions) == 1 and b"".join(packets) == expected
 
 
 def verify(originals):
@@ -55,7 +138,8 @@ def verify(originals):
             source = originals / name
             built = patch(key, source, Path(tmp) / key).read_bytes()
             assert sha256(built).hexdigest() == digest, key
-            before = ThumbImage(model, read_original(source,SPECS[model][2]))
+            original = read_original(source,SPECS[model][2])
+            before = ThumbImage(model, original)
             after = ThumbImage(model, built)
             if key == "it32" or key.startswith("v100"):
                 address, stock_limit = (0x22504, 70) if key == "it32" else (0x14e48 + V100_UI_SHIFTS[model[-1]][8], 80)
@@ -70,7 +154,12 @@ def verify(originals):
             if key == "it32":
                 compare_timing(before,after,0xce04,0x20000b05,80,after_address=MANUAL)
                 compare_timing(before,after,0xce44,0x20000b11,80,after_address=MULTI)
+                for accessory in (1, 2):
+                    verify_native_group_taps(ThumbImage(model, built), accessory)
+            if key.startswith("v100"):
+                verify_v100_auxiliary(model[-1], original, built)
             if key == "ad200proii":
+                verify_ad200_group_reference(original)
                 for head in range(5):
                     for vm in (before,after):
                         vm.byte(0x20000093,head)

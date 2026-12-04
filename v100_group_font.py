@@ -1,6 +1,6 @@
 """Use the original V100 bold wireless group letter and digit fonts."""
 
-from group_font_glyphs import extend_group_font, font_with_fallback
+from group_font_glyphs import extend_group_font
 
 
 # F/digits for the sender, A–E for the receiver badge and grid, and the
@@ -23,6 +23,6 @@ def group_font(image, mount, ui_shift):
 def receiver_fonts(image, mount, ui_shift):
     donor, badge, grid, grid_donor = FONTS[mount]
     _, setter = group_font(image, mount, ui_shift)
-    return (font_with_fallback(image, badge, donor),
+    return (extend_group_font(image, badge, donor, "0123456789F", match_letter="D", reuse_bitmap=True),
             extend_group_font(image, grid, grid_donor, "0123456789F", bpp=2,
-                              f_adjustment=(0.92, 4)), setter)
+                              f_adjustment=(0.92, 4), match_letter="D"), setter)

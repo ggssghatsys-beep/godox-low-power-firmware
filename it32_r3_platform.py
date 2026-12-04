@@ -99,6 +99,16 @@ def patch_group_touch(img, badge_target, edit_outline):
         beq ignore
         ldr r8, =0x20000aea
         strb r1, [r8]
+        @ The current group may have been chosen by touch, SET or encoder.
+        @ Its LVGL focus suffices, independently of the edit/outline state.
+        ldr r0, =0x200019ec
+        ldr.w r4, [r0,r1,lsl #2]
+        mov r0, r4
+        bl 0x804cd88
+        cbz r0, ignore
+        bl 0x804854c
+        cmp r0, r4
+        bne select_only
         movs r4, #0xff
         ldr r7, =0x20000da4
         mov.w r11, #1
@@ -107,6 +117,9 @@ def patch_group_touch(img, badge_target, edit_outline):
         adds r0, #1
         str r0, [sp,#36]
         b.w 0x8025d4a
+    select_only:
+        pop.w {r3,r4-r11,lr}
+        b finish_badge
     ignore:
         pop.w {r3,r4-r11,lr}
         pop {r0,pc}
@@ -136,7 +149,7 @@ def patch_group_touch(img, badge_target, edit_outline):
     badge_done:
         pop {r4,r5}
         pop {r0,pc}
-    """, "Cycle stock Gr row mode from a group badge click")
+    """, "Select a native Gr row first and cycle its mode on subsequent taps")
 
     # The full group name pane receives short taps. The added rows register
     # their own handler because their mode and browse actions differ.

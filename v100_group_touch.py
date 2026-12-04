@@ -9,12 +9,34 @@ GROUP_BADGES = {
     "O": (0xe0dc, -0x24c),
 }
 
-
 def sender_ui_address(image, mount, shift, offset):
     # Canon uses a separate displacement for these LVGL group entry points.
     if mount == "C" and offset in (0x2d718, 0x2e240, 0x2e354, 0x2e360, 0x2e3d0, 0x2e420, 0x2e508):
         shift -= 4
     return image.addr(offset + shift)
+
+
+def confirm_sender_row(ui):
+    return f"""
+        push {{r4-r6,lr}}
+        mov r4, r0
+        bl {ui(0x32e1c)}
+        movs r5, r0
+        beq no_group
+        bl {ui(0x2e360)}
+        cmp r0, r4
+        ite eq
+        moveq r6, #1
+        movne r6, #0
+        mov r0, r4
+        bl {ui(0x2e240)}
+        mov r0, r5
+        movs r1, #1
+        bl {ui(0x2e508)}
+        mov r0, r6
+    no_group:
+        pop {{r4-r6,pc}}
+    """
 
 
 def add_group_touch(image, mount):
@@ -62,7 +84,9 @@ def add_group_touch(image, mount):
         movs r1, #2
         bl {ui(0x3182a)}
         ldr r0, [r7,#0x18]
-        movw r1, #0x4000
+        @ Leave group focus to the short-click handler so it can check
+        @ which row was current before the touch.
+        movw r1, #0x4004
         bl {ui(0x32152)}
         ldr r0, [r7,#0x18]
         adr.w r1, badge_tap
@@ -81,7 +105,8 @@ def add_group_touch(image, mount):
         push {{r4,lr}}
         ldr r4, [r0,#0xc]
         mov r0, r4
-        bl {ui(0x2e240)}
+        bl confirm_row
+        cbz r0, badge_done
         mov r0, r4
         movs r1, #5
         movs r2, #0
@@ -94,7 +119,10 @@ def add_group_touch(image, mount):
         ldr r0, [r0,#8]
         movs r1, #1
         bl {ui(0x2e508)}
+    badge_done:
         pop {{r4,pc}}
+    confirm_row:
+        {confirm_sender_row(ui)}
     """
     at = image.inject(source, "Tap the original Sender group badges to change flash mode")
     image.change(finish, image.assemble(finish, f"bl {image.addr(at)}"), "Register native group badge taps")

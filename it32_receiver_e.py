@@ -119,7 +119,7 @@ def patch_receiver_chooser(img):
     # badge keeps its exact original A–F glyphs and receives matching digits.
     badge_pointer = 0x49fd4
     assert struct.unpack_from("<I", img.data, badge_pointer)[0] == 0x0807867c
-    badge = extend_group_font(img, 0x0807867c, 0x0807a6e8, "0123456789")
+    badge = extend_group_font(img, 0x0807867c, 0x0807a6e8, "0123456789", match_letter="D")
     img.change(badge_pointer, struct.pack("<I", badge), "Draw bold digits on the Receiver badge")
     grid_font = 0x0807a6e8
     small_f = scaled_group_font(img, grid_font, grid_font, "F", f_adjustment=(0.92, 3))

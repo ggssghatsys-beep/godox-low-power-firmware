@@ -81,7 +81,7 @@ def install_power_step(img, entry, tail, stock_max):
 
 
 def install_native_d(img):
-    group_font = extend_group_font(img, 0x08078DA4, 0x0807A6E8, "0123456789F")
+    group_font = extend_group_font(img, 0x08078DA4, 0x0807A6E8, "0123456789F", match_letter="D")
     edit_outline = img.inject("""
         push {r4-r6,lr}
         mov r4, r0
@@ -174,30 +174,15 @@ def install_native_d(img):
         str r1, [r0]
         b no_row
     allocate_row:
-        movw r0, #0x124
+        movw r0, #0x144
         bl 0x804b18c
         cbz r0, no_row
         ldr r1, =0x200019e8
         ldr r1, [r1]
         mov r6, r0
         str r1, [r6]
-        movs r1, #0
-        str.w r1, [r6,#0x118]
-        str.w r1, [r6,#0x11c]
         strb.w r5, [r6,#0x115]
         mov r1, r5
-        cmp r5, #5
-        bne first_group
-        ldr r0, =0x1000ffb8
-        ldrb r1, [r0]
-        cmp r1, #5
-        it lo
-        movlo r1, #5
-        cmp r1, #15
-        it hi
-        movhi r1, #5
-        strb r1, [r0]
-    first_group:
         mov r0, r6
         bl bind_group
         pop {r0-r3,r5,lr}
@@ -250,7 +235,7 @@ def install_native_d(img):
         adds r1, #1
         mov r0, r5
         movs r2, #0
-        mov r3, r4
+        add.w r3, r4, #0x118
         bl 0x804b6f0
         mov r0, r5
         bl SENDER_EDIT_OUTLINE
@@ -265,13 +250,7 @@ def install_native_d(img):
         mov r0, r5
         ldr r1, [r4,#0x24]
         bl SENDER_BADGE_TARGET
-        str.w r0, [r4,#0x120]
-        ldrb.w r2, [r4,#0x115]
-        cmp r2, #5
-        ite eq
-        moveq r2, #0
-        movne r2, #4
-        bl attach_event
+        bl attach_click
         ldrb.w r1, [r4,#0x115]
         cmp r1, #5
         bne show_group_name
@@ -297,7 +276,7 @@ def install_native_d(img):
         adr.w r1, d_event
         adds r1, #1
         movs r2, #0x1c
-        mov r3, r4
+        add.w r3, r4, #0x118
         bl 0x804b6f0
         ldr r0, [r4, #0xd4]
         bl attach_click
@@ -306,38 +285,62 @@ def install_native_d(img):
         ldr r0, [r4, #0x104]
         bl attach_click
 
+        @ Share the small event record with the numeric rows. The letter
+        @ render path also retains the full native constructor's layout.
+        add.w r0, r4, #0x118
+        ldr r1, [r4,#0x24]
+        ldr r3, [r4,#0xc4]
+        str r5, [r0]
+        strd r1, r3, [r0,#4]
+        ldrd r1, r2, [r4,#0xd4]
+        strd r1, r2, [r0,#12]
+        ldr r1, [r4,#0xe4]
+        ldr.w r2, [r4,#0x104]
+        strd r1, r2, [r0,#20]
+        ldrd r1, r2, [r4,#0x10c]
+        strd r1, r2, [r0,#28]
+        ldrb.w r1, [r4,#0x114]
+        str r1, [r0,#36]
+        str r4, [r0,#40]
+        mov r6, r4
+        mov r4, r0
         bl normalize_mode
         bl d_count
         mov r0, r4
         bl render
+        mov r4, r6
+        bl register_row_focus
         ldrb.w r0, [r4,#0x115]
         cmp r0, #5
-        bne register_row_focus
-        bl build_group_strip
-    register_row_focus:
-        ldr r6, =0x200019e8
-        ldr r0, [r6, #16]
-        bl 0x804cd88
-        cbz r0, init_done
-        mov r1, r5
-        bl 0x8048330
-    init_done:
-        ldrb.w r0, [r4,#0x115]
+        bne add_next_letter
+        bl build_numeric_rows
         pop {r4-r6,lr}
-        cmp r0, #5
-        beq finish_rows
+        b finish_rows
+    add_next_letter:
+        pop {r4-r6,lr}
         push {r0-r3,r5,lr}
         adds r5, r0, #1
         b allocate_row
 
+    register_row_focus:
+        push {r4,lr}
+        ldr r0, =0x200019e8
+        ldr r0, [r0,#16]
+        bl 0x804cd88
+        cbz r0, register_row_done
+        mov r1, r5
+        bl 0x8048330
+    register_row_done:
+        pop {r4,pc}
+
     normalize_mode:
-        ldrd r1, r0, [r4,#0x10c]
+        ldrd r1, r0, [r4,#28]
         ldrb r1, [r1]
         ldrb r2, [r0]
         cmp r2, #100
         bhi init_default_power
         cbnz r1, init_valid_power
-        ldrb.w r3, [r4,#0x114]
+        ldrb.w r3, [r4,#36]
         cmp r3, #3
         beq init_off
     init_default_power:
@@ -375,166 +378,123 @@ def install_native_d(img):
         add sp, #8
         pop {r4,pc}
 
-    build_group_strip:
+    build_numeric_rows:
+        @ Each numerical group has its own vertical row and settings. Use a
+        @ single power label so all ten rows fit in the original LVGL heap.
         push.w {r4-r8,lr}
-        sub sp, #16
-        movw r0, #316
-        movs r1, #32
-        strd r0, r1, [sp]
-        movs r0, #1
-        str r0, [sp,#8]
+        movs r6, #6
+    build_numeric_row:
+        movs r0, #48
+        bl 0x804b18c
+        cmp r0, #0
+        beq build_numeric_done
+        mov r4, r0
+        str r6, [r4,#36]
+        ldr r1, =0x1000ffa0
+        subs r2, r6, #4
+        add.w r1, r1, r2, lsl #1
+        adds r2, r1, #1
+        strd r1, r2, [r4,#28]
+        movs r0, #0
+        str r0, [r4,#40]
+        ldr r8, =0x200019e8
         ldr r0, =0x200000bc
         ldrb r0, [r0]
         cmp r0, #1
         ite eq
-        movweq r3, #426
-        movwne r3, #497
-        movs r1, #0
-        movs r2, #2
-        ldr r0, [r4]
-        bl 0x805712c
+        moveq r3, r6
+        addne r3, r6, #1
+        movs r0, #71
+        muls r3, r0, r3
+        mov r7, r3
+        ldr r0, [r8]
+        bl 0x8041b08
         mov r5, r0
-        str.w r5, [r4,#0x11c]
-        movs r1, #0x12
-        bl 0x804c0be
+        str r5, [r4]
+        movw r1, #316
+        movs r2, #69
+        bl 0x804fae0
         mov r0, r5
-        movw r1, #0x18c3
+        movs r1, #2
+        mov r2, r7
+        bl 0x804fa1a
+        mov r0, r5
+        movw r1, #0x2945
         movs r2, #0
         bl 0x804fdc8
-        movs r6, #0
-    build_group_chip:
         mov r0, r5
-        bl 0x8049e04
-        mov r7, r0
-        movs r1, #0x14
+        movs r1, #0
+        movs r2, #0
+        bl 0x804fed8
+        bl 0x8042868
+        mov r1, r0
+        mov r0, r5
+        movs r2, #0
+        bl 0x804fdea
+        mov r0, r5
+        movs r1, #0
+        movs r2, #0x20
+        bl 0x804fe16
+        mov r0, r5
+        bl SENDER_EDIT_OUTLINE
+        mov r0, r5
+        movw r1, #0xffff
+        movs r2, #6
+        bl 0x804fdea
+        mov r0, r5
+        movs r1, #0x36
+        movw r2, #0xffff
+        movs r3, #6
+        bl 0x804f900
+        mov r0, r5
+        movs r1, #0x37
+        movs r2, #255
+        movs r3, #6
+        bl 0x804f900
+        mov r0, r5
+        movs r2, #0
+        bl attach_data_event
+        @ The numeric rows handle horizontal drags on their existing
+        @ background. No hidden slider widget is needed for each digit.
+        mov r0, r5
+        movs r1, #4
         bl 0x804c0be
-        mov r0, r7
-        movs r1, #2
-        bl 0x804b792
-        mov r0, r7
-        ldr r1, =SENDER_GROUP_FONT
-        movs r2, #0
-        bl 0x804ff04
-        mov r0, r7
-        movs r1, #2
-        movs r2, #0
-        bl 0x804fee2
-        mov r0, r7
-        movs r1, #28
-        movs r2, #26
-        bl 0x804fae0
-        rsb r1, r6, r6, lsl #3
-        lsls r1, r1, #2
-        adds r1, #4
-        mov r0, r7
-        movs r2, #3
-        bl 0x804fa1a
-        mov r0, r7
-        cmp r6, #0
-        ite eq
-        moveq r2, #70
-        addne r2, r6, #47
-        adr.w r1, group_format
-        bl 0x804ac0a
-        mov r0, r7
-        adr.w r1, group_chip_event
-        adds r1, #1
-        movs r2, #4
-        mov r3, r4
-        bl 0x804b6f0
-        adds r0, r6, #5
-        ldrb.w r1, [r4,#0x114]
-        cmp r0, r1
-        ite eq
-        movweq r1, #0xfce1
-        movwne r1, #0xffff
-        mov r0, r7
-        movs r2, #0
-        bl 0x804feec
+        movs r0, #0
+        str r0, [r4,#12]
+        str r0, [r4,#16]
+        str r0, [r4,#44]
+        str r0, [r4,#4]
+        str r0, [r4,#8]
+        str r0, [r4,#20]
+        str r0, [r4,#24]
+        bl normalize_mode
+        mov r0, r4
+        bl render_numeric
+        bl register_row_focus
         adds r6, #1
-        cmp r6, #11
-        blo build_group_chip
-        add sp, #16
+        cmp r6, #16
+        blo build_numeric_row
+    build_numeric_done:
         pop.w {r4-r8,pc}
 
-    group_chip_event:
-        push {r4-r6,lr}
-        ldr r4, [r0,#12]
-        ldr r6, [r0,#4]
-        ldr r0, =0x20000bde
-        ldrb r0, [r0]
-        cbnz r0, group_chip_done
-        movs r5, #5
-    find_group_chip:
-        subs r1, r5, #5
-        ldr r0, [r4,#0x11c]
-        bl 0x804cbc0
-        cmp r0, r6
-        beq group_chip_selected
-        adds r5, #1
-        cmp r5, #16
-        blo find_group_chip
-    group_chip_done:
-        pop {r4-r6,pc}
-    group_chip_selected:
-        mov r1, r5
-        bl choose_display_group
-        ldr r5, [r4,#0x14]
-        bl select_d
-        bl browse_power_row
-        b group_chip_done
-
-    browse_power_row:
-        push {r4,lr}
-        mov r0, r5
-        bl 0x804cd88
-        cbz r0, browse_power_done
-        movs r1, #0
-        bl 0x80486f4
-    browse_power_done:
-        pop {r4,pc}
-
-    choose_display_group:
-        push {r4-r6,lr}
-        mov r6, r1
-        ldrb.w r5, [r4,#0x114]
-        cmp r5, r6
-        beq group_choice_done
-        ldr r0, =0x1000ffb8
-        strb r6, [r0]
-        mov r0, r4
-        mov r1, r6
-        bl bind_group
-        bl normalize_mode
-        bl render_group_name
-        mov r0, r4
-        bl render
-        ldr r0, [r4,#0x11c]
-        cbz r0, group_choice_done
-        subs r1, r5, #5
-        bl 0x804cbc0
-        movw r1, #0xffff
-        movs r2, #0
-        bl 0x804feec
-        ldr r0, [r4,#0x11c]
-        subs r1, r6, #5
-        bl 0x804cbc0
-        movw r1, #0xfce1
-        movs r2, #0
-        bl 0x804feec
-    group_choice_done:
-        pop {r4-r6,pc}
+    render_numeric:
+        ldr r0, [r0]
+        b.w 0x804e398
+    .ltorg
 
     attach_click:
         movs r2, #4
-    attach_event:
+        add.w r3, r4, #0x118
+        b attach_common
+    attach_data_event:
+        mov r3, r4
+    attach_common:
         adr.w r1, d_event
         adds r1, #1
-        mov r3, r4
         b.w 0x804b6f0
 
     d_count:
-        ldrb.w r0, [r4,#0x114]
+        ldrb.w r0, [r4,#36]
         cmp r0, #3
         it ne
         bxne lr
@@ -583,12 +543,12 @@ def install_native_d(img):
         mov r0, r4
         bl find_table
         cbz r0, focus_done
-        ldr r1, [r0, #0x14]
+        ldr r1, [r0]
         ldr r0, =0x20001058
         ldr r0, [r0]
         bl 0x8048330
         adds r4, #1
-        cmp r4, #7
+        cmp r4, #17
         blo add_focus_next
     focus_done:
         pop {r4-r6,pc}
@@ -603,7 +563,7 @@ def install_native_d(img):
         cbz r0, refresh_done
         bl render
         adds r4, #1
-        cmp r4, #7
+        cmp r4, #17
         blo refresh_next
     refresh_done:
         pop {r4,pc}
@@ -633,38 +593,35 @@ def install_native_d(img):
         b.w 0x804e398
 
     leave_sender:
-        @ Release the selector before the next screen allocates its focus
-        @ list. LVGL keeps the outgoing group's power rows for the animation.
-        push {r4,lr}
+        @ Release the outgoing private rows before building a new screen.
+        @ The four stock rows remain available for the normal animation.
+        push {r4-r6,lr}
         bl 0x80485bc
         ldr r0, =0x20000be4
         ldrb r0, [r0]
         cmp r0, #1
         bne leave_sender_done
         ldr r0, =0x200019e8
-        ldr r0, [r0]
-        cbz r0, leave_sender_done
+        ldr r4, [r0]
+        cbz r4, leave_sender_done
+        mov r0, r4
         bl 0x804e4b4
         cbz r0, leave_sender_done
-        ldr r0, =0x200000bc
-        ldrb r0, [r0]
-        cmp r0, #1
-        ite eq
-        moveq r0, #5
-        movne r0, #6
+        mov r0, r4
+        bl 0x804cbe6
+        mov r5, r0
+    leave_sender_row:
+        subs r5, #1
+        cmp r5, #4
+        blo leave_sender_done
+        mov r0, r5
         bl find_table
         cbz r0, leave_sender_done
-        ldrb.w r1, [r0,#0x115]
-        cmp r1, #5
-        bne leave_sender_done
-        ldr.w r1, [r0,#0x11c]
-        cbz r1, leave_sender_done
-        movs r2, #0
-        str.w r2, [r0,#0x11c]
-        mov r0, r1
+        ldr r0, [r0]
         bl 0x804c1f8
+        b leave_sender_row
     leave_sender_done:
-        pop {r4,pc}
+        pop {r4-r6,pc}
 
     append_loaded_rows:
         @ Supply the stock Gr builder's saved registers, local arguments
@@ -686,6 +643,10 @@ def install_native_d(img):
         b allocate_row
 
     render:
+        ldr r1, [r0,#40]
+        cmp r1, #0
+        beq.w render_numeric
+        mov r0, r1
         push {r4-r6,lr}
         sub sp, #24
         mov r4, r0
@@ -706,7 +667,7 @@ def install_native_d(img):
         add.w r0, r4, #0xc4
         ldm r0, {r0,r1,r2,r3}
         bl 0x8020010
-        mov r0, r4
+        add.w r0, r4, #0x118
         mov r1, r5
         bl set_d_bars
         movw r6, #0x39c7
@@ -731,11 +692,11 @@ def install_native_d(img):
         mov r5, r1
         cmp r5, #1
         bne off_bars
-        ldr r0, [r4,#0x110]
+        ldr r0, [r4,#32]
         ldrb r0, [r0]
         rsb.w r7, r0, #100
         movs r6, #101
-        ldr r0, [r4,#0xd8]
+        ldr r0, [r4,#16]
         mov r1, r6
         adds r2, r7, #1
         bl bar_value
@@ -754,15 +715,17 @@ def install_native_d(img):
     off_bars:
         movs r6, #100
         movs r7, #0
-        ldr r0, [r4,#0xd8]
+        ldr r0, [r4,#16]
         mov r1, r6
         mov r2, r7
         bl bar_value
     write_slider:
-        ldr r0, [r4,#0xd4]
+        ldr r0, [r4,#12]
+        cbz r0, bars_finished
         mov r1, r6
         mov r2, r7
         bl bar_value
+    bars_finished:
         add sp, #4
         pop {r4-r7,pc}
     bar_value:
@@ -777,7 +740,6 @@ def install_native_d(img):
         movs r2, #0
         pop.w {r4-r6,lr}
         b.w 0x80419d8
-
     d_event:
         push.w {r4-r8,lr}
         mov r8, r0
@@ -786,9 +748,20 @@ def install_native_d(img):
         mov r6, r0
         mov r0, r8
         bl 0x804785c
-        ldr r5, [r4,#0x14]
+        ldr r5, [r4]
         cmp r0, r5
         bne child_click
+        ldr r0, [r4,#40]
+        cbnz r0, row_event
+        cmp r6, #1
+        beq numeric_press
+        cmp r6, #2
+        beq numeric_drag
+        cmp r6, #4
+        beq numeric_power_click
+        cmp r6, #0x18
+        beq numeric_paint
+    row_event:
         cmp r6, #0x21
         beq delete
         cmp r6, #14
@@ -797,8 +770,6 @@ def install_native_d(img):
         beq defocused
         cmp r6, #4
         beq click_row
-        cmp r6, #5
-        beq toggle_mode
         cmp r6, #13
         bne event_done
         ldr r0, [r8,#16]
@@ -814,14 +785,10 @@ def install_native_d(img):
     delete:
         mov r0, r5
         bl 0x804860c
-        ldr r0, [r4,#0x11c]
-        cbz r0, delete_table
-        bl 0x804e4b4
-        cbz r0, delete_table
-        ldr r0, [r4,#0x11c]
-        bl 0x804c1f8
-    delete_table:
-        mov r0, r4
+        ldr r0, [r4,#40]
+        cmp r0, #0
+        it eq
+        moveq r0, r4
         bl 0x804b33c
         b event_done
     focused:
@@ -854,24 +821,286 @@ def install_native_d(img):
     set_focus:
         bl select_d
         b event_done
+    numeric_paint:
+        @ Draw compact control details on the row. The ten rows share the
+        @ draw implementation and require no per-row bar or button widgets.
+        mov r0, r8
+        bl 0x8047860
+        cmp r0, #0
+        beq.w numeric_paint_done
+        mov r8, r0
+        sub sp, #64
+        mov r0, sp
+        bl 0x8044b00
+        ldr r0, [r4,#28]
+        ldrb r0, [r0]
+        cmp r0, #1
+        ite eq
+        movweq r0, #0x39c7
+        movwne r0, #0x2945
+        strh.w r0, [sp,#4]
+        movs r0, #2
+        movs r1, #2
+        movs r2, #46
+        movs r3, #65
+        bl numeric_rectangle
+        ldr r1, [r4,#36]
+        subs r1, #6
+        ldr r0, =0x20000d74
+        ldrh.w r0, [r0,r1,lsl #1]
+        strh.w r0, [sp,#4]
+        movs r0, #18
+        movs r1, #51
+        movs r2, #14
+        movs r3, #4
+        bl numeric_rectangle
+        movw r0, #0xffff
+        strh.w r0, [sp,#4]
+        movs r0, #60
+        movs r1, #32
+        movs r2, #20
+        movs r3, #4
+        bl numeric_rectangle
+        movw r0, #280
+        movs r1, #32
+        movs r2, #20
+        movs r3, #4
+        bl numeric_rectangle
+        movw r0, #288
+        movs r1, #24
+        movs r2, #4
+        movs r3, #20
+        bl numeric_rectangle
+        ldr r0, [r4,#28]
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne numeric_paint_text
+        movw r0, #0x2945
+        strh.w r0, [sp,#4]
+        movs r0, #44
+        movs r1, #61
+        movw r2, #270
+        movs r3, #6
+        bl numeric_rectangle
+        ldr r0, [r4,#32]
+        ldrb r0, [r0]
+        rsb.w r0, r0, #101
+        movw r1, #270
+        mul r0, r0, r1
+        @ The bounded product computes floor(value / 101).
+        movw r1, #10382
+        mul r0, r0, r1
+        lsrs r2, r0, #20
+        movw r0, #0xffe0
+        strh.w r0, [sp,#4]
+        movs r0, #44
+        movs r1, #61
+        movs r3, #6
+        bl numeric_rectangle
+    numeric_paint_text:
+        mov r0, sp
+        bl 0x8043b64
+        ldr r0, =SENDER_GROUP_FONT
+        str r0, [sp]
+        movw r0, #0xffff
+        strh.w r0, [sp,#12]
+        movs r0, #2
+        strb.w r0, [sp,#28]
+        ldrh r0, [r5,#0x14]
+        ldrh r1, [r5,#0x16]
+        adds r0, #2
+        adds r1, #19
+        strh.w r0, [sp,#56]
+        strh.w r1, [sp,#58]
+        adds r0, #45
+        adds r1, #24
+        strh.w r0, [sp,#60]
+        strh.w r1, [sp,#62]
+        ldr r0, [r4,#36]
+        adr.w r3, digits
+        add.w r3, r3, r0, lsl #1
+        subs r3, #12
+        bl numeric_label
+        ldr r0, [r4,#28]
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne numeric_off_text
+        ldr r0, =0x0806ffd0
+        str r0, [sp]
+        ldr r0, [r4,#32]
+        ldrb r0, [r0]
+        adr.w r3, numeric_power_texts
+        add.w r3, r3, r0, lsl #4
+        movs r7, #23
+        b numeric_power_text
+    numeric_off_text:
+        ldr r0, =0x0807bee4
+        str r0, [sp]
+        adr.w r3, off_text
+        movs r7, #16
+    numeric_power_text:
+        ldrh r0, [r5,#0x14]
+        ldrh r1, [r5,#0x16]
+        adds r0, #94
+        adds r1, r1, r7
+        strh.w r0, [sp,#56]
+        strh.w r1, [sp,#58]
+        adds r0, #171
+        adds r1, #34
+        strh.w r0, [sp,#60]
+        strh.w r1, [sp,#62]
+        bl numeric_label
+        add sp, #64
+    numeric_paint_done:
+        b event_done
+
+    numeric_label:
+        push {r4,lr}
+        add r1, sp, #8
+        add r2, sp, #64
+        sub sp, #8
+        movs r0, #0
+        str r0, [sp]
+        mov r0, r8
+        bl 0x804359c
+        add sp, #8
+        pop {r4,pc}
+
+    numeric_rectangle:
+        ldrh.w ip, [r5,#0x14]
+        add r0, ip
+        ldrh.w ip, [r5,#0x16]
+        add r1, ip
+        strh.w r0, [sp,#56]
+        strh.w r1, [sp,#58]
+        adds r2, r2, r0
+        subs r2, #1
+        adds r3, r3, r1
+        subs r3, #1
+        strh.w r2, [sp,#60]
+        strh.w r3, [sp,#62]
+        mov r0, r8
+        mov r1, sp
+        add r2, sp, #56
+        b.w 0x8044ad4
+
+    numeric_press:
+        bl numeric_touch_point
+        str r0, [r4,#44]
+        b event_done
+    numeric_drag:
+        ldr r7, [r4,#44]
+        tst.w r7, #0x40000000
+        bne event_done
+        bl numeric_touch_point
+        uxth r8, r0
+        lsrs r0, r0, #16
+        uxth r1, r7
+        cmp r1, #50
+        blo event_done
+        subs r1, r8, r1
+        it mi
+        rsbmi r1, r1, #0
+        ubfx r2, r7, #16, #14
+        subs r2, r0, r2
+        it mi
+        rsbmi r2, r2, #0
+        tst.w r7, #0x80000000
+        bne numeric_drag_value
+        cmp r2, #6
+        blo numeric_drag_threshold
+        cmp r2, r1
+        bhi numeric_drag_cancel
+    numeric_drag_threshold:
+        cmp r1, #5
+        blo event_done
+        cmp r1, r2
+        blo event_done
+        orr r7, r7, #0x80000000
+        str r7, [r4,#44]
+    numeric_drag_value:
+        ldr r0, [r4,#28]
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne event_done
+        subs r0, r8, #96
+        it mi
+        movmi r0, #0
+        cmp r0, #172
+        it hi
+        movhi r0, #172
+        ldr r1, =0x20000115
+        ldrb r1, [r1]
+        cmp r1, #0
+        ite eq
+        moveq r2, #100
+        movne r2, #30
+        mul r0, r0, r2
+        adds r0, #86
+        @ This fixed-point product divides the bounded input by 172.
+        ldr r2, =97542
+        mul r0, r0, r2
+        lsrs r6, r0, #24
+        cbz r1, numeric_drag_tenth
+        adr.w r0, slide_depths
+        ldrb r6, [r0,r6]
+    numeric_drag_tenth:
+        rsb.w r6, r6, #100
+        b store_slider_power
+    numeric_drag_cancel:
+        orr r7, r7, #0x40000000
+        str r7, [r4,#44]
+        b event_done
+    numeric_power_click:
+        ldr r0, [r4,#44]
+        @ The native input API reports (-1,-1) for encoder SET.
+        cmn r0, #1
+        beq click_row
+        tst.w r0, #0xc0000000
+        bne event_done
+        uxth r0, r0
+        cmp r0, #50
+        blo name_click
+        cmp r0, #96
+        blo touch_darker
+        cmp r0, #268
+        bhs touch_brighter
+        b name_click
+    numeric_touch_point:
+        push {r4,lr}
+        sub sp, #8
+        bl 0x80494cc
+        mov r1, sp
+        bl 0x8049500
+        ldr r0, [sp]
+        add sp, #8
+        pop {r4,pc}
+    .ltorg
+
     child_click:
         cmp r6, #0x1c
         beq slide_event
-        cmp r6, #5
-        beq browse_group
-        cmp r6, #6
-        beq browse_group
         cmp r6, #4
         bne event_done
-        ldr r1, [r4,#0xd4]
+        ldr r1, [r4,#12]
         cmp r0, r1
         beq confirm_power_row
-        ldr r1, [r4,#0xe4]
+        ldr r1, [r4,#20]
         cmp r0, r1
         beq touch_darker
-        ldr r1, [r4,#0x104]
+        ldr r1, [r4,#24]
         cmp r0, r1
         beq touch_brighter
+    name_click:
+        @ A tap on another row selects it. A tap on the current row
+        @ changes its mode even when focus came from the encoder.
+        mov r0, r5
+        bl 0x804cd88
+        movs r7, r0
+        beq event_done
+        bl 0x804854c
+        cmp r0, r5
+        bne confirm_power_row
         bl confirm_group_focus
         b toggle_mode
     confirm_power_row:
@@ -887,34 +1116,6 @@ def install_native_d(img):
         bl 0x80486f4
     confirm_group_done:
         pop {r4,pc}
-    browse_group:
-        ldr r1, [r4,#0x120]
-        cmp r0, r1
-        bne event_done
-        ldrb.w r1, [r4,#0x115]
-        cmp r1, #5
-        bne event_done
-        ldr r2, =0x20000bde
-        ldrb r2, [r2]
-        cmp r2, #0
-        bne event_done
-        bl 0x80533fc
-        cmp r6, #5
-        beq browse_advance
-        ldr r1, [r4,#0x118]
-        subs r1, r0, r1
-        cmp.w r1, #300
-        blo event_done
-    browse_advance:
-        str.w r0, [r4,#0x118]
-        ldrb.w r1, [r4,#0x114]
-        adds r1, #1
-        cmp r1, #15
-        it hi
-        movhi r1, #5
-        bl choose_display_group
-        bl browse_power_row
-        b event_done
     touch_darker:
         bl select_d
     darker:
@@ -929,12 +1130,12 @@ def install_native_d(img):
         bl power_change
         b event_done
     slide_event:
-        ldr r1, [r4,#0xd4]
+        ldr r1, [r4,#12]
         cmp r0, r1
         bne.w event_done
         bl 0x8041918
         mov r6, r0
-        ldr r0, [r4,#0x10c]
+        ldr r0, [r4,#28]
         ldrb r0, [r0]
         cmp r0, #1
         bne event_done
@@ -951,7 +1152,8 @@ def install_native_d(img):
         it hi
         movhi r6, #100
         rsb.w r6, r6, #100
-        ldr r0, [r4,#0x110]
+    store_slider_power:
+        ldr r0, [r4,#32]
         ldrb r1, [r0]
         cmp r1, r6
         beq event_done
@@ -992,11 +1194,11 @@ def install_native_d(img):
         push {r4-r6,lr}
         mov r4, r0
         mov r0, r1
-        ldr r1, [r4,#0x10c]
+        ldr r1, [r4,#28]
         ldrb r1, [r1]
         cmp r1, #1
         bne adjusted
-        ldr r5, [r4,#0x110]
+        ldr r5, [r4,#32]
         ldr r2, =0x20000115
         ldrb r1, [r5]
         ldrb r2, [r2]
@@ -1017,7 +1219,7 @@ def install_native_d(img):
     mode_change:
         push {r4-r6,lr}
         mov r4, r0
-        ldr r0, [r4,#0x10c]
+        ldr r0, [r4,#28]
         ldrb r5, [r0]
         cmp r5, #1
         ite eq
@@ -1028,13 +1230,13 @@ def install_native_d(img):
         bl d_count
         mov r0, r4
         bl render
-        ldrb.w r0, [r4,#0x114]
+        ldrb.w r0, [r4,#36]
         movs r1, #0xb1
         movs r2, #1
         bl send_group
         movs r0, #200
         bl 0x8036c28
-        ldr r0, [r4,#0x110]
+        ldr r0, [r4,#32]
         cmp r5, #1
         ite eq
         ldrbeq r2, [r0]
@@ -1043,9 +1245,9 @@ def install_native_d(img):
         pop {r4-r6,pc}
 
     store_mode:
-        ldr r0, [r4,#0x10c]
+        ldr r0, [r4,#28]
         strb r1, [r0]
-        ldrb.w r0, [r4,#0x114]
+        ldrb.w r0, [r4,#36]
         cmp r0, #3
         it ne
         bxne lr
@@ -1067,7 +1269,7 @@ def install_native_d(img):
         bx lr
 
     send_group_power:
-        ldrb.w r0, [r4,#0x114]
+        ldrb.w r0, [r4,#36]
         movs r1, #0xbc
     send_group:
         @ A-F use wire 0x0a-0x0f. Logical ordinals 6-15 use wire 0x00-0x09.
@@ -1138,14 +1340,30 @@ def install_native_d(img):
     group_format:
         .asciz "%c"
     .align 2
+    off_text:
+        .asciz "OFF"
+    digits:
+        .asciz "0","1","2","3","4","5","6","7","8","9"
+    .align 2
+    numeric_power_texts:
+        NUMERIC_POWER_TEXTS
+    .align 2
     slide_depths:
         .byte 0,3,7,10,13,17,20,23,27,30,33,37,40,43,47,50
         .byte 53,57,60,63,67,70,73,77,80,83,87,90,93,97,100
     .align 2
     """
-    source = (source.replace("SENDER_GROUP_FONT", f"{group_font:#x}")
+    powers = []
+    for raw_power in range(101):
+        power_text = f"1/{1 << ((raw_power + 9) // 10)}"
+        if raw_power % 10:
+            power_text += f" +0.{10 - raw_power % 10}"
+        powers.append(f'.asciz "{power_text}"\n.space {15 - len(power_text)}')
+    source = (source.replace("NUMERIC_POWER_TEXTS", "\n".join(powers))
+              .replace("SENDER_GROUP_FONT", f"{group_font:#x}")
               .replace("SENDER_BADGE_TARGET", img.addr(badge_target))
               .replace("SENDER_EDIT_OUTLINE", img.addr(edit_outline)))
+    source = re.sub(r"\bldr (r\d+), =", r"ldr.w \1, =", source)
     # Assemble a small branch table to recover the internal entry points.
     entries = ("start_row", "add_to_stock_focus", "refresh_screen", "sync_extra", "after_screen_load", "leave_sender")
     table = "".join(f"b.w {entry}\n" for entry in entries)
@@ -1157,7 +1375,7 @@ def install_native_d(img):
 
     hook_call(0x1935A, at, 0x18FD0, "Append sender groups after the original Gr rows")
     hook_call(0x195F8, at + 8, 0x18FD0, "Refresh extended sender groups with the Gr panel")
-    hook_call(0x2164C, at + 20, 0x3C5BC, "Release the outgoing Gr selector before constructing the next screen")
+    hook_call(0x2164C, at + 20, 0x3C5BC, "Release outgoing extended Gr rows before constructing the next screen")
     assert img.instruction(0xd054).mnemonic.startswith("pop")
     img.jump(0xd054, at + 12, "Sync extra groups without increasing stock sender array bounds")
     assert img.instruction(0x4df3a).op_str == "#0x804e398"

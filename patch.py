@@ -62,9 +62,8 @@ def patch(model, input_path, output_dir):
     if model.startswith("v100"):
         if len(binary) != len(original):
             raise ValueError("The V100 image size changed")
-        auxiliary_end = len(original.rstrip(b"\xff"))
-        if binary[0xf0000:auxiliary_end] != original[0xf0000:auxiliary_end]:
-            raise ValueError("The V100 auxiliary image changed")
+        if binary[stock.V100_PATCH_END:] != original[stock.V100_PATCH_END:]:
+            raise ValueError("The V100 data beyond the application patch area changed")
     if model == "it32":
         if len(binary) != len(original) or binary[0xe1010:] != original[0xe1010:]:
             raise ValueError("The iT32 firmware container changed")
