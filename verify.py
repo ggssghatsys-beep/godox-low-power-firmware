@@ -11,6 +11,7 @@ from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_AR
 
 from firmware_work import DIS, SPECS
 from build_other_r3 import V100_UI_SHIFTS
+from verify_ad200_display import verify_display
 from it32_receiver_e import MANUAL, MULTI
 from patch import MODELS, patch, read_original
 from verify_it32_touch import verify_native_group_taps
@@ -23,7 +24,7 @@ INPUTS = {
     "v100s": ("Godox_Firmware_V100S_V1.06.zip", "c66ae65f90bc6422ba9eae297d0ace031082103e076677c71f862ed1060ee2d1"),
     "v100f": ("Godox_Firmware_V100F_V1.03.zip", "d06ea5a5ec573a644ac5d0c1ab251a7469f20e947e96c7b33dc8444c2b6a7f43"),
     "v100o": ("Godox_Firmware_V100O_V1.04.zip", "e6ece38fa3814dd452de9aed794d724f25d3313b75fc63c9eed04f17102a90a7"),
-    "ad200proii": ("Godox_AD200ProII_V1.05.zip", "804059f9b2c13ab68420bd52174744866699885ee3ee7aad7b220aa85d9319bb"),
+    "ad200proii": ("Godox_AD200ProII_V1.05.zip", "fe51e4785d025568df29958f54a13371efaed2c814fcdc2436dbccbdec16eabc"),
 }
 STOP = 0x0811f000
 
@@ -159,6 +160,9 @@ def verify(originals):
             if key.startswith("v100"):
                 verify_v100_auxiliary(model[-1], original, built)
             if key == "ad200proii":
+                # OFF can reach the duration callback while the M label is absent.
+                assert after.call(0x1ea4, 0xff) == before.call(0x1ea4, 0xff) == 0
+                verify_display(original, built)
                 verify_ad200_group_reference(original)
                 for head in range(5):
                     for vm in (before,after):

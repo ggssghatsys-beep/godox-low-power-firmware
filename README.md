@@ -9,7 +9,7 @@
 | iT32 | V1.18 普通版 | X5 C、Cm、N、S、F、O、L 共用灯体固件。主控和被控均扩展为 A～F、0～9。新增主控组仅手动和关闭。 |
 | V100C | V1.11 | 主控和被控均扩展为 A～F、0～9。原厂 A～E 保留各自的模式，新增主控组仅手动和关闭。 |
 | V100N／S／F／O | V1.05／V1.06／V1.03／V1.04 | 主控保留本机 M。主控和被控均扩展为 A～F、0～9，新增主控组仅手动和关闭。 |
-| AD200Pro II | V1.05 | 常规手动灯体和无线接收档位。扩大灯头配置中的常规手动限幅和时序查表。 |
+| AD200Pro II | V1.05 | 常规手动本机和无线接收支持 1/1024。屏幕可用分数或十进制显示功率，低于 1/512 时在闪光持续时间前标出约号。 |
 
 神牛官网下载页提供原厂 ZIP 和 G3。这个仓库提供补丁源代码和验证方法，可从对应原包复现更新文件。V100 每个卡口使用各自对应的原厂版本及补丁。 [iT32](https://godox.com/product-e/iT32-X5.html) · [V100](https://godox.com/product-b/Flash/V100.html) · [AD200 Pro II](https://godox.com/product-b/Flash/AD200ProII.html) · [G3](https://cn.godox.com/firmware-G3/)
 
@@ -38,11 +38,13 @@ python patch.py ad200proii --input .\Godox_AD200ProII_V1.05.zip --output .\out\a
 | `V100S_V1.06.bin` | `c66ae65f90bc6422ba9eae297d0ace031082103e076677c71f862ed1060ee2d1` |
 | `V100F_V1.03.bin` | `d06ea5a5ec573a644ac5d0c1ab251a7469f20e947e96c7b33dc8444c2b6a7f43` |
 | `V100O_V1.04.bin` | `e6ece38fa3814dd452de9aed794d724f25d3313b75fc63c9eed04f17102a90a7` |
-| `AD200ProII_V1.05.bin` | `804059f9b2c13ab68420bd52174744866699885ee3ee7aad7b220aa85d9319bb` |
+| `AD200ProII_V1.05.bin` | `fe51e4785d025568df29958f54a13371efaed2c814fcdc2436dbccbdec16eabc` |
 
 ## 刷写和使用
 
 卡口、刷写步骤、组别选择、功率调节和实机验证范围见 [使用与刷写说明](使用与刷写说明.md)。
+
+AD200Pro II 在非高速同步的 M 档有两种功率刻度。1/512 对应 1.0，1/1024 对应 0.0。十进制数字表示相对于全功率的档位。屏幕下方的 `t0.1` 表示闪光持续时间，单位为秒。在 1/1024 档，按原厂曲线外推的 H200 II 读数为 `≈1/30427`，H200J II 为 `≈1/18352`。新增档位的实际闪光持续时间与输出能量仍需光电实测。[神牛 AD200Pro II 说明书](https://www.godox.com/static/upload/file/20240928/1727492626664516.pdf)
 
 ## 验证范围
 

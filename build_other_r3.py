@@ -4,6 +4,7 @@ import json
 import re
 
 import firmware_work as stock
+from ad200_duration_display import mark_ad_estimated_duration
 from it32_r3_platform import power_table
 from v100_group_touch import add_group_touch
 from v100_sender_e import add_sender_rows
@@ -215,11 +216,50 @@ class ADImage(VerifiedImage):
         return super().inject(source,desc)
 
 
+def fit_ad_manual_fraction(image):
+    # The M renderer positions each part of the fraction in its own label.
+    # Use the Multi screen's horizontal offset for the four-digit fraction
+    # and place the optional fine step just below its right edge.
+    only_extended_fraction = """
+        ldrb ip, [r4]
+        cmp ip, #90
+        bls stock_layout
+        cmp ip, #100
+        bhi stock_layout
+        ldr ip, =0x200009ba
+        ldrb ip, [ip]
+        cmp ip, #0
+        bne stock_layout
+    """
+    layouts = (
+        (0x89dc, 0x0802f66a, "movs r2, #14",
+         "Place the four-digit fraction inside the display"),
+        (0x8a12, 0x0802f686, """
+            movs r2, #15
+            movs r3, #0
+            movs ip, #2
+            str ip, [sp]
+        """, "Place the four-digit fraction's fine step below it"),
+    )
+    for call, align, layout, description in layouts:
+        instruction = image.instruction(call)
+        assert instruction.mnemonic == "bl" and int(instruction.op_str[1:], 16) == align
+        entry = image.inject(f"""
+            {only_extended_fraction}
+            {layout}
+        stock_layout:
+            b.w {align:#x}
+        """, description)
+        image.change(call, image.assemble(call, f"bl {image.addr(entry)}"), description)
+
+
 def build_ad():
     stock.Image = ADImage
     image = stock.build_ad()
     image.imm(80,100,[0x87e2,0x8810,0x88f6,0x88fe,0x9776,0x977e],
               "Allow the expanded manual range on all normal head profiles")
+    fit_ad_manual_fraction(image)
+    mark_ad_estimated_duration(image)
     return image
 
 
