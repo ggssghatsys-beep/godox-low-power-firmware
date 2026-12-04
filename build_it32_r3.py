@@ -6,6 +6,7 @@ import re
 import firmware_work as stock
 from group_font_glyphs import extend_group_font
 from it32_menu_restore import install_it32_menu_restore
+from it32_sender_memory import patch_sender_memory
 from it32_r3_platform import lower_table_it32, stride_it32, patch_bars, patch_display, patch_group_touch, patch_sender_d_link
 from it32_receiver_e import patch_receiver_e
 
@@ -1416,6 +1417,7 @@ def install_native_d(img):
         cmp r1, r6
         beq event_done
         strb r6, [r0]
+        bl 0x802a1d4
         mov r0, r4
         movs r1, #1
         bl set_drag_highlight
@@ -1499,7 +1501,12 @@ def install_native_d(img):
         moveq r2, #1
         movne r2, #3
         bl 0x802e504
+        ldrb r1, [r5]
+        cmp r1, r0
+        beq redraw_power
         strb r0, [r5]
+        bl 0x802a1d4
+    redraw_power:
         bl d_count
         mov r0, r4
         bl render
@@ -1519,6 +1526,7 @@ def install_native_d(img):
         movne r5, #1
         mov r1, r5
         bl store_mode
+        bl 0x802a1d4
         bl d_count
         mov r0, r4
         bl render
@@ -1731,6 +1739,7 @@ def build():
     patch_display(image)
     patch_sender_d_link(image)
     patch_receiver_e(image)
+    patch_sender_memory(image)
     digest_offset = 0xe1000
     image.change(digest_offset, hashlib.md5(image.data[:digest_offset]).digest(), "G3 trailer MD5")
     assert len(image.data) == len(image.original)

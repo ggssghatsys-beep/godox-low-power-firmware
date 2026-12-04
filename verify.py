@@ -14,11 +14,12 @@ from build_other_r3 import V100_UI_SHIFTS
 from verify_ad200_display import verify_display
 from it32_receiver_e import MANUAL, MULTI
 from patch import MODELS, patch, read_original
+from verify_it32_memory import verify_sender_memory
 from verify_it32_touch import verify_native_group_taps
 
 
 INPUTS = {
-    "it32": ("Godox_iT32_V1.18.zip", "8918d98d457d30c62ca0d73531d72a36606d435bbb2ef3900206d09987adb24a"),
+    "it32": ("Godox_iT32_V1.18.zip", "5f4eabbd7860d8e6715512c229786fd5a685d54e1cbfaf7051476423f10d1935"),
     "v100c": ("Godox_Firmware_V100C_V1.11.zip", "5fe903f749ad65c5099dd4d3aef117cd265e7180dfd246651fdd4e85ad7e62ac"),
     "v100n": ("Godox_Firmware_V100N_V1.05.zip", "e4b1c6b0e65d49ec43c11f2fd7252b787e814241d953164eab1907af7ca8c0e5"),
     "v100s": ("Godox_Firmware_V100S_V1.06.zip", "5f69053bc2a0648a15652db38bac1faebb497ff9f575f580288007c5b720cd3b"),
@@ -153,6 +154,7 @@ def verify(originals):
                 assert after.call(address,1,97,3) == 100
                 assert after.call(address,0,100,3) == 97
             if key == "it32":
+                verify_sender_memory(lambda: ThumbImage(model, built))
                 compare_timing(before,after,0xce04,0x20000b05,80,after_address=MANUAL)
                 compare_timing(before,after,0xce44,0x20000b11,80,after_address=MULTI)
                 # C/Cm share ID 1. N, S, O, F and L each use a distinct ID.
