@@ -4,7 +4,8 @@ import json
 import re
 
 import firmware_work as stock
-from it32_r3_platform import lower_table_it32, stride_it32, patch_bars, patch_display, patch_ttl_link
+from it32_r3_platform import lower_table_it32, stride_it32, patch_bars, patch_display, patch_group_touch, patch_sender_d_link
+from it32_receiver_e import patch_receiver_e
 
 
 def install_power_step(img, entry, tail, stock_max):
@@ -84,10 +85,13 @@ def install_native_d(img):
         cmp r4, #5
         beq finish_row
         push {r0-r3,r5,lr}
+        movs r5, #3
         ldr r0, =0x200000bc
         ldrb r0, [r0]
-        cmp r0, #2
+        cmp r0, #1
         blo no_row
+        it eq
+        moveq r5, #4
         cmp r0, #7
         bhi no_row
         cmp r0, #6
@@ -96,16 +100,72 @@ def install_native_d(img):
         ldrb r0, [r0]
         cmp r0, #1
         bne no_row
-        movw r0, #0x10c
+    allocate_row:
+        movw r0, #0x11c
         bl 0x804b18c
         cbz r0, no_row
-        ldr r1, [r6]
+        ldr r1, =0x200019e8
+        ldr r1, [r1]
         mov r6, r0
         str r1, [r6]
+        movs r1, #0
+        str.w r1, [r6,#0x118]
+        strb.w r5, [r6,#0x115]
+        mov r1, r5
+        cmp r5, #5
+        bne first_group
+        ldr r0, =0x1000ffb8
+        ldrb r1, [r0]
+        cmp r1, #5
+        it lo
+        movlo r1, #5
+        cmp r1, #15
+        it hi
+        movhi r1, #5
+        strb r1, [r0]
+    first_group:
+        mov r0, r6
+        bl bind_group
         pop {r0-r3,r5,lr}
-        b.w 0x802517a
+        @ Reuse stock row index four for all private control pointers.
+        @ Pass each private slot's vertical position to the row constructor.
+        movs r4, #4
+        movs r1, #0x45
+        mov.w r0, #0x13c
+        strd r0, r1, [sp]
+        movs r2, #2
+        str r2, [sp,#8]
+        ldr r0, =0x200000bc
+        ldrb r0, [r0]
+        ldrb.w r3, [r6,#0x115]
+        cmp r0, #1
+        it ne
+        addne r3, #1
+        rsb r0, r3, r3, lsl #3
+        add.w r3, r0, r3, lsl #6
+        movs r1, #0
+        b.w 0x8025192
+
+    bind_group:
+        strb.w r1, [r0,#0x114]
+        mov r3, r1
+        cmp r3, #3
+        bne extra_state
+        ldr r1, =0x20000afe
+        ldr r2, =0x20000b09
+        b row_state
+    extra_state:
+        ldr r1, =0x1000ffa0
+        subs r2, r3, #4
+        add.w r1, r1, r2, lsl #1
+        adds r2, r1, #1
+    row_state:
+        strd r1, r2, [r0,#0x10c]
+        bx lr
     no_row:
         pop {r0-r3,r5,lr}
+    finish_rows:
+        ldr r6, =0x200019e8
         b.w 0x8024fd0
 
     finish_row:
@@ -123,45 +183,46 @@ def install_native_d(img):
         movs r1, #2
         bl 0x804b792
         ldr r0, [r4, #0x34]
-        bl attach_click
+        ldrb.w r2, [r4,#0x115]
+        cmp r2, #5
+        ite eq
+        moveq r2, #0
+        movne r2, #4
+        bl attach_event
+        ldrb.w r1, [r4,#0x115]
+        cmp r1, #5
+        bne show_group_name
+        @ The stock group-name subset includes only A-E. This native font
+        @ has F and the digits and fits the same tile.
+        ldr r0, [r4,#0x44]
+        ldr r1, =0x080747a8
+        movs r2, #0
+        bl 0x804ff04
+    show_group_name:
+        bl render_group_name
+        @ The invisible touch slider spans x=50 through 317, under both
+        @ 48-pixel buttons. Map the range to the free space between them
+        @ (x=96 through 268) using the native slider's main-part padding.
+        ldr r0, [r4, #0xd4]
+        movs r1, #46
+        movs r2, #0
+        bl 0x804feba
+        ldr r0, [r4, #0xd4]
+        movs r1, #50
+        movs r2, #0
+        bl 0x804fec4
         ldr r0, [r4, #0xd4]
         adr.w r1, d_event
         adds r1, #1
         movs r2, #0x1c
         mov r3, r4
         bl 0x804b6f0
-        ldr r0, [r4, #0xd4]
-        bl attach_click
         ldr r0, [r4, #0xe4]
         bl attach_click
         ldr r0, [r4, #0x104]
         bl attach_click
 
-        ldr r0, =0x20000afe
-        ldrb r1, [r0]
-        cmp r1, #2
-        bhi init_off
-        cbnz r1, init_mode
-        ldr r2, =0x20000b40
-        ldrb r2, [r2]
-        cbnz r2, init_mode
-    init_off:
-        movs r1, #2
-    init_mode:
-        strb r1, [r0]
-        ldr r0, =0x20000b09
-        ldrb r1, [r0]
-        cmp r1, #100
-        itt hi
-        movhi r1, #70
-        strbhi r1, [r0]
-        ldr r0, =0x20000b2a
-        ldrb r1, [r0]
-        cbnz r1, init_comp_done
-        ldr r1, =0x200000e7
-        ldrb r1, [r1]
-        strb r1, [r0]
-    init_comp_done:
+        bl normalize_mode
         bl d_count
         mov r0, r4
         bl render
@@ -172,18 +233,60 @@ def install_native_d(img):
         mov r1, r5
         bl 0x8048330
     init_done:
+        ldrb.w r0, [r4,#0x115]
         pop {r4-r6,lr}
-        ldr r6, =0x200019e8
-        b.w 0x8024fd0
+        cmp r0, #5
+        beq finish_rows
+        push {r0-r3,r5,lr}
+        adds r5, r0, #1
+        b allocate_row
+
+    normalize_mode:
+        ldrd r1, r0, [r4,#0x10c]
+        ldrb r1, [r1]
+        ldrb r2, [r0]
+        cmp r2, #100
+        bhi init_default_power
+        cbnz r1, init_valid_power
+        ldrb.w r3, [r4,#0x114]
+        cmp r3, #3
+        beq init_off
+    init_default_power:
+        movs r2, #70
+        strb r2, [r0]
+        b init_off
+    init_valid_power:
+        cmp r1, #1
+        beq init_mode
+        @ Turn old TTL and invalid states off, keeping any stored manual power.
+    init_off:
+        movs r1, #2
+    init_mode:
+        b store_mode
+
+    render_group_name:
+        ldr r0, [r4,#0x44]
+        ldrb.w r2, [r4,#0x114]
+        cmp r2, #5
+        ite ls
+        addls r2, #65
+        addhi r2, #42
+        adr.w r1, group_format
+        b.w 0x804ac0a
 
     attach_click:
+        movs r2, #4
+    attach_event:
         adr.w r1, d_event
         adds r1, #1
-        movs r2, #4
         mov r3, r4
         b.w 0x804b6f0
 
     d_count:
+        ldrb.w r0, [r4,#0x114]
+        cmp r0, #3
+        it ne
+        bxne lr
         ldr r0, =0x200000cf
         ldrb r1, [r0]
         cmp r1, #3
@@ -198,10 +301,10 @@ def install_native_d(img):
 
     find_table:
         push {r4,lr}
+        mov r1, r0
         ldr r0, =0x200019e8
         ldr r0, [r0]
         cbz r0, absent
-        movs r1, #4
         bl 0x804cbc0
         cbz r0, absent
         ldr r0, [r0,#8]
@@ -223,22 +326,34 @@ def install_native_d(img):
         bl add_focus
         b.w 0x803e1b0
     add_focus:
-        push {r4,lr}
+        push {r4-r6,lr}
+        movs r4, #4
+    add_focus_next:
+        mov r0, r4
         bl find_table
         cbz r0, focus_done
         ldr r1, [r0, #0x14]
         ldr r0, =0x20001058
         ldr r0, [r0]
         bl 0x8048330
+        adds r4, #1
+        cmp r4, #7
+        blo add_focus_next
     focus_done:
-        pop {r4,pc}
+        pop {r4-r6,pc}
 
     refresh_screen:
         push {r4,lr}
         bl 0x8024fd0
+        movs r4, #4
+    refresh_next:
+        mov r0, r4
         bl find_table
         cbz r0, refresh_done
         bl render
+        adds r4, #1
+        cmp r4, #7
+        blo refresh_next
     refresh_done:
         pop {r4,pc}
 
@@ -246,10 +361,9 @@ def install_native_d(img):
         push {r4-r6,lr}
         sub sp, #24
         mov r4, r0
-        ldr r0, =0x20000afe
+        ldr r0, [r4,#0x10c]
         ldrb r5, [r0]
-        cbz r5, ttl_render
-        ldr r0, =0x20000b09
+        ldr r0, [r4,#0x110]
         ldrb r0, [r0]
         cmp r5, #1
         it ne
@@ -264,18 +378,6 @@ def install_native_d(img):
         add.w r0, r4, #0xc4
         ldm r0, {r0,r1,r2,r3}
         bl 0x8020010
-        b render_bars
-    ttl_render:
-        ldr r0, =0x20000b2a
-        str r0, [sp,#12]
-        ldrd r1, r2, [r4,#0xd4]
-        strd r1, r2, [sp]
-        ldr r0, [r4,#0xdc]
-        str r0, [sp,#8]
-        add.w r0, r4, #0xc4
-        ldm r0, {r0,r1,r2,r3}
-        bl 0x80300f8
-    render_bars:
         mov r0, r4
         mov r1, r5
         bl set_d_bars
@@ -299,10 +401,9 @@ def install_native_d(img):
         sub sp, #4
         mov r4, r0
         mov r5, r1
-        cbz r5, ttl_bars
-        cmp r5, #2
-        beq off_bars
-        ldr r0, =0x20000b09
+        cmp r5, #1
+        bne off_bars
+        ldr r0, [r4,#0x110]
         ldrb r0, [r0]
         rsb.w r7, r0, #100
         movs r6, #101
@@ -321,17 +422,6 @@ def install_native_d(img):
         b write_slider
     tenth_bar:
         movs r6, #100
-        b write_slider
-    ttl_bars:
-        ldr r0, =0x20000b2a
-        ldrb r0, [r0]
-        bl 0x8017490
-        mov r7, r0
-        movs r6, #18
-        ldr r0, [r4,#0xd8]
-        mov r1, r6
-        mov r2, r7
-        bl bar_value
         b write_slider
     off_bars:
         movs r6, #100
@@ -432,6 +522,10 @@ def install_native_d(img):
     child_click:
         cmp r6, #0x1c
         beq slide_event
+        cmp r6, #5
+        beq browse_group
+        cmp r6, #6
+        beq browse_group
         cmp r6, #4
         bne event_done
         ldr r1, [r4,#0xe4]
@@ -442,6 +536,40 @@ def install_native_d(img):
         beq touch_brighter
         bl select_d
         b toggle_mode
+    browse_group:
+        ldr r1, [r4,#0x34]
+        cmp r0, r1
+        bne event_done
+        ldrb.w r1, [r4,#0x115]
+        cmp r1, #5
+        bne event_done
+        ldr r2, =0x20000bde
+        ldrb r2, [r2]
+        cmp r2, #0
+        bne event_done
+        bl 0x80533fc
+        cmp r6, #5
+        beq browse_advance
+        ldr r1, [r4,#0x118]
+        subs r1, r0, r1
+        cmp.w r1, #300
+        blo event_done
+    browse_advance:
+        str.w r0, [r4,#0x118]
+        ldr r0, =0x1000ffb8
+        ldrb.w r1, [r4,#0x114]
+        adds r1, #1
+        cmp r1, #15
+        it hi
+        movhi r1, #5
+        strb r1, [r0]
+        mov r0, r4
+        bl bind_group
+        bl normalize_mode
+        bl render_group_name
+        mov r0, r4
+        bl render
+        b event_done
     touch_darker:
         bl select_d
     darker:
@@ -461,9 +589,8 @@ def install_native_d(img):
         bne.w event_done
         bl 0x8041918
         mov r6, r0
-        ldr r0, =0x20000afe
+        ldr r0, [r4,#0x10c]
         ldrb r0, [r0]
-        cbz r0, slide_ttl
         cmp r0, #1
         bne event_done
         ldr r0, =0x20000115
@@ -479,23 +606,15 @@ def install_native_d(img):
         it hi
         movhi r6, #100
         rsb.w r6, r6, #100
-        ldr r0, =0x20000b09
+        ldr r0, [r4,#0x110]
+        ldrb r1, [r0]
+        cmp r1, r6
+        beq event_done
         strb r6, [r0]
         mov r0, r4
         bl render
         mov r2, r6
-        bl send_power
-        b event_done
-    slide_ttl:
-        cmp r6, #18
-        it hi
-        movhi r6, #18
-        mov r0, r6
-        bl 0x805f3a0
-        ldr r1, =0x20000b2a
-        strb r0, [r1]
-        mov r0, r4
-        bl render
+        bl send_group_power
         b event_done
     toggle_mode:
         mov r0, r4
@@ -527,12 +646,11 @@ def install_native_d(img):
         push {r4-r6,lr}
         mov r4, r0
         mov r0, r1
-        ldr r1, =0x20000afe
+        ldr r1, [r4,#0x10c]
         ldrb r1, [r1]
-        cbz r1, adjust_ttl
         cmp r1, #1
         bne adjusted
-        ldr r5, =0x20000b09
+        ldr r5, [r4,#0x110]
         ldr r2, =0x20000115
         ldrb r1, [r5]
         ldrb r2, [r2]
@@ -546,32 +664,49 @@ def install_native_d(img):
         mov r0, r4
         bl render
         ldrb r2, [r5]
-        bl send_power
-        b adjusted
-    adjust_ttl:
-        ldr r5, =0x20000b2a
-        ldrb r1, [r5]
-        bl 0x802e2d8
-        strb r0, [r5]
-        mov r0, r4
-        bl render
+        bl send_group_power
     adjusted:
         pop {r4-r6,pc}
 
     mode_change:
         push {r4-r6,lr}
         mov r4, r0
-        ldr r0, =0x20000afe
+        ldr r0, [r4,#0x10c]
         ldrb r5, [r0]
-        adds r5, #1
-        cmp r5, #2
-        it hi
-        movhi r5, #0
-        strb r5, [r0]
-        cmp r5, #2
+        cmp r5, #1
         ite eq
-        moveq r2, #0
-        movne r2, #1
+        moveq r5, #2
+        movne r5, #1
+        mov r1, r5
+        bl store_mode
+        bl d_count
+        mov r0, r4
+        bl render
+        ldrb.w r0, [r4,#0x114]
+        movs r1, #0xb1
+        movs r2, #1
+        bl send_group
+        movs r0, #200
+        bl 0x8036c28
+        ldr r0, [r4,#0x110]
+        cmp r5, #1
+        ite eq
+        ldrbeq r2, [r0]
+        movne r2, #255
+        bl send_group_power
+        pop {r4-r6,pc}
+
+    store_mode:
+        ldr r0, [r4,#0x10c]
+        strb r1, [r0]
+        ldrb.w r0, [r4,#0x114]
+        cmp r0, #3
+        it ne
+        bxne lr
+        cmp r1, #1
+        ite eq
+        moveq r2, #1
+        movne r2, #0
         ldr r0, =0x20000b40
         strb r2, [r0]
         ldr r0, =0x200009fa
@@ -583,51 +718,98 @@ def install_native_d(img):
         bic r1, r1, #16
     save_mask:
         strb r1, [r0]
-        bl d_count
-        mov r0, r4
-        bl render
-        movs r0, #4
-        movs r1, #0xb1
-        cmp r5, #0
-        ite eq
-        moveq r2, #0
-        movne r2, #1
-        bl 0x8022dbc
+        bx lr
+
+    send_group_power:
+        ldrb.w r0, [r4,#0x114]
+        movs r1, #0xbc
+    send_group:
+        @ A-F use wire 0x0a-0x0f. Logical ordinals 6-15 use wire 0x00-0x09.
+        cmp r0, #5
+        it hi
+        subhi r0, #16
+        ldr r3, =0x200000c9
+        ldrb r3, [r3]
+        add r0, r3
+        b.w 0x8022dbc
+
+    sync_extra:
+        @ The original group-count loop ends before E/F and the numeric
+        @ groups. Sync the private entries separately after the stock loop.
+        ldr r0, =0x20000be3
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne sync_done
+        ldr r0, =0x20000af9
+        ldrb r0, [r0]
+        and r0, r0, #3
+        cmp r0, #2
+        beq sync_done
+        ldr r0, =0x200000bc
+        ldrb r0, [r0]
+        cmp r0, #1
+        blo sync_done
+        cmp r0, #7
+        bhi sync_done
+        cmp r0, #6
+        beq sync_done
+        ldr r0, =0x200000c9
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne sync_done
+        movs r4, #4
+        ldr r5, =0x1000ffa0
+    sync_next:
         movs r0, #200
         bl 0x8036c28
-        ldr r0, =0x20000b09
-        cmp r5, #1
-        ite eq
-        ldrbeq r2, [r0]
-        movne r2, #255
-        bl send_power
-        pop {r4-r6,pc}
-
-    send_power:
-        movs r0, #4
+        mov r0, r4
+        movs r1, #0xb1
+        movs r2, #1
+        bl send_group
+        movs r0, #200
+        bl 0x8036c28
+        movs r2, #255
+        ldrb r0, [r5]
+        cmp r0, #1
+        bne sync_power
+        ldrb r0, [r5,#1]
+        cmp r0, #100
+        it ls
+        movls r2, r0
+    sync_power:
+        mov r0, r4
         movs r1, #0xbc
-        b.w 0x8022dbc
+        bl send_group
+        adds r5, #2
+        adds r4, #1
+        cmp r4, #16
+        blo sync_next
+    sync_done:
+        pop.w {r4-r8,sb,sl,lr}
+        b.w 0x8019058
+
+    .align 2
+    group_format:
+        .asciz "%c"
     .align 2
     slide_depths:
         .byte 0,3,7,10,13,17,20,23,27,30,33,37,40,43,47,50
         .byte 53,57,60,63,67,70,73,77,80,83,87,90,93,97,100
     .align 2
     """
-    end_cave = img.free
-    img.free = 0xdc030
-    origin = img.free
     # Assemble a small branch table to recover the internal entry points.
-    entries = ("start_row", "add_to_stock_focus", "refresh_screen")
+    entries = ("start_row", "add_to_stock_focus", "refresh_screen", "sync_extra")
     table = "".join(f"b.w {entry}\n" for entry in entries)
-    at = img.inject(table + source, "Build the fifth row with the stock Gr constructor")
-    assert at == origin
+    at = img.inject(table + source, "Build extra groups with the stock Gr row constructor")
 
     def hook_call(offset, dest, target, note):
         assert img.instruction(offset).op_str == f"#{img.addr(target)}"
         img.change(offset, img.assemble(offset, f"bl {img.addr(dest)}"), note)
 
-    hook_call(0x1935A, at, 0x18FD0, "Build D after M, A, B and C")
-    hook_call(0x195F8, at + 8, 0x18FD0, "Refresh D when refreshing the Gr panel")
+    hook_call(0x1935A, at, 0x18FD0, "Append sender groups after the original Gr rows")
+    hook_call(0x195F8, at + 8, 0x18FD0, "Refresh extended sender groups with the Gr panel")
+    assert img.instruction(0xd054).mnemonic.startswith("pop")
+    img.jump(0xd054, at + 12, "Sync extra groups without increasing stock sender array bounds")
     # Use the existing two-byte gap before the alternate Multi handler by
     # replacing the branch and preceding conditional branch as a pair.
     assert img.instruction(0x32172).mnemonic == "blo"
@@ -637,23 +819,16 @@ def install_native_d(img):
         b.w 0x803e160
     append_d:
         b.w {img.addr(at + 4)}
-    """, "After registering M/A/B/C in the native focus group, register D")
-    img.jump(0x32172, trampoline, "Keep native focus loop and append D after C")
+    """, "Register the extended rows after the stock Gr focus loop")
+    img.jump(0x32172, trampoline, "Append the extended groups to the stock focus order")
     # At the continuation, the function restores the saved caller LR.
     assert img.instruction(0x321B6).mnemonic.startswith("pop")
-    assert img.free <= 0xdc800
-    img.free = end_cave
 
 
 def build():
     original_image = stock.Image
 
     class It32Image(original_image):
-        def __init__(self, model):
-            assert model == "iT32"
-            super().__init__(model)
-            self.free = 0xe0678
-
         def assemble(self, at, source):
             fixups = []
 
@@ -690,7 +865,9 @@ def build():
     image.imm(70, 90, [0x17f02, 0x17f06], "Restore saved local manual power")
     patch_bars(image)
     patch_display(image)
-    patch_ttl_link(image)
+    patch_sender_d_link(image)
+    patch_group_touch(image)
+    patch_receiver_e(image)
     digest_offset = 0xe1000
     image.change(digest_offset, hashlib.md5(image.data[:digest_offset]).digest(), "G3 trailer MD5")
     assert len(image.data) == len(image.original)

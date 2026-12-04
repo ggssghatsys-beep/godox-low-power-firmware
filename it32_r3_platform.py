@@ -80,7 +80,56 @@ def patch_display(img):
     img.jump(0x15246, rx, "Extended receiver denominator")
 
 
-def patch_ttl_link(img):
+def patch_group_touch(img):
+    # Enter the stock main Gr long-press mode update with the selected row.
+    # Keep its call frame, accessory limits, display refresh and send path.
+    callback = img.inject("""
+        push.w {r0,r4-r11,lr}
+        ldr r1, [r0,#12]
+        cmp r1, #4
+        bhs ignore
+        ldr r2, =0x20000bde
+        ldrb r2, [r2]
+        cbnz r2, ignore
+        ldr r2, =0x20000af9
+        ldrb r2, [r2]
+        ands r2, r2, #3
+        cmp r2, #2
+        beq ignore
+        ldr r8, =0x20000aea
+        strb r1, [r8]
+        movs r4, #0xff
+        ldr r7, =0x20000da4
+        mov.w r11, #1
+        mov.w r9, #0
+        b.w 0x8025d4a
+    ignore:
+        pop.w {r3,r4-r11,pc}
+    """, "Cycle stock Gr row mode from a group badge click")
+
+    # Subscribe on the original clickable tile beneath the group glyph. Its
+    # existing press/release handling stays registered by the Gr page builder.
+    # The extra D tile (index 4) keeps its separate click handler.
+    register = img.inject(f"""
+        push.w {{r0-r4,lr}}
+        cmp r4, #4
+        bhs done
+        ldr r0, [r5,#0x14]
+        ldr r1, ={img.base + callback + 1:#x}
+        movs r2, #4
+        mov r3, r4
+        bl 0x804b6f0
+    done:
+        pop.w {{r0-r4,lr}}
+        b.w 0x804fed8
+    """, "Attach one click handler to each native Gr group badge")
+    at = 0x19302
+    assert img.instruction(at).mnemonic == "bl"
+    assert img.instruction(at).op_str == "#0x804fed8"
+    img.change(at, img.assemble(at, f"bl {img.addr(register)}"), "Register native Gr badge touch during row construction")
+
+
+def patch_sender_d_link(img):
     # The immediately following SRAM block is the raw accessory command
     # buffer. Move the per-group six-byte working records to a dedicated area
     # reset by the firmware's scatter loader.
@@ -90,10 +139,9 @@ def patch_ttl_link(img):
     assert refs == [i for i in range(0,0x58a00,4) if img.original[i:i+4] == image_addr]
     for ref in refs:
         img.change(ref, struct.pack("<I",base), "Relocate the group records away from the hotshoe RX buffer")
-    img.change(0x3f366, img.assemble(0x3f366,"movw r1, #0xffc0"), "Reserve 64 bytes after the display heap")
+    img.change(0x3f366, img.assemble(0x3f366,"movw r1, #0xffa0"), "Reserve extended sender state and the group records after the display heap")
 
-    # D1 has a fifth pair reserved before the original checksum byte. Add D
-    # using the same mode and compensation encoding as M/A/B/C.
+    # Preserve the appended D1 mode/power pair, limited to Manual and OFF.
     out = img.inject("""
         cmp r2, #4
         bhs after_c
@@ -117,50 +165,44 @@ def patch_ttl_link(img):
         bne out_done
         ldr r0, =0x20000afe
         ldrb r1, [r0]
-        strb.w r1, [r8,#0x15]
-        cmp r1, #0
-        bne power_or_off
-        ldr r0, =0x20000b2a
-        ldrb r0, [r0]
-        bl 0x8017280
-        b write_arg
-    power_or_off:
         ldr r0, =0x20000b09
         ldrb r0, [r0]
+        cmp r0, #100
+        bls valid_power
+        movs r0, #70
+        b report_off
+    valid_power:
+        cmp r1, #1
+        beq write_arg
+    report_off:
+        movs r1, #2
     write_arg:
+        strb.w r1, [r8,#0x15]
         strb.w r0, [r8,#0x16]
     out_done:
         b.w 0x80287e2
     """, "Populate the fifth hotshoe group record")
     img.jump(0x1c7de, out, "Report D using the original hotshoe frame format")
 
-    # The B7 handler expects nine bytes including checksum. Its byte seven is
-    # the fifth metering slot when the stock local group starts at zero.
-    setup = img.inject("""
+    # Keep the stock B7 copy loop. Protect against stale TTL state even if a
+    # reply arrives before the added row has normalized its saved mode.
+    skip = img.inject("""
         cmp r0, #4
-        blo copy_next
-        bhi reply_done
-        cbnz r2, reply_done
-        cmp r1, #2
-        blo reply_done
-        cmp r1, #7
-        bhi reply_done
-        cmp r1, #6
-        beq reply_done
-        ldr r3, =0x200000c9
-        ldrb r3, [r3]
-        cmp r3, #1
-        bne reply_done
-        ldr r3, =0x200000cf
-        ldrb r3, [r3]
-        cmp r3, #4
-        bne reply_done
-        add.w r3, sl, r2
-    copy_next:
-        b.w 0x80299ca
-    reply_done:
-        b.w 0x80299f2
-    """, "Read D exposure from the fifth metering slot")
-    assert img.instruction(0x1d9ee).size == 2
-    assert img.instruction(0x1d9f0).size == 2
-    img.jump(0x1d9ee, setup, "Include D in the hotshoe exposure response")
+        bne stock_ttl
+        cmp r1, #1
+        bne stock_ttl
+        ldr r2, =0x200000bc
+        ldrb r2, [r2]
+        cmp r2, #2
+        blo stock_ttl
+        cmp r2, #7
+        bhi stock_ttl
+        cmp r2, #6
+        beq stock_ttl
+        b.w 0x8029c78
+    stock_ttl:
+        add.w r2, ip, r3, lsl #1
+        b.w 0x8029b80
+    """, "Suppress TTL power for the added manual/off D")
+    assert img.instruction(0x1db7c).op_str == "r2, ip, r3, lsl #1"
+    img.jump(0x1db7c, skip, "Keep native TTL and reject legacy TTL for added D")

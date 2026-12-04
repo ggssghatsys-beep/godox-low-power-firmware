@@ -1,0 +1,74 @@
+"""Make the native Sender group badge use the native mode-change action on tap."""
+
+
+GROUP_BADGES = {
+    "C": (0xdcc2, 0x7d4),
+    "N": (0xdfb8, 0),
+    "S": (0xe7c4, 0x920),
+    "F": (0xebd8, 0x8b0),
+    "O": (0xe0dc, -0x24c),
+}
+
+
+def add_group_touch(image, mount):
+    finish, shift = GROUP_BADGES[mount]
+    original = image.instruction(finish)
+    assert original.mnemonic == "bl" and original.op_str.startswith("#0x")
+    next_call = original.op_str[1:]
+
+    def ui(offset):
+        return image.addr(offset + shift)
+
+    send = image.addr(0x2dee8) if mount == "C" else ui(0x2d718)
+    row_index = "r5" if mount == "C" else "r4"
+
+    # The constructor has five native rows at this point. Register only on
+    # each badge so tapping a number or sliding the power bar retains the
+    # native behavior. The native held-row handler applies mode, enable and
+    # wireless dirty bits together. Event 5 resets its repeat counter. The
+    # synthetic hold omits the touch device because the native handler
+    # filters out holds from that device.
+    source = f"""
+        cmp {row_index}, #5
+        bne native_finish
+        push {{r0-r3,r4,r5,r7,lr}}
+        mov r5, r6
+        movs r4, #0
+    row:
+        add.w r7, r5, r4, lsl #2
+        ldr r0, [r7,#0x18]
+        movs r1, #2
+        bl {ui(0x3182a)}
+        ldr r0, [r7,#0x18]
+        movw r1, #0x4000
+        bl {ui(0x32152)}
+        ldr r0, [r7,#0x18]
+        adr.w r1, badge_tap
+        adds r1, #1
+        movs r2, #4
+        ldr r3, [r7,#4]
+        bl {ui(0x3178c)}
+        adds r4, #1
+        cmp r4, #5
+        blo row
+        pop {{r0-r3,r4,r5,r7,lr}}
+    native_finish:
+        b.w {next_call}
+
+    badge_tap:
+        push {{r4,lr}}
+        ldr r4, [r0,#0xc]
+        mov r0, r4
+        bl {ui(0x2e240)}
+        mov r0, r4
+        movs r1, #5
+        movs r2, #0
+        bl {send}
+        mov r0, r4
+        movs r1, #6
+        movs r2, #0
+        bl {send}
+        pop {{r4,pc}}
+    """
+    at = image.inject(source, "Tap the original Sender group badges to change flash mode")
+    image.change(finish, image.assemble(finish, f"bl {image.addr(at)}"), "Register native group badge taps")

@@ -9,8 +9,12 @@ from keystone import Ks, KS_ARCH_ARM, KS_MODE_THUMB
 ROOT = Path(__file__).resolve().parent
 SPECS = {
     "AD200": (0x0800C000, 0x5E8B0, "30783860ede87b4bd30678cf820a8f2f6e0d8bc505344d42de1d3561c69f400b"),
+    "V100C": (0x08008000, 0xB6000, "a3a3107a7198eca7a5b642b299f27e99ccb7f002c29e19f21b48f1b22def75cd"),
     "V100N": (0x08008000, 0xF6000, "f0c033412ac92a062c59f664fb933203c93386da3c80f405988ff4d421ee7b00"),
-    "iT32": (0x0800C000, 0xE0800, "34667d1b2b9dabad7b368cd8c711ad56520b327eddf34e76273cef9985705dc2"),
+    "V100S": (0x08008000, 0xB6000, "f11908d90e71f53fa5cf19329d27b330bffbe12ed5172376b5f82a1b977ecd02"),
+    "V100F": (0x08008000, 0xB6000, "fe92fbacce29e2ec22784371900f73bbe3e5052c49cc7e66845c276ab5fc7787"),
+    "V100O": (0x08008000, 0xB6000, "ed75d761ba9ddc52f9bbc8855480a75298de539f2f48582d0157390e85c3b732"),
+    "iT32": (0x0800C000, 0x90274, "34667d1b2b9dabad7b368cd8c711ad56520b327eddf34e76273cef9985705dc2"),
 }
 DIS = Cs(CS_ARCH_ARM, CS_MODE_THUMB | CS_MODE_MCLASS)
 ASM = Ks(KS_ARCH_ARM, KS_MODE_THUMB)
@@ -55,7 +59,7 @@ class Image:
             assert at >= len(self.original)
             self.data.extend(b"\xff" * (at+len(payload)-len(self.data)))
         else:
-            upper = 0xE1000 if self.model=="iT32" else len(self.original)
+            upper = 0xa0000 if self.model == "iT32" else len(self.original)
             assert at+len(payload) <= upper
         assert self.data[at:at+len(payload)] == b"\xff"*len(payload)
         self.change(at,payload,desc)
@@ -96,26 +100,6 @@ class Image:
 
 
 
-
-def build_v100():
-    img=Image("V100N")
-    img.imm(80,90,[
-        0x7690,0x769E,0x76A8,0x76B6,0x9698,0x969E,0x96A8,
-        0x9E3E,0x9E42,0xA99C,0xA9A4,0xCAF2,0xCAF6,
-        0xF51E,0xF52A,0xF534,0xF540,0x14B8E,0x14CC6,0x16448,0x1644C,
-        0x39E9C,0x39EA4,0x39EAE,0x39EBE,
-    ],"Manual UI/settings and wireless power ceiling")
-    img.imm(61,71,[0xCB00],"Persistent manual group power range")
-    img.imm(80,90,[0xEE98,0xEE9C,0xEEAE,0xEEB2,0xEEB4,0x11FB4,0x11FB8,0x11FCA,0x11FCE,0x11FD0],"Manual slider's power range")
-    img.imm(81,91,[0x11FA6],"Manual slider range origin")
-    img.imm(80,90,[0xE628,0xE692,0xE69A,0xE6C0,0xE6C4,0xE6C6,0xEDEC,0xEF8A,0x11F08,0x120A6],"Slider and rotary manual power endpoints")
-    img.imm(81,91,[0xE7AA,0xEE8A],"Slider's inclusive step count")
-    lower_table(img,0x08051B14,81,[0x6DB0,0x6DDC,0xAD60])
-    lower_table(img,0x08051C80,81,[0x6D2C,0xAF4C],packed=True)
-    lower_table(img,0x08051DEC,81,[0x5E98,0x223A8],fixed_prefix=True)
-    img.imm(80,90,[0x5D72,0x6D04,0x6D92,0x6DBE,0xAC28,0xAD4A,0xAEB0,0x220AA],"Index extended V100N flash timing tables")
-    new_power_step(img,0x14E48,0x14FBA,80)
-    return img
 
 
 

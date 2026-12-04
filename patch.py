@@ -1,5 +1,6 @@
 from argparse import ArgumentParser
 from contextlib import contextmanager
+from functools import partial
 from hashlib import md5, sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -8,11 +9,12 @@ import json
 
 import firmware_work as stock
 from build_it32_r3 import build as build_it32
-from build_other_r3 import build_v100, build_ad
+from build_other_r3 import V100_VERSIONS, build_v100, build_ad
 
 MODELS = {
     "it32": ("iT32", "iT32_V1.18.bin", build_it32),
-    "v100n": ("V100N", "V100N_V1.05.bin", build_v100),
+    **{f"v100{mount.lower()}": (f"V100{mount}", f"V100{mount}_V{version}.bin", partial(build_v100, f"V100{mount}"))
+       for mount, version in V100_VERSIONS.items()},
     "ad200proii": ("AD200", "AD200ProII_V1.05.bin", build_ad),
 }
 
@@ -57,7 +59,17 @@ def patch(model, input_path, output_dir):
     binary = bytes(img.data) + b"\xff" * (-len(img.data) % 4)
     if binary[:0x260] != original[:0x260]:
         raise ValueError("The boot/vector prefix changed")
+    if model.startswith("v100"):
+        if len(binary) != len(original):
+            raise ValueError("The V100 image size changed")
+        auxiliary_end = len(original.rstrip(b"\xff"))
+        if binary[0xf0000:auxiliary_end] != original[0xf0000:auxiliary_end]:
+            raise ValueError("The V100 auxiliary image changed")
     if model == "it32":
+        if len(binary) != len(original) or binary[0xe1010:] != original[0xe1010:]:
+            raise ValueError("The iT32 firmware container changed")
+        if binary[0xa0000:0xe1000] != original[0xa0000:0xe1000]:
+            raise ValueError("An embedded iT32 accessory image changed")
         if binary[0xe1000:0xe1010] != md5(binary[:0xe1000]).digest():
             raise ValueError("The iT32 image checksum is invalid")
     output_dir.mkdir(parents=True, exist_ok=True)
