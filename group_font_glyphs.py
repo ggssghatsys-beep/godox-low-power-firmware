@@ -11,7 +11,12 @@ def font_with_fallback(image, primary, fallback):
     return image.base + image.reserve(descriptor, "Keep the official group glyphs and add a fallback")
 
 
-def extend_group_font(image, primary, donor, missing, bpp=4):
+def extend_group_font(image, primary, donor, missing, bpp=4, *, f_adjustment=None):
+    fallback = scaled_group_font(image, primary, donor, missing, bpp, f_adjustment=f_adjustment)
+    return font_with_fallback(image, primary, fallback)
+
+
+def scaled_group_font(image, primary, donor, characters, bpp=4, *, f_adjustment=None):
     def read(address, size):
         offset = address - image.base
         assert 0 <= offset <= len(image.data) - size
@@ -28,7 +33,6 @@ def extend_group_font(image, primary, donor, missing, bpp=4):
     bitmap, glyphs, maps, kern_scale, map_count = descriptor(donor)
     primary_line, primary_base = struct.unpack("<hh", read(primary + 8, 4))
     source_line, source_base = struct.unpack("<hh", read(donor + 8, 4))
-    factor = primary_line / source_line
 
     def glyph_id(point):
         for offset in range(0, 20 * map_count, 20):
@@ -51,7 +55,9 @@ def extend_group_font(image, primary, donor, missing, bpp=4):
     max_sample = (1 << bpp) - 1
     bitmaps = bytearray()
     records = bytearray(record_size)
-    for letter in missing:
+    for letter in characters:
+        factor = primary_line / source_line
+        scale, rise = f_adjustment if letter == "F" and f_adjustment is not None else (1, 0)
         record = struct.unpack(layout, read(glyphs + record_size * glyph_id(ord(letter)), record_size))
         if large_records:
             index, advance, width, height, x_offset, y_offset = record
@@ -60,7 +66,7 @@ def extend_group_font(image, primary, donor, missing, bpp=4):
             index, advance = packed & 0xfffff, packed >> 20
         packed = read(bitmap + index, (width * height + 1) // 2)
         src = [level for pair in packed for level in (pair >> 4, pair & 15)]
-        dst_w, dst_h = round(width * factor), round(height * factor)
+        dst_w, dst_h = round(width * factor * scale), round(height * factor * scale)
         resized = []
         for y in range(dst_h):
             y0, y1 = y * height / dst_h, (y + 1) * height / dst_h
@@ -74,10 +80,11 @@ def extend_group_font(image, primary, donor, missing, bpp=4):
                         coverage += src[row * width + col] * overlap_x * overlap_y
                 resized.append(round(coverage * max_sample / (15 * (x1 - x0) * (y1 - y0))))
         resized.extend([0] * (-len(resized) % samples_per_byte))
-        advance = round(advance * factor)
+        advance = round(advance * factor * scale)
         head = (len(bitmaps), advance) if large_records else (advance << 20 | len(bitmaps),)
-        records.extend(struct.pack(layout, *head, dst_w, dst_h, round(x_offset * factor),
-                                   min(primary_base, round((y_offset - source_base) * factor + primary_base))))
+        baseline = round((y_offset - source_base) * factor + primary_base) + rise
+        records.extend(struct.pack(layout, *head, dst_w, dst_h, round(x_offset * factor * scale),
+                                   min(primary_base, baseline)))
         for index in range(0, len(resized), samples_per_byte):
             byte = 0
             for sample in resized[index:index + samples_per_byte]:
@@ -87,8 +94,8 @@ def extend_group_font(image, primary, donor, missing, bpp=4):
     base = image.base + image.free
     glyph_table = (len(bitmaps) + 3) & ~3
     unicode_table = glyph_table + len(records)
-    first = ord(missing[0])
-    distance = [ord(c) - first for c in missing]
+    first = ord(characters[0])
+    distance = [ord(c) - first for c in characters]
     assert distance == sorted(set(distance))
     unicode_data = struct.pack(f"<{len(distance)}H", *distance)
     cmap = (unicode_table + len(unicode_data) + 3) & ~3
@@ -103,4 +110,4 @@ def extend_group_font(image, primary, donor, missing, bpp=4):
                            kern_scale, bpp << 9 | 1, 0)
     payload += ornament + struct.pack("<III", base + font_data, 0, 0)
     offset = image.reserve(payload, "Extend the official bold group font with matching native glyphs")
-    return font_with_fallback(image, primary, image.base + offset + extra_font)
+    return image.base + offset + extra_font

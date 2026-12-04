@@ -24,4 +24,5 @@ def receiver_fonts(image, mount, ui_shift):
     donor, badge, grid, grid_donor = FONTS[mount]
     _, setter = group_font(image, mount, ui_shift)
     return (font_with_fallback(image, badge, donor),
-            extend_group_font(image, grid, grid_donor, "0123456789F", bpp=2), setter)
+            extend_group_font(image, grid, grid_donor, "0123456789F", bpp=2,
+                              f_adjustment=(0.92, 4)), setter)

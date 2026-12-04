@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from v100_group_font import group_font
 from v100_group_touch import sender_ui_address
+from v100_receiver_f import RECEIVERS
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,17 @@ def add_sender_rows(image, mount, step):
     refresh = target(sender.construct_call, "bl")
     assert refresh == target(sender.refresh_call, "bl")
     focus_add = target(sender.focus_call, "bl")
+    rx_tiles = RECEIVERS[mount].button_size
+    make_tile = target(rx_tiles + 0x16, "bl")
+    make_label = target(rx_tiles + 0x60, "bl")
+    assert make_tile == target(sender.row_loop + 0x1a, "bl")
+    load_direct = 0x3704a + sender.ui_shift
+    load_animated = {"C": 0x405de, "N": 0x3fe2e, "S": 0x407a6, "F": 0x4074e, "O": 0x3fbda}[mount]
+    leave_sender = {"C": 0x14ec4, "N": 0x142bc, "S": 0x15184, "F": 0x15030, "O": 0x143e4}[mount]
+    invalidate_screen = target(load_direct, "bl")
+    assert invalidate_screen == target(load_animated, "b.w") == ui(0x343f0)
+    prepare_transition = target(leave_sender, "bl")
+    assert prepare_transition == ui(0x2e3d0)
     continuation = image.instruction(sender.periodic_end)
     assert continuation.mnemonic == "ldr" and continuation.size == 2
     stock_wireless_rows = 5 if mount == "C" else 4
@@ -88,15 +100,12 @@ def add_sender_rows(image, mount, step):
         ldr r1, ={sender.group_power + 5:#x}
         b store_state
     """
-    sync_extra_e = "" if mount == "C" else """
-        movs r0, #5
-        bl find_row
-        cbz r0, sync_high
-        ldr.w r1, [r0,#0x178]
-        ldr.w r2, [r0,#0x17c]
-        add.w r5, r0, #0x180
-        ldrb r1, [r1]
-        ldrb r6, [r2]
+    sync_extra_e = "" if mount == "C" else f"""
+        ldr r0, ={sender.group_mode + 5:#x}
+        ldrb r1, [r0]
+        ldr r0, ={sender.group_power + 5:#x}
+        ldrb r6, [r0]
+        ldr r5, =0x1000ffb3
         movs r0, #5
         bl sync_manual
     """
@@ -116,6 +125,8 @@ def add_sender_rows(image, mount, step):
         b.w encoder_positive
         b.w encoder_negative
         b.w refresh_e
+        b.w strip_after_load
+        b.w strip_before_leave
     add_row:
         cmp {row_index}, #5
         bls allocate_row
@@ -129,7 +140,7 @@ def add_sender_rows(image, mount, step):
     allocate_row:
         push {{r0-r3,r5,lr}}
         movs r0, #0
-        movw r1, #0x184
+        movw r1, #0x180
         bl {ui(0x3141c)}
         cbz r0, allocation_failed
         ldr r1, [r6]
@@ -151,8 +162,6 @@ def add_sender_rows(image, mount, step):
         str.w r0, [r4,#0x160]
         ldr r0, [r1,#0x40]
         str.w r0, [r4,#0x15c]
-        movs r0, #0xfe
-        strb.w r0, [r4,#0x180]
         ldr r0, [r1,#0x18]
         str.w r0, [r4,#0x164]
         add.w r0, r4, #0xf4
@@ -179,15 +188,22 @@ def add_sender_rows(image, mount, step):
         str.w r0, [r4,#0x178]
         str.w r1, [r4,#0x17c]
     attach_controls:
-        @ Reuse the original checked-row border color for both touch
-        @ focus and encoder focus. The theme still supplies its width.
+        @ Focus browses in white. Confirmed edit mode uses Godox yellow.
         ldr.w r0, [r4,#0x160]
-        movw r1, #0xfce1
+        movw r1, #0xffff
         movs r2, #2
         bl {ui(0x35e58)}
         ldr.w r0, [r4,#0x160]
-        movw r1, #0xfce1
+        movw r1, #0xffff
         movs r2, #6
+        bl {ui(0x35e58)}
+        ldr.w r0, [r4,#0x160]
+        movw r1, #0xfce1
+        movs r2, #10
+        bl {ui(0x35e58)}
+        ldr.w r0, [r4,#0x160]
+        movw r1, #0xfce1
+        movs r2, #14
         bl {ui(0x35e58)}
         ldr.w r0, [r4,#0x160]
         movs r2, #0
@@ -251,10 +267,13 @@ def add_sender_rows(image, mount, step):
         adds r1, #1
         cmp r1, r3
         blo init_group
+        @ Keep E's last sent value immediately after the eleven high groups.
+        strb r2, [r3,#32]
     high_ready:
         bx lr
     select_high_group:
         push {{r4,lr}}
+        sub sp, #8
         ldr r1, =0x1000ff80
         ldrb r2, [r1,#4]
         add r1, r2
@@ -269,7 +288,203 @@ def add_sender_rows(image, mount, step):
         ldr.w r0, [r4,#0x15c]
         adr.w r1, group_fmt
         bl {ui(0x30ce6)}
+        @ The stock align-to call positions the glyph once. Repeat it after
+        @ setting the text, now that this letter or digit has its real width.
+        ldr.w r0, [r4,#0x15c]
+        ldr.w r1, [r4,#0x164]
+        movs r2, #9
+        movs r3, #0
+        mvn ip, #1
+        str.w ip, [sp]
+        bl {ui(0x3197e)}
+        add sp, #8
         pop {{r4,pc}}
+
+    strip_after_load:
+        @ The native transition releases the previous screen before this
+        @ invalidate call. Keep the extra buttons out of the overlap peak.
+        push {{r4-r6,lr}}
+        mov r5, r0
+        ldr r0, ={sender.screen:#x}
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne strip_ready
+        movs r0, #{row_limit - 1}
+        bl find_row
+        cbz r0, strip_ready
+        mov r4, r0
+        ldr.w r1, [r4,#0x160]
+    parent_screen:
+        cbz r1, strip_ready
+        cmp r1, r5
+        beq strip_on_screen
+        ldr r1, [r1,#4]
+        b parent_screen
+    strip_on_screen:
+        movs r0, #0
+        bl get_chip
+        cbnz r0, strip_ready
+        bl build_group_strip
+    strip_ready:
+        mov r0, r5
+        pop.w {{r4-r6,lr}}
+        b.w {invalidate_screen}
+
+    strip_before_leave:
+        @ The role transition has passed its early exits. Release the
+        @ extra controls before the destination and old screen coexist.
+        push {{r0-r4,lr}}
+        ldr r0, ={sender.screen:#x}
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne leave_ready
+        movs r0, #{row_limit - 1}
+        bl find_row
+        cbz r0, leave_ready
+        mov r4, r0
+    delete_chip:
+        movs r0, #0
+        bl get_chip
+        cbz r0, leave_ready
+        bl {ui(0x3228c)}
+        b delete_chip
+    leave_ready:
+        pop.w {{r0-r4,lr}}
+        b.w {prepare_transition}
+
+    build_group_strip:
+        @ The final power row is shared. Its eleven touchscreen choices
+        @ occupy one compact line below it and use the original label font.
+        push {{r4-r7,lr}}
+        sub sp, #12
+        movs r5, #0
+    next_chip:
+        movs r0, #38
+        movs r1, #42
+        strd r0, r1, [sp]
+        movs r2, #1
+        str r2, [sp,#8]
+        movs r0, #42
+        movs r1, #11
+        mla r2, r5, r0, r1
+        movw r3, #{row_limit * 86}
+        movs r1, #0
+        ldr r0, [r4]
+        bl {make_tile}
+        mov r6, r0
+        movs r1, #6
+        movs r2, #0
+        bl {ui(0x35f80)}
+        mov r0, r6
+        movs r1, #0
+        movs r2, #0
+        bl {ui(0x35e7a)}
+        mov r0, r6
+        adr.w r1, group_chip_clicked
+        adds r1, #1
+        movs r2, #4
+        mov r3, r4
+        bl {ui(0x3178c)}
+        ldr r1, ={font:#x}
+        movw r2, #0xffff
+        adr.w r3, blank_text
+        strd r1, r2, [sp]
+        str r3, [sp,#8]
+        mov r0, r6
+        movs r1, #9
+        movs r2, #0
+        movs r3, #0
+        bl {make_label}
+        cmp r5, #0
+        ite eq
+        moveq r2, #0x46
+        addne r2, r5, #0x2f
+        adr.w r1, group_fmt
+        bl {ui(0x30ce6)}
+        ldr r0, =0x1000ff80
+        ldrb r0, [r0,#4]
+        movw r1, #0x2945
+        cmp r0, r5
+        it eq
+        movweq r1, #0x528a
+        mov r0, r6
+        bl color_chip
+        adds r5, #1
+        cmp r5, #11
+        blo next_chip
+        add sp, #12
+        pop {{r4-r7,pc}}
+
+    color_chip:
+        push {{r4-r6,lr}}
+        mov r5, r0
+        mov r4, r1
+        movs r2, #0
+        bl {ui(0x35e36)}
+        mov r0, r5
+        mov r1, r4
+        movs r2, #1
+        pop.w {{r4-r6,lr}}
+        b.w {ui(0x35e36)}
+
+    group_chip_clicked:
+        push {{r4-r6,lr}}
+        ldr r4, [r0,#0xc]
+        ldr r6, [r0,#4]
+        movs r5, #0
+    find_chip:
+        mov r0, r5
+        bl get_chip
+        cmp r0, r6
+        beq chip_selected
+        adds r5, #1
+        cmp r5, #11
+        blo find_chip
+        pop {{r4-r6,pc}}
+    chip_selected:
+        mov r0, r5
+        bl choose_high_group
+        pop {{r4-r6,pc}}
+    get_chip:
+        add.w r1, r0, #{row_limit}
+        ldr r0, [r4]
+        b.w {ui(0x32c54)}
+
+    choose_high_group:
+        push {{r4-r6,lr}}
+        mov r5, r0
+        ldr r6, =0x1000ff80
+        ldrb r0, [r6,#4]
+        bl get_chip
+        cbz r0, highlight_chip
+        movw r1, #0x2945
+        bl color_chip
+    highlight_chip:
+        strb r5, [r6,#4]
+        mov r0, r5
+        bl get_chip
+        cbz r0, focus_high
+        movw r1, #0x528a
+        bl color_chip
+    focus_high:
+        movs r0, #0
+        bl focus_power_row
+        bl select_high_group
+        bl render_e
+        pop {{r4-r6,pc}}
+    focus_power_row:
+        push {{r4-r6,lr}}
+        mov r6, r0
+        ldr.w r5, [r4,#0x160]
+        mov r0, r5
+        bl {ui(0x2e240)}
+        mov r0, r5
+        bl {ui(0x32e1c)}
+        cbz r0, focus_power_done
+        mov r1, r6
+        bl {ui(0x2e508)}
+    focus_power_done:
+        pop {{r4-r6,pc}}
     attach:
         adr.w r1, e_event
         adds r1, #1
@@ -415,19 +630,16 @@ def add_sender_rows(image, mount, step):
         b event_exit
     next_group:
         ldr r0, =0x1000ff80
-        ldrb r1, [r0,#4]
-        adds r1, #1
-        cmp r1, #11
+        ldrb r0, [r0,#4]
+        adds r0, #1
+        cmp r0, #11
         it hs
-        movhs r1, #0
-        strb r1, [r0,#4]
-        ldr.w r0, [r4,#0x160]
-        bl {ui(0x2e240)}
-        bl select_high_group
-        b repaint
+        movhs r0, #0
+        bl choose_high_group
+        b event_exit
     toggle:
-        ldr.w r0, [r4,#0x160]
-        bl {ui(0x2e240)}
+        movs r0, #1
+        bl focus_power_row
         ldr.w r0, [r4,#0x178]
         ldrb r1, [r0]
         cmp r1, #1
@@ -587,11 +799,10 @@ def add_sender_rows(image, mount, step):
         and r0, r0, #3
         cmp r0, #2
         beq sync_done
+        @ Radio initialization can precede the Sender page and must also
+        @ work when its widgets are absent. Read the retained group state.
+        bl initialize_high_groups
         {sync_extra_e}
-    sync_high:
-        movs r0, #{row_limit - 1}
-        bl find_row
-        cbz r0, sync_done
         movs r7, #0
     sync_high_group:
         ldr r2, =0x1000ff80
@@ -694,6 +905,8 @@ def add_sender_rows(image, mount, step):
     .align 2
     group_fmt:
         .asciz "%c"
+    blank_text:
+        .asciz ""
     .align 2
     thirds:
         .byte 0,3,7,10,13,17,20,23,27,30,33,37,40,43,47,50
@@ -723,6 +936,11 @@ def add_sender_rows(image, mount, step):
         image.change(at, image.assemble(at, f"bl {addr(entry)}"), label)
     image.jump(sender.periodic_end, start + 8, "Sync the added groups after the stock Sender group update")
     image.jump(sender.full_loop_end, start + 12, "Send the added groups on full Sender radio initialization")
+    image.change(load_direct, image.assemble(load_direct, f"bl {addr(start + 28)}"),
+                 "Build the Sender group strip after an immediate screen load")
+    image.jump(load_animated, start + 28, "Build the Sender group strip after the old screen is freed")
+    image.change(leave_sender, image.assemble(leave_sender, f"bl {addr(start + 32)}"),
+                 "Release the Sender group strip before constructing the next mode screen")
     for at, entry in ((sender.encoder_positive, start + 16), (sender.encoder_negative, start + 20)):
         assert image.instruction(at + 2).op_str == "r0, [r0]"
         image.jump(at, entry, "Route encoder edits exclusively to the focused added row")

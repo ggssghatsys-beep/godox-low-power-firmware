@@ -1,6 +1,7 @@
 import struct
 
-from group_font_glyphs import extend_group_font
+from group_font_glyphs import extend_group_font, scaled_group_font
+from receiver_group_palette import paint_group_picker
 
 
 MANUAL = 0x1000ff20
@@ -90,7 +91,6 @@ def patch_receiver_addressing(img):
     for at, reg, prefix, suffix in (
         (0x17cfa, "r0", "", "add r0, r1\nb.w 0x8023cfe"),
         (0x49904, "r1", "", "add r0, r1\nldr r1, =0x20000b3b\nb.w 0x805590a"),
-        (0x4d0f4, "r7", "mov r7, r5", "b.w 0x80590f8"),
     ):
         to_index = img.inject(f"""
             {prefix}
@@ -121,6 +121,19 @@ def patch_receiver_chooser(img):
     assert struct.unpack_from("<I", img.data, badge_pointer)[0] == 0x0807867c
     badge = extend_group_font(img, 0x0807867c, 0x0807a6e8, "0123456789")
     img.change(badge_pointer, struct.pack("<I", badge), "Draw bold digits on the Receiver badge")
+    grid_font = 0x0807a6e8
+    small_f = scaled_group_font(img, grid_font, grid_font, "F", f_adjustment=(0.92, 3))
+    format_label = img.inject(f"""
+        cmp r4, #5
+        bne original
+        push {{r0-r2,lr}}
+        ldr r1, ={small_f:#x}
+        movs r2, #0
+        bl 0x804ff04
+        pop.w {{r0-r2,lr}}
+    original:
+        b.w 0x804ac0a
+    """, "Align the smaller bold F with the other Receiver letters")
     # Keep the first four widget pointers in their native table. Find the
     # extra controls by walking the popup's child array after title/back.
     assert img.instruction(0x4e884).op_str == "r4, #4"
@@ -129,9 +142,9 @@ def patch_receiver_chooser(img):
     img.change(0x4e818, img.assemble(0x4e818, "movs r0, #36\nstr r0, [sp]"),
                "Use equal-width group buttons")
 
-    for at, slot, stock_call, continuation in (
-        (0x4e836, 0x58, 0x804fed8, 0x805a83c),
-        (0x4e87a, 0x68, 0x804ac0a, 0x805a880),
+    for at, slot, stock_call, target, continuation in (
+        (0x4e836, 0x58, 0x804fed8, 0x804fed8, 0x805a83c),
+        (0x4e87a, 0x68, 0x804ac0a, img.base + format_label, 0x805a880),
     ):
         assert img.instruction(at).mnemonic == "str"
         assert img.instruction(at + 2).op_str == f"#{stock_call:#x}"
@@ -139,7 +152,7 @@ def patch_receiver_chooser(img):
             cmp r4, #4
             it lo
             strlo r0, [r5,#{slot}]
-            bl {stock_call:#x}
+            bl {target:#x}
             b.w {continuation:#x}
         """, "Preserve the four original receiver widget slots")
         img.change(at, img.assemble(at, f"b.w {img.addr(gate)}\nnop"),
@@ -207,55 +220,14 @@ def patch_receiver_chooser(img):
     """, "Route any extra receiver group through the native setter")
     img.jump(0x22c70, select, "Select the extra receiver group buttons")
 
-    highlight = img.inject("""
-        movs r4, #4
-    next_button:
-        ldr.w r0, [r8,#0x54]
-        adds r1, r4, #2
-        bl 0x804cbc0
-        mov r6, r0
-        cmp r7, r4
-        beq selected
-        mov r0, sb
-        bl 0x8042ac4
-        mov r5, r0
-        b color
-    selected:
-        mov r5, sl
-    color:
-        mov r0, r6
-        mov r1, r5
-        movs r2, #0
-        bl 0x804fdc8
-        mov r0, r6
-        mov r1, r5
-        movs r2, #1
-        bl 0x804fdc8
-        cmp r7, r4
-        bne advance
-        ldr r0, =0x2000082a
-        ldrb r0, [r0]
-        movw r1, #0xaab0
-        lsrs r1, r1, r0
-        tst r1, #1
-        beq advance
-        mov r0, r6
-        movs r1, #0
-        bl 0x804cbc0
-        mov r6, r0
-        bl 0x80428b8
-        mov r1, r0
-        mov r0, r6
-        movs r2, #0
-        bl 0x804feec
-    advance:
-        adds r4, #1
-        cmp r4, #16
-        blo next_button
-        pop.w {r4-r10,pc}
-    """, "Highlight the active group with the original receiver palette")
-    assert img.instruction(0x4d174).mnemonic.startswith("pop")
-    img.jump(0x4d174, highlight, "Refresh the extra receiver group buttons")
+    assert img.instruction(0x4d0f2).op_str == "r4, #0"
+    assert img.instruction(0x4d0f4).op_str == "r7, r5, #0xa"
+    assert img.instruction(0x43dfa).op_str == "r1, #0x30"
+    assert img.instruction(0x43e10).op_str == "r1, #0x32"
+    body = paint_group_picker(0x54, "0x804cbc0", "0x804fdc8", "0x804fdea",
+                             "0x804fe0c", "0x804feec")
+    highlight = img.inject(body, "Color all Receiver groups from the original palette")
+    img.jump(0x4d0f2, highlight, "Color all Receiver groups and outline the active tile")
 
 
 def patch_receiver_e(img):

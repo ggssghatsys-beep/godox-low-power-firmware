@@ -80,10 +80,11 @@ def patch_display(img):
     img.jump(0x15246, rx, "Extended receiver denominator")
 
 
-def patch_group_touch(img):
+def patch_group_touch(img, badge_target, edit_outline):
     # Enter the stock main Gr long-press mode update with the selected row.
     # Keep its call frame, accessory limits, display refresh and send path.
     callback = img.inject("""
+        push {r0,lr}
         push.w {r0,r4-r11,lr}
         ldr r1, [r0,#12]
         cmp r1, #4
@@ -102,19 +103,52 @@ def patch_group_touch(img):
         ldr r7, =0x20000da4
         mov.w r11, #1
         mov.w r9, #0
+        adr.w r0, finish_badge
+        adds r0, #1
+        str r0, [sp,#36]
         b.w 0x8025d4a
     ignore:
-        pop.w {r3,r4-r11,pc}
+        pop.w {r3,r4-r11,lr}
+        pop {r0,pc}
+    finish_badge:
+        @ The stock mode change clears the key-focus state. Confirm the
+        @ tapped row after the release and clear the previous edit.
+        push {r4,r5}
+        ldr r0, [sp,#8]
+        ldr r1, [r0,#12]
+        ldr r0, =0x200019e8
+        adds r0, #4
+        ldr.w r4, [r0,r1,lsl #2]
+        mov r0, r4
+        bl 0x804cd88
+        cbz r0, badge_done
+        mov r5, r0
+        movs r1, #0
+        bl 0x80486f4
+        mov r0, r4
+        bl 0x804842c
+        mov r0, r4
+        movs r1, #6
+        bl 0x804b806
+        mov r0, r5
+        movs r1, #1
+        bl 0x80486f4
+    badge_done:
+        pop {r4,r5}
+        pop {r0,pc}
     """, "Cycle stock Gr row mode from a group badge click")
 
-    # Subscribe on the original clickable tile beneath the group glyph. Its
-    # existing press/release handling stays registered by the Gr page builder.
-    # The extra D tile (index 4) keeps its separate click handler.
+    # The full group name pane receives short taps. The added rows register
+    # their own handler because their mode and browse actions differ.
     register = img.inject(f"""
         push.w {{r0-r4,lr}}
         cmp r4, #4
         bhs done
-        ldr r0, [r5,#0x14]
+        ldr r0, [r5,#4]
+        bl {img.addr(edit_outline)}
+        ldr r0, [r5,#4]
+        ldr r1, [r5,#0x14]
+        bl {img.addr(badge_target)}
         ldr r1, ={img.base + callback + 1:#x}
         movs r2, #4
         mov r3, r4

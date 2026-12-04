@@ -1,6 +1,7 @@
 """Extend each V100 receiver group selector to A–F and 0–9."""
 
 from dataclasses import dataclass
+from receiver_group_palette import paint_group_picker
 from v100_group_font import receiver_fonts
 
 
@@ -281,81 +282,19 @@ def add_receiver_f(image, mount):
         b.w {addr(callback_body)}
     """, "Select any Receiver tile through the native popup and settings flow")
 
-    paint_index = rx.popup_paint + 0x20
-    assert image.instruction(paint_index).op_str == "r7, r5, #0xa"
-    install(paint_index, f"""
-        cmp r5, #10
-        ite lo
-        addlo.w r7, r5, #6
-        subhs.w r7, r5, #10
-        b.w {addr(paint_index + 4)}
-    """, "Match the saved Receiver wire address to its grid position")
+    paint_loop = rx.popup_paint + 0x1e
+    assert image.instruction(paint_loop).op_str == "r4, #0"
+    assert image.instruction(paint_loop + 2).op_str == "r7, r5, #0xa"
     paint_return = rx.paint_return
     set_background = call_target(paint_return - 0x40)
     text_color = call_target(paint_return + 0x16)
-    selected_text = call_target(paint_return + 4)
-    regular_text = call_target(paint_return - 0x1e)
-    convert_color = call_target(paint_return - 0x66)
-    assert image.instruction(paint_return).mnemonic == "pop.w"
-    install(paint_return, f"""
-        movs r5, #5
-    next:
-        ldr.w r0, [r8,#0x84]
-        cbz r0, paint_done
-        adds r1, r5, #2
-        bl {child}
-        cbz r0, paint_done
-        mov r4, r0
-        cmp r7, r5
-        beq selected
-        mov r0, sb
-        bl {convert_color}
-        mov r6, r0
-        b background
-    selected:
-        mov r6, sl
-    background:
-        mov r0, r4
-        mov r1, r6
-        movs r2, #0
-        bl {set_background}
-        mov r0, r4
-        mov r1, r6
-        movs r2, #1
-        bl {set_background}
-        mov r0, r4
-        movs r1, #0
-        bl {child}
-        mov r4, r0
-        cmp r7, r5
-        bne regular
-        cmp r5, #5
-        beq light
-        @ The stock badge style uses light-colored text for wires 4, 5, 7 and 9.
-        cmp r5, #10
-        beq light
-        cmp r5, #11
-        beq light
-        cmp r5, #13
-        beq light
-        cmp r5, #15
-        beq light
-    regular:
-        bl {regular_text}
-        b apply_text
-    light:
-        bl {selected_text}
-    apply_text:
-        mov r1, r0
-        movs r2, #0
-        mov r0, r4
-        bl {text_color}
-        adds r5, #1
-        cmp r5, #16
-        blo next
-    paint_done:
-        pop.w {{r4-r10,pc}}
-    """, "Use the original Receiver selection colors for the whole grid")
+    border = 0x35e58 + rx.ui_shift
+    border_width = 0x35e7a + rx.ui_shift
+    assert image.instruction(border + 0x10).op_str == "r1, #0x30"
+    assert image.instruction(border_width + 4).op_str == "r1, #0x32"
+    install(paint_loop, paint_group_picker(0x84, child, set_background, addr(border),
+                                           addr(border_width), text_color),
+            "Color all Receiver groups from the stock palette and outline the active tile")
 
     # All added receiver groups are manual groups. Reject unsupported
     # TTL/Multi updates before they can index a legacy measurement table.

@@ -4,6 +4,7 @@ import json
 import re
 
 import firmware_work as stock
+from group_font_glyphs import extend_group_font
 from it32_r3_platform import lower_table_it32, stride_it32, patch_bars, patch_display, patch_group_touch, patch_sender_d_link
 from it32_receiver_e import patch_receiver_e
 
@@ -80,6 +81,64 @@ def install_power_step(img, entry, tail, stock_max):
 
 
 def install_native_d(img):
+    group_font = extend_group_font(img, 0x08078DA4, 0x0807A6E8, "0123456789F")
+    edit_outline = img.inject("""
+        push {r4-r6,lr}
+        mov r4, r0
+        ldr r0, =0x00fd9f0a
+        bl 0x8042aa0
+        mov r5, r0
+        mov r0, r4
+        mov r1, r5
+        movs r2, #14
+        bl 0x804fdea
+        mov r0, r4
+        movs r1, #0x36
+        mov r2, r5
+        movs r3, #14
+        pop.w {r4-r6,lr}
+        b.w 0x804f900
+    """, "Keep the stock white focus outline and use yellow while editing")
+    badge_target = img.inject("""
+        @ Cover the visible name pane with a transparent click target above
+        @ the neighboring plus button's extended hit area.
+        push {r4-r6,lr}
+        sub sp, #8
+        mov r5, r1
+        bl 0x804c1e0
+        mov r4, r0
+        movs r1, #0x14
+        bl 0x804c0be
+        mov r0, r4
+        movs r1, #2
+        bl 0x804b792
+        mov r0, r4
+        movs r1, #46
+        movs r2, #65
+        bl 0x804fae0
+        movs r0, #0
+        str r0, [sp]
+        mov r0, r4
+        mov r1, r5
+        movs r2, #9
+        movs r3, #0
+        bl 0x804b8e6
+        mov r0, r4
+        movs r1, #0
+        movs r2, #0
+        bl 0x804fde0
+        mov r0, r4
+        movs r1, #0
+        movs r2, #0x20
+        bl 0x804fde0
+        mov r0, r4
+        movs r1, #0
+        movs r2, #0
+        bl 0x804fe0c
+        mov r0, r4
+        add sp, #8
+        pop {r4-r6,pc}
+    """, "Cover the entire visible Gr name pane with a transparent touch target")
     source = """
     start_row:
         cmp r4, #5
@@ -115,7 +174,7 @@ def install_native_d(img):
         str r1, [r0]
         b no_row
     allocate_row:
-        movw r0, #0x11c
+        movw r0, #0x124
         bl 0x804b18c
         cbz r0, no_row
         ldr r1, =0x200019e8
@@ -124,6 +183,7 @@ def install_native_d(img):
         str r1, [r6]
         movs r1, #0
         str.w r1, [r6,#0x118]
+        str.w r1, [r6,#0x11c]
         strb.w r5, [r6,#0x115]
         mov r1, r5
         cmp r5, #5
@@ -192,32 +252,20 @@ def install_native_d(img):
         movs r2, #0
         mov r3, r4
         bl 0x804b6f0
-        @ Apply Godox's yellow to the border and outline only when focused.
-        ldr r0, =0x00fd9f0a
-        bl 0x8042aa0
-        mov r6, r0
-        movs r2, #6
-        bl focus_color
-        movs r2, #14
-        bl focus_color
-        b finish_row_controls
-    focus_color:
-        push {r2,lr}
         mov r0, r5
-        mov r1, r6
-        bl 0x804fdea
+        bl SENDER_EDIT_OUTLINE
+        @ Use the native D/E/F palette entries for the three private row
+        @ slots, independently of the constructor index and focus outline.
+        ldrb.w r2, [r4,#0x115]
+        ldr r1, =0x20000d88
+        ldrh.w r1, [r1,r2,lsl #1]
+        ldr r0, [r4,#0x54]
+        movs r2, #0
+        bl 0x804fdc8
         mov r0, r5
-        movs r1, #0x36
-        mov r2, r6
-        ldr r3, [sp]
-        add sp, #4
-        pop.w {lr}
-        b.w 0x804f900
-    finish_row_controls:
-        ldr r0, [r4, #0x34]
-        movs r1, #2
-        bl 0x804b792
-        ldr r0, [r4, #0x34]
+        ldr r1, [r4,#0x24]
+        bl SENDER_BADGE_TARGET
+        str.w r0, [r4,#0x120]
         ldrb.w r2, [r4,#0x115]
         cmp r2, #5
         ite eq
@@ -227,10 +275,9 @@ def install_native_d(img):
         ldrb.w r1, [r4,#0x115]
         cmp r1, #5
         bne show_group_name
-        @ The stock group-name subset includes only A-E. Use the native
-        @ full bold font for the row containing F and the digits.
+        @ Keep the native group font's size and add only missing glyphs.
         ldr r0, [r4,#0x44]
-        ldr r1, =0x0807a6e8
+        ldr r1, =SENDER_GROUP_FONT
         movs r2, #0
         bl 0x804ff04
     show_group_name:
@@ -252,6 +299,8 @@ def install_native_d(img):
         movs r2, #0x1c
         mov r3, r4
         bl 0x804b6f0
+        ldr r0, [r4, #0xd4]
+        bl attach_click
         ldr r0, [r4, #0xe4]
         bl attach_click
         ldr r0, [r4, #0x104]
@@ -261,6 +310,11 @@ def install_native_d(img):
         bl d_count
         mov r0, r4
         bl render
+        ldrb.w r0, [r4,#0x115]
+        cmp r0, #5
+        bne register_row_focus
+        bl build_group_strip
+    register_row_focus:
         ldr r6, =0x200019e8
         ldr r0, [r6, #16]
         bl 0x804cd88
@@ -300,6 +354,8 @@ def install_native_d(img):
         b store_mode
 
     render_group_name:
+        push {r4,lr}
+        sub sp, #8
         ldr r0, [r4,#0x44]
         ldrb.w r2, [r4,#0x114]
         cmp r2, #5
@@ -307,7 +363,167 @@ def install_native_d(img):
         addls r2, #65
         addhi r2, #42
         adr.w r1, group_format
-        b.w 0x804ac0a
+        bl 0x804ac0a
+        @ Restore the stock label alignment after changing its width.
+        mvn r0, #2
+        str r0, [sp]
+        ldr r0, [r4,#0x44]
+        ldr r1, [r4,#0x24]
+        movs r2, #9
+        movs r3, #0
+        bl 0x804b8e6
+        add sp, #8
+        pop {r4,pc}
+
+    build_group_strip:
+        push.w {r4-r8,lr}
+        sub sp, #16
+        movw r0, #316
+        movs r1, #32
+        strd r0, r1, [sp]
+        movs r0, #1
+        str r0, [sp,#8]
+        ldr r0, =0x200000bc
+        ldrb r0, [r0]
+        cmp r0, #1
+        ite eq
+        movweq r3, #426
+        movwne r3, #497
+        movs r1, #0
+        movs r2, #2
+        ldr r0, [r4]
+        bl 0x805712c
+        mov r5, r0
+        str.w r5, [r4,#0x11c]
+        movs r1, #0x12
+        bl 0x804c0be
+        mov r0, r5
+        movw r1, #0x18c3
+        movs r2, #0
+        bl 0x804fdc8
+        movs r6, #0
+    build_group_chip:
+        mov r0, r5
+        bl 0x8049e04
+        mov r7, r0
+        movs r1, #0x14
+        bl 0x804c0be
+        mov r0, r7
+        movs r1, #2
+        bl 0x804b792
+        mov r0, r7
+        ldr r1, =SENDER_GROUP_FONT
+        movs r2, #0
+        bl 0x804ff04
+        mov r0, r7
+        movs r1, #2
+        movs r2, #0
+        bl 0x804fee2
+        mov r0, r7
+        movs r1, #28
+        movs r2, #26
+        bl 0x804fae0
+        rsb r1, r6, r6, lsl #3
+        lsls r1, r1, #2
+        adds r1, #4
+        mov r0, r7
+        movs r2, #3
+        bl 0x804fa1a
+        mov r0, r7
+        cmp r6, #0
+        ite eq
+        moveq r2, #70
+        addne r2, r6, #47
+        adr.w r1, group_format
+        bl 0x804ac0a
+        mov r0, r7
+        adr.w r1, group_chip_event
+        adds r1, #1
+        movs r2, #4
+        mov r3, r4
+        bl 0x804b6f0
+        adds r0, r6, #5
+        ldrb.w r1, [r4,#0x114]
+        cmp r0, r1
+        ite eq
+        movweq r1, #0xfce1
+        movwne r1, #0xffff
+        mov r0, r7
+        movs r2, #0
+        bl 0x804feec
+        adds r6, #1
+        cmp r6, #11
+        blo build_group_chip
+        add sp, #16
+        pop.w {r4-r8,pc}
+
+    group_chip_event:
+        push {r4-r6,lr}
+        ldr r4, [r0,#12]
+        ldr r6, [r0,#4]
+        ldr r0, =0x20000bde
+        ldrb r0, [r0]
+        cbnz r0, group_chip_done
+        movs r5, #5
+    find_group_chip:
+        subs r1, r5, #5
+        ldr r0, [r4,#0x11c]
+        bl 0x804cbc0
+        cmp r0, r6
+        beq group_chip_selected
+        adds r5, #1
+        cmp r5, #16
+        blo find_group_chip
+    group_chip_done:
+        pop {r4-r6,pc}
+    group_chip_selected:
+        mov r1, r5
+        bl choose_display_group
+        ldr r5, [r4,#0x14]
+        bl select_d
+        bl browse_power_row
+        b group_chip_done
+
+    browse_power_row:
+        push {r4,lr}
+        mov r0, r5
+        bl 0x804cd88
+        cbz r0, browse_power_done
+        movs r1, #0
+        bl 0x80486f4
+    browse_power_done:
+        pop {r4,pc}
+
+    choose_display_group:
+        push {r4-r6,lr}
+        mov r6, r1
+        ldrb.w r5, [r4,#0x114]
+        cmp r5, r6
+        beq group_choice_done
+        ldr r0, =0x1000ffb8
+        strb r6, [r0]
+        mov r0, r4
+        mov r1, r6
+        bl bind_group
+        bl normalize_mode
+        bl render_group_name
+        mov r0, r4
+        bl render
+        ldr r0, [r4,#0x11c]
+        cbz r0, group_choice_done
+        subs r1, r5, #5
+        bl 0x804cbc0
+        movw r1, #0xffff
+        movs r2, #0
+        bl 0x804feec
+        ldr r0, [r4,#0x11c]
+        subs r1, r6, #5
+        bl 0x804cbc0
+        movw r1, #0xfce1
+        movs r2, #0
+        bl 0x804feec
+    group_choice_done:
+        pop {r4-r6,pc}
 
     attach_click:
         movs r2, #4
@@ -415,6 +631,40 @@ def install_native_d(img):
         mov r0, r4
         pop.w {r4-r6,lr}
         b.w 0x804e398
+
+    leave_sender:
+        @ Release the selector before the next screen allocates its focus
+        @ list. LVGL keeps the outgoing group's power rows for the animation.
+        push {r4,lr}
+        bl 0x80485bc
+        ldr r0, =0x20000be4
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne leave_sender_done
+        ldr r0, =0x200019e8
+        ldr r0, [r0]
+        cbz r0, leave_sender_done
+        bl 0x804e4b4
+        cbz r0, leave_sender_done
+        ldr r0, =0x200000bc
+        ldrb r0, [r0]
+        cmp r0, #1
+        ite eq
+        moveq r0, #5
+        movne r0, #6
+        bl find_table
+        cbz r0, leave_sender_done
+        ldrb.w r1, [r0,#0x115]
+        cmp r1, #5
+        bne leave_sender_done
+        ldr.w r1, [r0,#0x11c]
+        cbz r1, leave_sender_done
+        movs r2, #0
+        str.w r2, [r0,#0x11c]
+        mov r0, r1
+        bl 0x804c1f8
+    leave_sender_done:
+        pop {r4,pc}
 
     append_loaded_rows:
         @ Supply the stock Gr builder's saved registers, local arguments
@@ -564,6 +814,13 @@ def install_native_d(img):
     delete:
         mov r0, r5
         bl 0x804860c
+        ldr r0, [r4,#0x11c]
+        cbz r0, delete_table
+        bl 0x804e4b4
+        cbz r0, delete_table
+        ldr r0, [r4,#0x11c]
+        bl 0x804c1f8
+    delete_table:
         mov r0, r4
         bl 0x804b33c
         b event_done
@@ -606,16 +863,32 @@ def install_native_d(img):
         beq browse_group
         cmp r6, #4
         bne event_done
+        ldr r1, [r4,#0xd4]
+        cmp r0, r1
+        beq confirm_power_row
         ldr r1, [r4,#0xe4]
         cmp r0, r1
         beq touch_darker
         ldr r1, [r4,#0x104]
         cmp r0, r1
         beq touch_brighter
-        bl select_d
+        bl confirm_group_focus
         b toggle_mode
+    confirm_power_row:
+        bl confirm_group_focus
+        b event_done
+    confirm_group_focus:
+        push {r4,lr}
+        bl select_d
+        mov r0, r5
+        bl 0x804cd88
+        cbz r0, confirm_group_done
+        movs r1, #1
+        bl 0x80486f4
+    confirm_group_done:
+        pop {r4,pc}
     browse_group:
-        ldr r1, [r4,#0x34]
+        ldr r1, [r4,#0x120]
         cmp r0, r1
         bne event_done
         ldrb.w r1, [r4,#0x115]
@@ -634,19 +907,13 @@ def install_native_d(img):
         blo event_done
     browse_advance:
         str.w r0, [r4,#0x118]
-        ldr r0, =0x1000ffb8
         ldrb.w r1, [r4,#0x114]
         adds r1, #1
         cmp r1, #15
         it hi
         movhi r1, #5
-        strb r1, [r0]
-        mov r0, r4
-        bl bind_group
-        bl normalize_mode
-        bl render_group_name
-        mov r0, r4
-        bl render
+        bl choose_display_group
+        bl browse_power_row
         b event_done
     touch_darker:
         bl select_d
@@ -876,8 +1143,11 @@ def install_native_d(img):
         .byte 53,57,60,63,67,70,73,77,80,83,87,90,93,97,100
     .align 2
     """
+    source = (source.replace("SENDER_GROUP_FONT", f"{group_font:#x}")
+              .replace("SENDER_BADGE_TARGET", img.addr(badge_target))
+              .replace("SENDER_EDIT_OUTLINE", img.addr(edit_outline)))
     # Assemble a small branch table to recover the internal entry points.
-    entries = ("start_row", "add_to_stock_focus", "refresh_screen", "sync_extra", "after_screen_load")
+    entries = ("start_row", "add_to_stock_focus", "refresh_screen", "sync_extra", "after_screen_load", "leave_sender")
     table = "".join(f"b.w {entry}\n" for entry in entries)
     at = img.inject(table + source, "Build extra groups with the stock Gr row constructor")
 
@@ -887,6 +1157,7 @@ def install_native_d(img):
 
     hook_call(0x1935A, at, 0x18FD0, "Append sender groups after the original Gr rows")
     hook_call(0x195F8, at + 8, 0x18FD0, "Refresh extended sender groups with the Gr panel")
+    hook_call(0x2164C, at + 20, 0x3C5BC, "Release the outgoing Gr selector before constructing the next screen")
     assert img.instruction(0xd054).mnemonic.startswith("pop")
     img.jump(0xd054, at + 12, "Sync extra groups without increasing stock sender array bounds")
     assert img.instruction(0x4df3a).op_str == "#0x804e398"
@@ -904,6 +1175,7 @@ def install_native_d(img):
     img.jump(0x32172, trampoline, "Append the extended groups to the stock focus order")
     # At the continuation, the function restores the saved caller LR.
     assert img.instruction(0x321B6).mnemonic.startswith("pop")
+    patch_group_touch(img, badge_target, edit_outline)
 
 
 def build():
@@ -947,7 +1219,6 @@ def build():
     patch_bars(image)
     patch_display(image)
     patch_sender_d_link(image)
-    patch_group_touch(image)
     patch_receiver_e(image)
     digest_offset = 0xe1000
     image.change(digest_offset, hashlib.md5(image.data[:digest_offset]).digest(), "G3 trailer MD5")

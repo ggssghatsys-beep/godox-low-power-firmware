@@ -30,12 +30,12 @@ python patch.py ad200proii --input .\Godox_AD200ProII_V1.05.zip --output .\out\a
 
 | 文件 | SHA-256 |
 | --- | --- |
-| `iT32_V1.18.bin` | `cdbd7650550f8eccba08e2d80af466c0d5cfda3c37a4e589fc37005f2ec80cce` |
-| `V100C_V1.11.bin` | `7d325223f4af4e8ba3d811e90031131852b746859e73bf289cce944677c8d79b` |
-| `V100N_V1.05.bin` | `3eeb9a51ed38626803d3b082ea14ff560247a9ae88f7ae339193c3969b643bd0` |
-| `V100S_V1.06.bin` | `1fccbdf11a98632bd4e9660cb76f404f48fb023620f11ee32d878903081093fb` |
-| `V100F_V1.03.bin` | `9c0fd32ed8aff9bb6fc446284d9e0621e06adf2e22efa4ec6f45517d022bd148` |
-| `V100O_V1.04.bin` | `ea784f8528c9a5478ac8ce44e3898cdfd1deed390a41042d9149e90b546e7d8d` |
+| `iT32_V1.18.bin` | `3db2f7f038fd153cdc2bca804f9ce82af2074d15f92091a913d68f0d49e012f7` |
+| `V100C_V1.11.bin` | `29d50a27afbcf168fd9d3a0af881668afad9aef82b5a236f05b01e71b34fc8af` |
+| `V100N_V1.05.bin` | `29b4c021187ad3d59a457f8ddee4cfb2782c423e09cfe769403e41f8e7323c9b` |
+| `V100S_V1.06.bin` | `5055a965e0f577296e9fa37bf55f7d641fc9d2152d667385e30dc23d84d097b2` |
+| `V100F_V1.03.bin` | `5624398acc5329f5206c22e5d3a09b2f273770775caca6941adedbc99332e2dc` |
+| `V100O_V1.04.bin` | `168058f55fc48916d7a173d037697207248a8d38e4c1a974edd6154fcd19469d` |
 | `AD200ProII_V1.05.bin` | `804059f9b2c13ab68420bd52174744866699885ee3ee7aad7b220aa85d9319bb` |
 
 ## 刷写和使用
@@ -44,7 +44,7 @@ python patch.py ad200proii --input .\Godox_AD200ProII_V1.05.zip --output .\out\a
 
 ## 验证范围
 
-电脑端仿真覆盖主控组名点按、F／0～9 切换、组名字形和选中边框像素、滑块两端、黄色进度条、组别地址、接收定向与广播触发，以及被控组别和频道设置恢复。iT32 另复查了单机、被控和主控之间的原厂转场。AD200 Pro II 检查了五种灯头配置的定时路径及两处无线命令入口。
+电脑端仿真覆盖主控组名点按、数字组直选、组名字形、边框像素、滑块两端，以及被控组色和设置恢复。V100 五卡口用模拟射频芯片的输入引脚，采集主控写入芯片发送缓冲的 16 个地址和 TEST／手动快门触发指令，再把这些字节送入被控固件验证其响应。AD200 Pro II 检查了五种灯头配置的定时路径及两处无线命令入口。
 
 刷写接受度、实际光量和各相机与接收灯组合的 TTL 测光效果仍需实机验证。新增档的定时值来自相邻原厂档位的外推。频闪、高速同步和单独使用 X5 时的低功率控制未做实机验证。技术复现和给 AI 的操作说明见 [AGENTS.md](AGENTS.md)。
 
