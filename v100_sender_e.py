@@ -1,5 +1,7 @@
 """Add manual transmitter groups supported by the Godox X radio protocol."""
 from dataclasses import dataclass
+from v100_group_font import group_font
+from v100_group_touch import sender_ui_address
 
 
 @dataclass(frozen=True)
@@ -49,9 +51,10 @@ SENDERS = {
 def add_sender_rows(image, mount, step):
     sender = SENDERS[mount]
     addr = image.addr
+    font, set_font = group_font(image, mount, sender.ui_shift)
 
     def ui(offset):
-        return addr(offset + sender.ui_shift)
+        return sender_ui_address(image, mount, sender.ui_shift, offset)
 
     def target(offset, mnemonic):
         instruction = image.instruction(offset)
@@ -162,19 +165,30 @@ def add_sender_rows(image, mount, step):
         strb.w r7, [r4,#0x174]
         {storage_setup}
     setup_f:
+        ldr.w r0, [r4,#0x15c]
+        ldr r1, ={font:#x}
+        movs r2, #0
+        bl {set_font}
         bl initialize_high_groups
         bl select_high_group
         ldr.w r0, [r4,#0x164]
         movs r2, #5
-        bl attach
-        ldr.w r0, [r4,#0x164]
-        movs r2, #6
         bl attach
         b attach_controls
     store_state:
         str.w r0, [r4,#0x178]
         str.w r1, [r4,#0x17c]
     attach_controls:
+        @ Reuse the original checked-row border color for both touch
+        @ focus and encoder focus. The theme still supplies its width.
+        ldr.w r0, [r4,#0x160]
+        movw r1, #0xfce1
+        movs r2, #2
+        bl {ui(0x35e58)}
+        ldr.w r0, [r4,#0x160]
+        movw r1, #0xfce1
+        movs r2, #6
+        bl {ui(0x35e58)}
         ldr.w r0, [r4,#0x160]
         movs r2, #0
         bl attach
@@ -387,8 +401,6 @@ def add_sender_rows(image, mount, step):
         beq slider
         cmp r5, #5
         beq next_group
-        cmp r5, #6
-        beq next_group
         cmp r5, #4
         bne event_exit
         ldr.w r1, [r4,#0x164]
@@ -409,6 +421,8 @@ def add_sender_rows(image, mount, step):
         it hs
         movhs r1, #0
         strb r1, [r0,#4]
+        ldr.w r0, [r4,#0x160]
+        bl {ui(0x2e240)}
         bl select_high_group
         b repaint
     toggle:

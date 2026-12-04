@@ -1,6 +1,7 @@
 """Extend each V100 receiver group selector to A–F and 0–9."""
 
 from dataclasses import dataclass
+from v100_group_font import receiver_fonts
 
 
 @dataclass(frozen=True)
@@ -52,6 +53,7 @@ def add_receiver_f(image, mount):
     address_offset = 10 - first_slot
     addr = image.addr
     child = addr(0x32c54 + rx.ui_shift)
+    badge_font, grid_font, set_font = receiver_fonts(image, mount, rx.ui_shift)
 
     def replace_immediate(offset, old, new, message):
         ins = image.instruction(offset)
@@ -211,8 +213,26 @@ def add_receiver_f(image, mount):
 
     format_label_at = size + 0x6e
     format_label = call_target(format_label_at)
+    font_badge = image.inject(f"""
+        push {{r0-r2,lr}}
+        ldr r1, ={badge_font:#x}
+        movs r2, #0
+        bl {set_font}
+        pop.w {{r0-r2,lr}}
+        b.w {format_label}
+    """, "Use the original bold style for the Receiver badge")
+    for start in (rx.badge_create + 0xb6, rx.badge_update + 0x3c):
+        for at in (start, start + 0xe):
+            assert call_target(at) == format_label
+            image.change(at, image.assemble(at, f"bl {addr(font_badge)}"),
+                         "Render the active Receiver group's letter or digit")
     set_position = call_target(size + 0xb6)
     layout = image.inject(f"""
+        push {{r0-r2,lr}}
+        ldr r1, ={grid_font:#x}
+        movs r2, #0
+        bl {set_font}
+        pop.w {{r0-r2,lr}}
         push {{r4,lr}}
         cmp r4, #6
         it hs

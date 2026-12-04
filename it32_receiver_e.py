@@ -1,5 +1,7 @@
 import struct
 
+from group_font_glyphs import extend_group_font
+
 
 MANUAL = 0x1000ff20
 MULTI = 0x1000ff34
@@ -113,6 +115,12 @@ def patch_receiver_addressing(img):
 
 
 def patch_receiver_chooser(img):
+    # The popup's original bold font already includes digits. The smaller
+    # badge keeps its exact original A–F glyphs and receives matching digits.
+    badge_pointer = 0x49fd4
+    assert struct.unpack_from("<I", img.data, badge_pointer)[0] == 0x0807867c
+    badge = extend_group_font(img, 0x0807867c, 0x0807a6e8, "0123456789")
+    img.change(badge_pointer, struct.pack("<I", badge), "Draw bold digits on the Receiver badge")
     # Keep the first four widget pointers in their native table. Find the
     # extra controls by walking the popup's child array after title/back.
     assert img.instruction(0x4e884).op_str == "r4, #4"

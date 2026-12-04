@@ -10,6 +10,13 @@ GROUP_BADGES = {
 }
 
 
+def sender_ui_address(image, mount, shift, offset):
+    # Canon uses a separate displacement for these LVGL group entry points.
+    if mount == "C" and offset in (0x2d718, 0x2e240, 0x2e354, 0x2e360, 0x2e420, 0x2e508):
+        shift -= 4
+    return image.addr(offset + shift)
+
+
 def add_group_touch(image, mount):
     finish, shift = GROUP_BADGES[mount]
     original = image.instruction(finish)
@@ -17,9 +24,9 @@ def add_group_touch(image, mount):
     next_call = original.op_str[1:]
 
     def ui(offset):
-        return image.addr(offset + shift)
+        return sender_ui_address(image, mount, shift, offset)
 
-    send = image.addr(0x2dee8) if mount == "C" else ui(0x2d718)
+    send = ui(0x2d718)
     row_index = "r5" if mount == "C" else "r4"
 
     # The constructor has five native rows at this point. Register only on
@@ -36,6 +43,12 @@ def add_group_touch(image, mount):
         movs r4, #0
     row:
         add.w r7, r5, r4, lsl #2
+        @ With a touch input LVGL sets FOCUSED without FOCUS_KEY.
+        @ Use the original checked-row border color for that state.
+        ldr r0, [r7,#4]
+        movw r1, #0xfce1
+        movs r2, #2
+        bl {ui(0x35e58)}
         ldr r0, [r7,#0x18]
         movs r1, #2
         bl {ui(0x3182a)}

@@ -15,12 +15,12 @@ from patch import MODELS, patch, read_original
 
 
 INPUTS = {
-    "it32": ("Godox_iT32_V1.18.zip", "191e73d4638f31d3c82644c7effbefa1d466442bce17752680cd5a76f1807c75"),
-    "v100c": ("Godox_Firmware_V100C_V1.11.zip", "5b1fcbe580f9ad2a496e610f77ee4b68de90d0bebc54d7cd8c99bb59046037ed"),
-    "v100n": ("Godox_Firmware_V100N_V1.05.zip", "f826f193cb11cc8438461ea75841b2a2ac569d4f40105c1d6a08d1783439bfe2"),
-    "v100s": ("Godox_Firmware_V100S_V1.06.zip", "16d2f418d64e01afa2ab9187a85d9bdbc63c8bb129de2e668fe3d862f663bf85"),
-    "v100f": ("Godox_Firmware_V100F_V1.03.zip", "0beb3cfc81b8c4b6676adf51e6f785fa24cde0e8ed9fd44d2f14d6a1283e269d"),
-    "v100o": ("Godox_Firmware_V100O_V1.04.zip", "89c4c8faf33e9a8dc30e1de393bce519e8b635cf74336d17827d017c73a8c92f"),
+    "it32": ("Godox_iT32_V1.18.zip", "cdbd7650550f8eccba08e2d80af466c0d5cfda3c37a4e589fc37005f2ec80cce"),
+    "v100c": ("Godox_Firmware_V100C_V1.11.zip", "7d325223f4af4e8ba3d811e90031131852b746859e73bf289cce944677c8d79b"),
+    "v100n": ("Godox_Firmware_V100N_V1.05.zip", "3eeb9a51ed38626803d3b082ea14ff560247a9ae88f7ae339193c3969b643bd0"),
+    "v100s": ("Godox_Firmware_V100S_V1.06.zip", "1fccbdf11a98632bd4e9660cb76f404f48fb023620f11ee32d878903081093fb"),
+    "v100f": ("Godox_Firmware_V100F_V1.03.zip", "9c0fd32ed8aff9bb6fc446284d9e0621e06adf2e22efa4ec6f45517d022bd148"),
+    "v100o": ("Godox_Firmware_V100O_V1.04.zip", "ea784f8528c9a5478ac8ce44e3898cdfd1deed390a41042d9149e90b546e7d8d"),
     "ad200proii": ("Godox_AD200ProII_V1.05.zip", "804059f9b2c13ab68420bd52174744866699885ee3ee7aad7b220aa85d9319bb"),
 }
 STOP = 0x0811f000

@@ -100,6 +100,20 @@ def install_native_d(img):
         ldrb r0, [r0]
         cmp r0, #1
         bne no_row
+        @ During an animated entry to Gr, the previous screen still owns
+        @ its widgets. Wait for LVGL to delete it before appending rows.
+        ldr r0, =0x20000bdc
+        ldrb r1, [r0,#1]
+        cbz r1, allocate_row
+        ldrb r1, [r0,#7]
+        cmp r1, #1
+        bne allocate_row
+        ldrb r1, [r0,#9]
+        cbz r1, allocate_row
+        ldr r1, [r0,#0x78]
+        ldr r0, =0x1000ffbc
+        str r1, [r0]
+        b no_row
     allocate_row:
         movw r0, #0x11c
         bl 0x804b18c
@@ -178,7 +192,28 @@ def install_native_d(img):
         movs r2, #0
         mov r3, r4
         bl 0x804b6f0
-
+        @ Apply Godox's yellow to the border and outline only when focused.
+        ldr r0, =0x00fd9f0a
+        bl 0x8042aa0
+        mov r6, r0
+        movs r2, #6
+        bl focus_color
+        movs r2, #14
+        bl focus_color
+        b finish_row_controls
+    focus_color:
+        push {r2,lr}
+        mov r0, r5
+        mov r1, r6
+        bl 0x804fdea
+        mov r0, r5
+        movs r1, #0x36
+        mov r2, r6
+        ldr r3, [sp]
+        add sp, #4
+        pop.w {lr}
+        b.w 0x804f900
+    finish_row_controls:
         ldr r0, [r4, #0x34]
         movs r1, #2
         bl 0x804b792
@@ -192,10 +227,10 @@ def install_native_d(img):
         ldrb.w r1, [r4,#0x115]
         cmp r1, #5
         bne show_group_name
-        @ The stock group-name subset includes only A-E. This native font
-        @ has F and the digits and fits the same tile.
+        @ The stock group-name subset includes only A-E. Use the native
+        @ full bold font for the row containing F and the digits.
         ldr r0, [r4,#0x44]
-        ldr r1, =0x080747a8
+        ldr r1, =0x0807a6e8
         movs r2, #0
         bl 0x804ff04
     show_group_name:
@@ -356,6 +391,49 @@ def install_native_d(img):
         blo refresh_next
     refresh_done:
         pop {r4,pc}
+
+    after_screen_load:
+        push {r4-r6,lr}
+        mov r4, r0
+        ldr r5, =0x1000ffbc
+        ldr r6, [r5]
+        cmp r4, r6
+        bne finish_screen_load
+        cbz r6, finish_screen_load
+        movs r0, #0
+        str r0, [r5]
+        ldr r0, =0x20000bdc
+        ldr r1, [r0,#0x78]
+        cmp r1, r4
+        bne finish_screen_load
+        ldrb r0, [r0,#7]
+        cmp r0, #1
+        bne finish_screen_load
+        bl append_loaded_rows
+        bl 0x803e128
+    finish_screen_load:
+        mov r0, r4
+        pop.w {r4-r6,lr}
+        b.w 0x804e398
+
+    append_loaded_rows:
+        @ Supply the stock Gr builder's saved registers, local arguments
+        @ and continuation while keeping the native four rows intact.
+        push.w {r4-r11,lr}
+        sub sp, #12
+        ldr r6, =0x200019e8
+        ldr r8, =0x20000d74
+        ldr sl, =0x00383838
+        ldr fp, =0x20000bdc
+        ldr lr, =0x802535f
+        push {r0-r3,r5,lr}
+        ldr r0, =0x200000bc
+        ldrb r0, [r0]
+        cmp r0, #1
+        ite eq
+        moveq r5, #4
+        movne r5, #3
+        b allocate_row
 
     render:
         push {r4-r6,lr}
@@ -611,6 +689,7 @@ def install_native_d(img):
         cmp r1, r6
         beq event_done
         strb r6, [r0]
+        bl select_d
         mov r0, r4
         bl render
         mov r2, r6
@@ -798,7 +877,7 @@ def install_native_d(img):
     .align 2
     """
     # Assemble a small branch table to recover the internal entry points.
-    entries = ("start_row", "add_to_stock_focus", "refresh_screen", "sync_extra")
+    entries = ("start_row", "add_to_stock_focus", "refresh_screen", "sync_extra", "after_screen_load")
     table = "".join(f"b.w {entry}\n" for entry in entries)
     at = img.inject(table + source, "Build extra groups with the stock Gr row constructor")
 
@@ -810,6 +889,8 @@ def install_native_d(img):
     hook_call(0x195F8, at + 8, 0x18FD0, "Refresh extended sender groups with the Gr panel")
     assert img.instruction(0xd054).mnemonic.startswith("pop")
     img.jump(0xd054, at + 12, "Sync extra groups without increasing stock sender array bounds")
+    assert img.instruction(0x4df3a).op_str == "#0x804e398"
+    img.jump(0x4df3a, at + 16, "Append the extra sender rows after the old screen is deleted")
     # Use the existing two-byte gap before the alternate Multi handler by
     # replacing the branch and preceding conditional branch as a pair.
     assert img.instruction(0x32172).mnemonic == "blo"
