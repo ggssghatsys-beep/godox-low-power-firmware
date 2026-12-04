@@ -18,12 +18,12 @@ from verify_it32_touch import verify_native_group_taps
 
 
 INPUTS = {
-    "it32": ("Godox_iT32_V1.18.zip", "49180baca686f3a2c2784a432bbc7dde00aaa1af01fd8f2b6362f2bb9947e4b0"),
-    "v100c": ("Godox_Firmware_V100C_V1.11.zip", "ebbb582a8ff908e1093dbb394c27cca304e01bff162b95ea13efe64d8211bc59"),
-    "v100n": ("Godox_Firmware_V100N_V1.05.zip", "a926fd6efc5c90f38af0c21fd4db81eda7d9b105dfff89d4f58aac3f7af88ca7"),
-    "v100s": ("Godox_Firmware_V100S_V1.06.zip", "6227864e82449605e0f9b56189e16b31362738d98c87546717a276fbbcd779fd"),
-    "v100f": ("Godox_Firmware_V100F_V1.03.zip", "5f37514945de9e3ab79bc77a97c7894eb7696fc6158f69a4d6686f781ae75449"),
-    "v100o": ("Godox_Firmware_V100O_V1.04.zip", "f5e54408e2553bcfdb89d32cf9bbdac7d69b929cf496a5e0709ddb24d9d1f40e"),
+    "it32": ("Godox_iT32_V1.18.zip", "8918d98d457d30c62ca0d73531d72a36606d435bbb2ef3900206d09987adb24a"),
+    "v100c": ("Godox_Firmware_V100C_V1.11.zip", "5fe903f749ad65c5099dd4d3aef117cd265e7180dfd246651fdd4e85ad7e62ac"),
+    "v100n": ("Godox_Firmware_V100N_V1.05.zip", "e4b1c6b0e65d49ec43c11f2fd7252b787e814241d953164eab1907af7ca8c0e5"),
+    "v100s": ("Godox_Firmware_V100S_V1.06.zip", "5f69053bc2a0648a15652db38bac1faebb497ff9f575f580288007c5b720cd3b"),
+    "v100f": ("Godox_Firmware_V100F_V1.03.zip", "b591d47bdde44501ac0b5fdb5442db9b3b1c727833984500ba8eb7a767d8a9eb"),
+    "v100o": ("Godox_Firmware_V100O_V1.04.zip", "9bed42be1fd271db36cdcdaa71760797e47054b13690feb20e9e7a5e295e1104"),
     "ad200proii": ("Godox_AD200ProII_V1.05.zip", "fe51e4785d025568df29958f54a13371efaed2c814fcdc2436dbccbdec16eabc"),
 }
 STOP = 0x0811f000

@@ -281,11 +281,9 @@ def install_native_d(img):
         ldr r0, [r4, #0xd4]
         adr.w r1, d_event
         adds r1, #1
-        movs r2, #0x1c
+        movs r2, #0
         add.w r3, r4, #0x118
         bl 0x804b6f0
-        ldr r0, [r4, #0xd4]
-        bl attach_click
         ldr r0, [r4, #0xe4]
         bl attach_click
         ldr r0, [r4, #0x104]
@@ -462,14 +460,11 @@ def install_native_d(img):
         movw r1, #0xffff
         movs r2, #6
         bl 0x804fdea
+        @ The two-pixel inner border already supplies the focus frame.
+        @ Disable the theme outline in the focused states.
         mov r0, r5
-        movs r1, #0x36
-        movw r2, #0xffff
-        movs r3, #6
-        bl 0x804f900
-        mov r0, r5
-        movs r1, #0x37
-        movs r2, #255
+        movs r1, #0x35
+        movs r2, #0
         movs r3, #6
         bl 0x804f900
         mov r0, r5
@@ -731,6 +726,18 @@ def install_native_d(img):
         movne r2, #0x7f
         movs r3, #0
         bl 0x804f900
+        @ Keep the original power buttons available only in Manual.
+        movw r6, #0xb793
+        cmp r5, #1
+        it eq
+        movweq r6, #0xc0bf
+        movt r6, #0x0804
+        ldr r0, [r4,#0xe4]
+        movs r1, #1
+        blx r6
+        ldr.w r0, [r4,#0x104]
+        movs r1, #1
+        blx r6
         add sp, #24
         pop {r4-r6,pc}
 
@@ -946,6 +953,10 @@ def install_native_d(img):
         movs r2, #14
         movs r3, #4
         bl numeric_rectangle
+        ldr r0, [r4,#28]
+        ldrb r0, [r0]
+        cmp r0, #1
+        bne numeric_paint_text
         movw r0, #0xffff
         strh.w r0, [sp,#4]
         movs r0, #60
@@ -963,10 +974,6 @@ def install_native_d(img):
         movs r2, #4
         movs r3, #20
         bl numeric_rectangle
-        ldr r0, [r4,#28]
-        ldrb r0, [r0]
-        cmp r0, #1
-        bne numeric_paint_text
         ldr r0, [r4,#32]
         ldrb r0, [r0]
         rsb.w r0, r0, #101
@@ -976,15 +983,13 @@ def install_native_d(img):
         movw r1, #10382
         mul r0, r0, r1
         lsrs r6, r0, #20
-        @ The native bar's track is transparent. Draw its indicator with
-        @ the same resolved color and radius as the native first-row bar.
+        @ The native bar's track is transparent. Use the same indicator
+        @ color as the letter rows and the native bar's radius.
+        ldrb r0, [r4,#38]
+        bl drag_bar_color
+        strh.w r0, [sp,#4]
         ldr r7, =0x200019e8
         ldr r7, [r7,#0x68]
-        mov r0, r7
-        mov.w r1, #0x20000
-        movs r2, #0x20
-        bl 0x804d950
-        strh.w r0, [sp,#4]
         mov r0, r7
         mov.w r1, #0x20000
         movs r2, #0x0b
@@ -1209,6 +1214,9 @@ def install_native_d(img):
 
     numeric_press:
         bl numeric_restore_bubble
+        mov r0, r4
+        movs r1, #0
+        bl set_drag_highlight
         bl numeric_touch_point
         str r0, [r4,#44]
         b event_done
@@ -1291,7 +1299,7 @@ def install_native_d(img):
         b event_done
     numeric_release:
         bl numeric_restore_bubble
-        b event_done
+        b clear_drag_highlight
     numeric_restore_bubble:
         ldr r0, [r4,#44]
         cmn r0, #1
@@ -1332,6 +1340,10 @@ def install_native_d(img):
     .ltorg
 
     child_click:
+        cmp r6, #3
+        beq child_slider_release
+        cmp r6, #8
+        beq child_slider_release
         cmp r6, #0x1c
         beq slide_event
         cmp r6, #4
@@ -1341,6 +1353,15 @@ def install_native_d(img):
         bne child_side_click
         bl CENTER_CLICK_ELIGIBLE
         cbnz r0, name_click
+        b event_done
+    child_slider_release:
+        ldr r1, [r4,#12]
+        cmp r0, r1
+        bne event_done
+    clear_drag_highlight:
+        mov r0, r4
+        movs r1, #0
+        bl set_drag_highlight
         b event_done
     child_side_click:
         ldr r1, [r4,#20]
@@ -1395,6 +1416,9 @@ def install_native_d(img):
         cmp r1, r6
         beq event_done
         strb r6, [r0]
+        mov r0, r4
+        movs r1, #1
+        bl set_drag_highlight
         bl select_d
         mov r0, r4
         bl render
@@ -1406,6 +1430,37 @@ def install_native_d(img):
         bl mode_change
     event_done:
         pop.w {r4-r8,pc}
+
+    set_drag_highlight:
+        ldrb r2, [r0,#38]
+        cmp r2, r1
+        it eq
+        bxeq lr
+        strb r1, [r0,#38]
+        push {r4,lr}
+        mov r4, r0
+        ldr r0, [r4,#16]
+        cbz r0, redraw_drag_highlight
+        mov r0, r1
+        bl drag_bar_color
+        mov r1, r0
+        ldr r0, [r4,#16]
+        mov.w r2, #0x20000
+        pop.w {r4,lr}
+        b.w 0x804fdc8
+    redraw_drag_highlight:
+        mov r0, r4
+        pop.w {r4,lr}
+        b.w render_numeric
+
+    drag_bar_color:
+        @ Match the live indicator at 0x8025b62 and the reset at 0x802c6c6.
+        cbz r0, idle_drag_color
+        ldr r0, =0x00fd9f0a
+        b.w 0x8042aa0
+    idle_drag_color:
+        movw r0, #0x2945
+        bx lr
 
     select_d:
         push {r4,lr}

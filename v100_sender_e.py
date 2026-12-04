@@ -10,6 +10,7 @@ from v100_sender_power import MOUNT_FONTS, native_power_draw
 SENDER_MENU_STATE = 0x1000FFD0
 SENDER_MENU_MAGIC = 0x5343524C
 SENDER_SET_HELD = 0x1000FFD8
+SENDER_DRAG_TARGET = 0x1000FFDC
 
 
 @dataclass(frozen=True)
@@ -256,6 +257,9 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         ldrb r0, [r0]
         cmp r0, #1
         bne leaving_another_screen
+        ldr r0, ={SENDER_DRAG_TARGET:#x}
+        movs r1, #0
+        str r1, [r0]
         ldr r0, ={sender.list_root:#x}
         ldr r4, [r0]
         cbz r4, clear_saved_without_list
@@ -326,6 +330,9 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
     build_numeric_rows:
         push {{r4-r7,lr}}
         sub sp, #12
+        ldr r0, ={SENDER_DRAG_TARGET:#x}
+        movs r1, #0
+        str r1, [r0]
         bl initialize_high_groups
         movs r5, #0
     next_number:
@@ -410,12 +417,12 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         cmp r7, #0
         beq rows_ready
         mov r0, r7
-        mov.w r1, #434
-        movs r2, #24
+        mov.w r1, #432
+        movs r2, #77
         bl {ui(0x35b44)}
         mov r0, r7
-        movs r1, #26
-        movs r2, #43
+        movs r1, #30
+        mvn r2, #8
         bl {ui(0x35a94)}
         mov r0, r7
         movs r1, #0
@@ -444,12 +451,9 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         movw r1, #0x8004
         bl {ui(0x32152)}
         mov r0, r7
-        movs r2, #0x1c
-        bl attach_number
-        mov r0, r7
-        adr.w r1, numeric_power_tap
+        adr.w r1, numeric_power_input
         adds r1, #1
-        movs r2, #4
+        movs r2, #0
         mov r3, r5
         bl {ui(0x3178c)}
         mov r0, r6
@@ -517,7 +521,7 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         add sp, #68
         pop {{r4-r7,pc}}
 
-    {native_power_draw(mount)}
+    {native_power_draw(mount, SENDER_DRAG_TARGET)}
 
     number_label:
         push {{r4,lr}}
@@ -638,11 +642,33 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         mov r7, r0
         mov r8, r1
         b toggle_number_mode
+    numeric_power_pressed:
+        ldr r1, ={SENDER_DRAG_TARGET:#x}
+        movs r2, #0
+        str r2, [r1]
+        bx lr
+
+    numeric_power_input:
+        ldrb r1, [r0,#8]
+        cmp r1, #0x1c
+        beq.w numeric_event
+        cmp r1, #1
+        beq numeric_power_pressed
+        cmp r1, #4
+        it ne
+        bxne lr
     numeric_power_tap:
-        @ The bottom of the power digits overlaps the slider's hit area.
-        @ Treat a short tap there like the label, while a drag still uses
-        @ the slider's VALUE_CHANGED event.
+        @ The stock-width hit area handles drag under the power readout.
+        @ A short tap changes mode only if the slider never handled a drag.
         push.w {{r4-r8,lr}}
+        ldr r2, [r0,#4]
+        ldr r1, ={SENDER_DRAG_TARGET:#x}
+        ldr r3, [r1]
+        cmp r2, r3
+        itt eq
+        moveq r3, #0
+        streq r3, [r1]
+        beq number_done
         ldr r2, [r0,#0x10]
         cmp r2, #0
         beq number_done
@@ -692,11 +718,12 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         strb r0, [r7]
         b number_repaint
     number_slide:
+        ldr r0, ={SENDER_DRAG_TARGET:#x}
+        str r5, [r0]
         ldrb r0, [r7]
         cmp r0, #1
         bne number_done
         ldr r0, [r5,#0x24]
-        ldr r5, [r5,#4]
         ldr r1, =0x2000005a
         ldrb r1, [r1]
         cbz r1, number_slide_depth
@@ -712,6 +739,7 @@ def add_sender_rows(image, mount, step, confirm_sender_row):
         cmp r1, r0
         beq number_done
         strb.w r0, [r8]
+        ldr r5, [r5,#4]
         mov r0, r5
         bl {confirm_sender_row}
         b number_repaint

@@ -9,7 +9,7 @@ MOUNT_FONTS = {
 }
 
 
-def native_power_draw(mount: str) -> str:
+def native_power_draw(mount: str, drag_target: int) -> str:
     """Return Thumb-2 assembly fragment defining ``draw_number_power`` for *mount*."""
     if mount not in MOUNT_FONTS:
         raise ValueError(f"Unsupported V100 mount: {mount!r}")
@@ -92,6 +92,17 @@ draw_number_power:
     add r1, r8, #72             /* y1 = row_y + 72 */
     add r3, r8, #79             /* y2 = row_y + 79 */
     movw ip, #0x39c7
+    ldr r6, ={drag_target:#x}
+    ldr r6, [r6]
+    cbz r6, .Lrail_color_done
+    ldr r10, [r6, #4]
+    cmp r10, r4
+    bne .Lrail_color_done
+    ldrb r6, [r6, #0x74]
+    tst r6, #0x20              /* native slider motion flag */
+    it ne
+    movwne ip, #0xfce1
+.Lrail_color_done:
     movt ip, #3                 /* radius = 3 */
     bl .Ldraw_rect
 .Lno_rail:
