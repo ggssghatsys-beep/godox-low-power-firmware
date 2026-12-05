@@ -10,6 +10,7 @@ from it32_sender_memory import patch_sender_memory
 from it32_r3_platform import (
     lower_table_it32, stride_it32, patch_bars, patch_display, patch_group_touch,
     patch_sender_d_link, patch_canon_gr_power, patch_canon_single_power,
+    patch_ttl_main_flash_floor,
 )
 from it32_receiver_e import patch_receiver_e
 
@@ -1931,6 +1932,8 @@ def build(*, x5n_all_shoot=False, all_mounts=False, presets=False, max_manual_po
             install_it32_all_shoot_ui(image, all_mounts=all_mounts)
     patch_canon_gr_power(image)
     patch_canon_single_power(image)
+    if max_manual_power == 100:
+        patch_ttl_main_flash_floor(image)
     digest_offset = 0xe1000
     image.change(digest_offset, hashlib.md5(image.data[:digest_offset]).digest(), "G3 trailer MD5")
     assert len(image.data) == len(image.original)

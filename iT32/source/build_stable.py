@@ -8,7 +8,7 @@ import firmware_work
 from build_it32_r3 import build
 
 STOCK_SHA256 = firmware_work.SPECS["iT32"][2]
-RELEASE_SHA256 = "9d4f97d13b800c192f454c015ce9a79692b96384ba0a464fdb7ec8d98f4d6fd8"
+RELEASE_SHA256 = "f9e9f04920107abead20fd343dc4502dc7e9e9dfc2538352d1917029c4eff5c6"
 
 
 def read_stock(path):

@@ -28,6 +28,19 @@ def power_table(img, addr, length, refs, *, packed=False, fixed_prefix=False, ro
         img.ptr(reference, table, "Expanded timing table")
 
 
+def patch_ttl_main_flash_floor(img):
+    table_start = 0x08062A04 - img.base
+    row_size = struct.calcsize("<101H")
+    # Preserve the next factory entry (20) and the rest of each row.
+    low_counts = (14, 14, 15, 15, 16, 16, 17, 17, 18, 18, 19, 19)
+    data = struct.pack("<12H", *low_counts)
+    for row in range(2):
+        offset = table_start + row * row_size
+        if struct.unpack_from("<13H", img.data, offset) != (19,) * 12 + (20,):
+            raise ValueError("Unexpected iT32 V1.18 TTL main-flash timing table")
+        img.change(offset, data, "Extend TTL main-flash timing down to 14")
+
+
 def lower_table_it32(img, addr, length, refs, **kwargs):
     max_manual_power = getattr(img, "max_manual_power", 130)
     if "stride" in kwargs:
