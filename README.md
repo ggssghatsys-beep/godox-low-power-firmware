@@ -23,6 +23,13 @@ iT32 V1.18 预设调用已修复。无论群拍开启或关闭，点 Go 都会�
 
 iT32 TTL 低功率更新将机顶和无线被控的主闪最低定时由 19 降到 14，低端档位逐步过渡到原厂表。离线仿真已核对 TTL 主闪、手动定时和无线 TTL 预闪。最低实际光量与重复性仍需实机测量。
 
+### 群拍无预设稳定版
+
+- [iT32 V1.18 全卡口](iT32/stable/)提供一个灯体 BIN。
+- [V100 R5 五卡口](V100/stable/)按机身卡口选择 BIN。
+
+这两个目录保留加预设前的历史版本，支持 All-Shoot 群拍。当前带预设的版本仍可从上表下载。
+
 点开相应文件，使用 GitHub 的 **Download raw file** 下载 BIN。用 **Godox G3 V1.1 或更高版本**刷写。V100 要按机身卡口选文件。iT32 可在关机时按住 SET 再连接 USB。原厂固件和升级工具见 [iT32 固件页](https://godox.com/firmware-flash/)、[V100 支持页](https://www.godox.com/product-b/Flash/V100.html)和 [Godox G3 下载页](https://www.godox.com/firmware-launcher-installers/)。
 
 本页为改版固件。文件名及设备显示版本号沿用原厂版本，可用以下校验值区分。软件仿真已核对相关操作，实际刷写与各卡口的拍摄表现仍需实机验证。
