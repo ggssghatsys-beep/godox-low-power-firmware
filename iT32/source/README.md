@@ -1,20 +1,12 @@
-# iT32 V1.18 正式版补丁源码
+# iT32 V1.18 主控组循环拨轮版源码
 
-这份源码对应上一级目录中的 [iT32 V1.18 1/1024 正式版](../iT32_V1.18.bin)，包含五卡口群拍、八槽预设、16 组和佳能 X5C/Cm 单灯 M 档半按回写修复。本次更新修复 Go 调用和无线同步，兼容已保存的预设。
-
-TTL 主闪表的最低 12 项按 14 到 19 逐步过渡，接回第 13 项原厂值 20。以原厂参考充电读数仿真，机顶和无线被控的最低定时为 14。较低充电读数时固件仍会按原有逻辑补偿。实际闪光量与重复性需实测。
-
-## 构建
-
-使用 Python 3.12，并从[神牛 iT32 产品页](https://godox.com/product-e/iT32-X5.html)下载 V1.18 原厂固件。输入可为官方 ZIP 或解压得到的 BIN。以下命令从本仓库根目录运行，输出路径应指向一个新文件。
+从神牛取得 [iT32 V1.18 原厂固件](https://godox.com/product-e/iT32-X5.html)。使用 Python 3.12，在仓库根目录运行以下命令，将输出参数指向一个新文件。
 
 ```sh
-python -m pip install capstone==5.0.9 keystone-engine==0.9.2
-python iT32/source/build_stable.py --input /path/to/Godox_iT32_V1.18.zip --output /path/to/iT32_V1.18.bin
+python -m pip install capstone==5.0.7 keystone-engine==0.9.2
+python iT32/source/build_release.py --input /path/to/Godox_iT32_V1.18.zip --output /path/to/iT32_V1.18.bin
 ```
 
-构建器检查原厂镜像、X5 子镜像和输出文件。正式版输出的 SHA-256 如下。
+构建器先从原厂镜像重建 TTL14 基线，随后应用以两个基线镜像逐字节比较得到的 X3Pro 手动同步补丁数据。之后执行高速拨轮和循环列表补丁。每个阶段校验输入或输出 SHA-256。最终 BIN 应与 [iT32_V1.18.bin](../iT32_V1.18.bin) 逐字节一致，校验值见 [SHA256SUMS.txt](../SHA256SUMS.txt)。
 
-```text
-f9e9f04920107abead20fd343dc4502dc7e9e9dfc2538352d1917029c4eff5c6
-```
+`build_ring.py` 与发布 ZIP 所附源码一致，可用于已有匹配高速拨轮基线的情况。
