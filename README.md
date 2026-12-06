@@ -6,7 +6,7 @@
 
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
-| [iT32](iT32/) | iT32 V1.18 主控组循环拨轮版，支持 X5 C、Cm、N、S、F、O、L | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-group-ring) · [BIN](iT32/iT32_V1.18.bin) · [对应源码](iT32/source/) |
+| [iT32](iT32/) | iT32 V1.18 带预设逐组变焦版，支持 16 组、群拍和循环拨轮 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-group-zoom) · [BIN](iT32/iT32_V1.18.bin) · [对应源码](iT32/source/) |
 | [V100](V100/) | V100 C（Canon） | [V1.11](V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V1.05](V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony） | [V1.06](V100/V100S_V1.06.bin) |
@@ -15,7 +15,7 @@
 
 V100 文件夹已更新为 R5 测试版 10。五个卡口均可下载，对应的 [版本说明](V100/README.md) 和 [构建源码](V100/source/) 也在该目录。已逐卡口复建并核对发布文件，测试版 10 的操作验证来自固件仿真。
 
-iT32 V1.18 支持在无线主控列表中用拨轮和触屏双向循环切组。慢拨每格切一组，跨出当前可见区域时平滑滚动。快拨每次采样最多切三组。黄色选框部分可见时仍可调光，整格离屏后再拨轮会退出调光并继续切组。相关操作已通过离线仿真，实机手感待验证。
+iT32 V1.18 在功率页从右侧边缘左滑进入 16 组变焦页，反向滑动返回。AUTO 和手动焦距可在同一行用触摸或拨轮调节。AUTO 为空条，24 mm 亮第一格。此版保留群拍、组别预设和双向循环拨轮，并修复 A/B/C 组在变焦页被原厂 OFF 刷新覆盖的问题。新版经过维护者实机试用，Canon 和 Nikon 的发包通过离线回放。
 
 ### V100 群拍无预设稳定版
 
@@ -23,13 +23,13 @@ iT32 V1.18 支持在无线主控列表中用拨轮和触屏双向循环切组。
 
 点开相应文件，使用 GitHub 的 **Download raw file** 下载 BIN。用 **Godox G3 V1.1 或更高版本**刷写。V100 要按机身卡口选文件。iT32 可在关机时按住 SET 再连接 USB。原厂固件和升级工具见 [iT32 固件页](https://godox.com/firmware-flash/)、[V100 支持页](https://www.godox.com/product-b/Flash/V100.html)和 [Godox G3 下载页](https://www.godox.com/firmware-launcher-installers/)。
 
-本页为改版固件。文件名及设备显示版本号沿用原厂版本，可用以下校验值区分。软件仿真已核对相关操作，实际刷写与各卡口的拍摄表现仍需实机验证。
+本页为改版固件。文件名及设备显示版本号沿用原厂版本，可用以下校验值区分。未逐一卡口实测的操作以相应版本的验证说明为准。
 
 <details>
 <summary>固件 SHA-256</summary>
 
 ```text
-650bd8c987cfce6a79eb7f0088b83b3b93836acf2b50442acfac287a933421cb  iT32/iT32_V1.18.bin
+806fb35392d4d4dc4fe30e64df0f036ba2843923866485cdce2a4afe8fc1fd17  iT32/iT32_V1.18.bin
 af5ab67130d8d7362c0798ed673647faf7a15f3a031e2bfaa26926b52f460046  V100/V100C_V1.11.bin
 c3e6a481f108f6676f88e5ea5ffb7e7a65d11350014d355b723ec435137e74bf  V100/V100N_V1.05.bin
 e822e4108ecf8ce99341c16334aeb591b54b37f2dcf2f2bd76e9dc957231da67  V100/V100S_V1.06.bin
