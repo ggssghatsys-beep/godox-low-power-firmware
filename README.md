@@ -10,7 +10,7 @@
 | [V100](V100/) | V100 C（Canon） | [V1.11](V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V1.05](V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony） | [V1.06](V100/V100S_V1.06.bin) |
-| [V100](V100/) | V100 F（Fujifilm） | [V1.03](V100/V100F_V1.03.bin) |
+| [V100](V100/) | V100 F（Fujifilm） | [V1.03 热靴功率测试](V100/V100F_V1.03.bin) |
 | [V100](V100/) | V100 O（OM SYSTEM／Panasonic） | [V1.04](V100/V100O_V1.04.bin) |
 
 V100 文件夹已更新为 R5 测试版 10。五个卡口均可下载，对应的 [版本说明](V100/README.md) 和 [构建源码](V100/source/) 也在该目录。已逐卡口复建并核对发布文件，测试版 10 的操作验证来自固件仿真。
@@ -33,7 +33,7 @@ iT32 V1.18 支持在无线主控列表中用拨轮和触屏双向循环切组。
 af5ab67130d8d7362c0798ed673647faf7a15f3a031e2bfaa26926b52f460046  V100/V100C_V1.11.bin
 c3e6a481f108f6676f88e5ea5ffb7e7a65d11350014d355b723ec435137e74bf  V100/V100N_V1.05.bin
 e822e4108ecf8ce99341c16334aeb591b54b37f2dcf2f2bd76e9dc957231da67  V100/V100S_V1.06.bin
-a5f301681d7814742c4ef0b3d621c5d93f28b932782d83072633de1729118b4e  V100/V100F_V1.03.bin
+188b3adea4b9dbb63f6f84122c5867eeac180c1ae5fd4dcf843893f76efe1ef4  V100/V100F_V1.03.bin
 bba6c4ad5b88ec52c5e57b6d1a671fcdd1d55059959982ab92ef3c2fb120fe63  V100/V100O_V1.04.bin
 ```
 
