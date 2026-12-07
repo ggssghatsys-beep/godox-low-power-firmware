@@ -6,7 +6,7 @@
 
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
-| [iT32](iT32/) | iT32 V1.18 带预设逐组变焦版，支持 16 组、群拍和循环拨轮 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-group-zoom) · [BIN](iT32/iT32_V1.18.bin) · [对应源码](iT32/source/) |
+| [iT32](iT32/) | iT32 V1.18 联调优化版，支持 16 组、逐组变焦和循环拨轮 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-link-controls) · [BIN](iT32/iT32_V1.18.bin) · [对应源码](iT32/source/link/) |
 | [V100](V100/) | V100 C（Canon） | [V1.11](V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V1.05](V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony） | [V1.06 热靴功率兼容测试](V100/V100S_V1.06.bin) |
@@ -15,7 +15,7 @@
 
 V100 文件夹已更新为 R5 测试版 10。五个卡口均可下载，对应的 [版本说明](V100/README.md) 和 [构建源码](V100/source/) 也在该目录。已逐卡口复建并核对发布文件，测试版 10 的操作验证来自固件仿真。
 
-iT32 V1.18 在功率页从右侧边缘左滑进入 16 组变焦页，反向滑动返回。AUTO 和手动焦距可在同一行用触摸或拨轮调节。AUTO 为空条，24 mm 亮第一格。此版保留群拍、组别预设和双向循环拨轮，并修复 A/B/C 组在变焦页被原厂 OFF 刷新覆盖的问题。新版经过维护者实机试用，Canon 和 Nikon 的发包通过离线回放。
+iT32 V1.18 可从下拉快捷菜单进入「联调」，选择整体或选定组调光。联调数值页上滑回主控后，再下拉会直接回到数值页，保留组别和调整值。功率页从右侧边缘左滑进入逐组变焦页，反向滑动返回。AUTO 显示空条，24 mm 亮第一格。
 
 ### V100 群拍无预设稳定版
 
@@ -29,7 +29,7 @@ iT32 V1.18 在功率页从右侧边缘左滑进入 16 组变焦页，反向滑�
 <summary>固件 SHA-256</summary>
 
 ```text
-806fb35392d4d4dc4fe30e64df0f036ba2843923866485cdce2a4afe8fc1fd17  iT32/iT32_V1.18.bin
+774a913f329cbc7f0c51e108b27258b7ac806379ce30099c02c423470d962604  iT32/iT32_V1.18.bin
 af5ab67130d8d7362c0798ed673647faf7a15f3a031e2bfaa26926b52f460046  V100/V100C_V1.11.bin
 c3e6a481f108f6676f88e5ea5ffb7e7a65d11350014d355b723ec435137e74bf  V100/V100N_V1.05.bin
 549ef2dc80f23fb4e8457a5cc86548b1178e97ea0ed7eafabef4bf9795476c9b  V100/V100S_V1.06.bin
