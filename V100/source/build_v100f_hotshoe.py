@@ -15,20 +15,18 @@ STUB_OFFSET = 0xB7F0C
 PATCH_END = 0xB8000
 ORIGINAL_STORES = bytes.fromhex("18706070")
 
-# Only the B0 single-flash M writeback reaches this hook. Reuse the
-# original stores and reply path. Here r0 is the legacy-capped B0 value.
+# B0 single-flash M input has already been capped to 90 by the parser.
+# Keep the lamp's extended low-power setting (91 through 100), including
+# the fractional steps, until the operator leaves that band on the lamp.
 STUB = f"""
     push {{r1, r2}}
     mrs r2, apsr
     ldrb r1, [r3]
+    cmp r1, #90
+    bls write_power
     cmp r1, #100
-    bne write_power
-    cmp r0, #80
-    beq keep_local
-    cmp r0, #90
-    bne write_power
-keep_local:
-    movs r0, #100
+    bhi write_power
+    mov r0, r1
 write_power:
     msr apsr_nzcvq, r2
     pop {{r1, r2}}
