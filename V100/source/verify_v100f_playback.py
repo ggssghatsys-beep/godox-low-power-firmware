@@ -144,6 +144,51 @@ def verify_ordinary_changes(previous, patched):
     print("PASS camera TTL/Multi, grouped messages and role restrictions")
 
 
+def verify_control_valid_edge(patched):
+    fresh = Flash(patched, 90)
+    assert fresh.b0(DEFAULT_POWER, valid=False) == (90, 90)
+    assert fresh.byte(PHASE) == 0
+    assert fresh.b0(DEFAULT_POWER) == (DEFAULT_POWER, DEFAULT_POWER)
+
+    for power in (0, 70, 81, 87, 90, 91, 93, 97, 100):
+        for gate in (0, 1):
+            lamp = Flash(patched, power)
+            set_clock(lamp, 100)
+            assert lamp.b0(power, gate=0) == (power, power)
+            assert lamp.b0(DEFAULT_POWER, valid=False, gate=gate) == (power, power)
+            assert lamp.byte(PHASE) == 1
+            set_clock(lamp, 1_000)
+            assert lamp.b0(DEFAULT_POWER, gate=gate) == (power, power)
+            set_clock(lamp, 1_600)
+            assert lamp.b0(DEFAULT_POWER, gate=gate) == (power, power)
+            set_clock(lamp, 1_000 + HOLD_MS - 1)
+            assert lamp.b0(DEFAULT_POWER, gate=gate) == (power, power)
+            set_clock(lamp, 1_000 + HOLD_MS)
+            expected = DEFAULT_POWER if gate and power <= 90 else power
+            assert lamp.b0(DEFAULT_POWER, gate=gate) == (expected, expected)
+
+    # Repeated invalid control never starts the timer. A real new falling
+    # edge during a previous window is a separate pause.
+    lamp = Flash(patched, 87)
+    lamp.b0(87)
+    lamp.b0(DEFAULT_POWER, valid=False)
+    set_clock(lamp, 100_000)
+    lamp.b0(DEFAULT_POWER, valid=False)
+    assert lamp.byte(PHASE) == 1
+    assert lamp.b0(DEFAULT_POWER) == (87, 87)
+    set_clock(lamp, 100_100)
+    assert lamp.b0(DEFAULT_POWER, valid=False) == (87, 87)
+    assert lamp.byte(PHASE) == 1
+    assert lamp.b0(DEFAULT_POWER, valid=False) == (87, 87)
+    set_clock(lamp, 101_350)
+    assert lamp.b0(DEFAULT_POWER) == (87, 87)
+    assert lamp.byte(PHASE) == 2
+    assert lamp.b0(70) == (70, 70)
+    assert lamp.byte(PHASE) == 0
+    assert lamp.b0(DEFAULT_POWER) == (DEFAULT_POWER, DEFAULT_POWER)
+    print("PASS lost/restored B0 control without B7, both step modes and late default writes")
+
+
 def verify_reset_and_wrap(patched):
     for entry, continuation in ((BOOT, BOOT + 4), (ROLE_RESET - 4, ROLE_RESET + 4)):
         lamp = Flash(patched, 90)
@@ -174,6 +219,7 @@ def main():
     verify_image(baseline, candidate)
     verify_resumption(previous, candidate)
     verify_ordinary_changes(previous, candidate)
+    verify_control_valid_edge(candidate)
     verify_reset_and_wrap(candidate)
     verify_local_controls(baseline, candidate)
     verify_scratch_registers(baseline, candidate)

@@ -9,8 +9,8 @@
 | [iT32](iT32/) | iT32 V1.18 带预设逐组变焦版，支持 16 组、群拍和循环拨轮 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-group-zoom) · [BIN](iT32/iT32_V1.18.bin) · [对应源码](iT32/source/) |
 | [V100](V100/) | V100 C（Canon） | [V1.11](V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V1.05](V100/V100N_V1.05.bin) |
-| [V100](V100/) | V100 S（Sony） | [V1.06](V100/V100S_V1.06.bin) |
-| [V100](V100/) | V100 F（Fujifilm） | [V1.03 回放防跳档测试](V100/V100F_V1.03.bin) |
+| [V100](V100/) | V100 S（Sony） | [V1.06 热靴功率兼容测试](V100/V100S_V1.06.bin) |
+| [V100](V100/) | V100 F（Fujifilm） | [V1.03 回放防跳档测试 2](V100/V100F_V1.03.bin) |
 | [V100](V100/) | V100 O（OM SYSTEM／Panasonic） | [V1.04](V100/V100O_V1.04.bin) |
 
 V100 文件夹已更新为 R5 测试版 10。五个卡口均可下载，对应的 [版本说明](V100/README.md) 和 [构建源码](V100/source/) 也在该目录。已逐卡口复建并核对发布文件，测试版 10 的操作验证来自固件仿真。
@@ -32,8 +32,8 @@ iT32 V1.18 在功率页从右侧边缘左滑进入 16 组变焦页，反向滑�
 806fb35392d4d4dc4fe30e64df0f036ba2843923866485cdce2a4afe8fc1fd17  iT32/iT32_V1.18.bin
 af5ab67130d8d7362c0798ed673647faf7a15f3a031e2bfaa26926b52f460046  V100/V100C_V1.11.bin
 c3e6a481f108f6676f88e5ea5ffb7e7a65d11350014d355b723ec435137e74bf  V100/V100N_V1.05.bin
-e822e4108ecf8ce99341c16334aeb591b54b37f2dcf2f2bd76e9dc957231da67  V100/V100S_V1.06.bin
-da24303f08032c00ff9761a2990dad50afa121b9f3ca3b494f7839ef778e0545  V100/V100F_V1.03.bin
+549ef2dc80f23fb4e8457a5cc86548b1178e97ea0ed7eafabef4bf9795476c9b  V100/V100S_V1.06.bin
+18808e4d9720f2272c4dc2bd3dcd3730e73ab8c6bf17005178d6500290406bee  V100/V100F_V1.03.bin
 bba6c4ad5b88ec52c5e57b6d1a671fcdd1d55059959982ab92ef3c2fb120fe63  V100/V100O_V1.04.bin
 ```
 

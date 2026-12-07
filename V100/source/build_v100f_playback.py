@@ -15,12 +15,33 @@ from build_v100f_hotshoe import (
 STATE = 0x1000FFB8
 PHASE = STATE + 4
 CLOCK_MS = 0x20000A94
-HOLD_MS = 400
+HOLD_MS = 1200
 DEFAULT_POWER = 80
+BODY_ROLE = 0x2000033C
+BODY_MODE = 0x200004C3
 BOOT = 0x0800C050
 ROLE_RESET = 0x0801FF38
 B7_RESET = 0x08019AAC
+CONTROL_VALID = 0x080105C2
 VALID_B0 = 0x08010712
+ARM_PAUSE_ADDRESS = BASE + STUB_OFFSET
+
+ARM_PAUSE = f"""
+    ldr r1, ={BODY_ROLE:#x}
+    ldrb r0, [r1]
+    cmp r0, #3
+    bne unarm
+    ldrb.w r0, [r1, #{BODY_MODE - BODY_ROLE:#x}]
+    and r0, r0, #3
+    cmp r0, #1
+    beq store_phase
+unarm:
+    movs r0, #0
+store_phase:
+    ldr r1, ={PHASE:#x}
+    strb r0, [r1]
+    bx lr
+"""
 
 HOOKS = (
     # Only the accepted single-flash B0 M write passes through this hook.
@@ -71,25 +92,25 @@ HOOKS = (
     (B7_RESET, bytes.fromhex("747786f82440"), f"""
         strb r4, [r6, #0x1d]
         strb.w r4, [r6, #0x24]
-        push {{r1}}
-        ldr r1, ={PHASE:#x}
-        strb r4, [r1]
-        ldrb.w r0, [r8]
-        cmp r0, #3
-        bne b7_done
-        ldr r0, =0x200004c3
-        ldrb r0, [r0]
-        and r0, r0, #3
-        cmp r0, #1
-        it eq
-        strbeq r0, [r1]
-    b7_done:
-        pop {{r1}}
+        bl {ARM_PAUSE_ADDRESS:#x}
         b.w {B7_RESET + 6:#x}
+    """),
+    # A falling control-valid edge can also indicate a pause. Repeated
+    # invalid frames never arm a new window or extend an existing one.
+    (CONTROL_VALID, bytes.fromhex("6a73002a00f02581"), f"""
+        ldrb r0, [r5, #0xd]
+        strb r2, [r5, #0xd]
+        cbnz r2, active
+        cbz r0, inactive
+        bl {ARM_PAUSE_ADDRESS:#x}
+    inactive:
+        b.w 0x08010814
+    active:
+        b.w {CONTROL_VALID + 8:#x}
     """),
     # A valid B0 that leaves single M cancels an armed or running guard.
     (VALID_B0, bytes.fromhex("10f00c0f"), f"""
-        push {{r1}}
+        push {{r1, r2}}
         tst.w r0, #0xc
         bne leave_m
         ldrb r1, [r5, #7]
@@ -97,12 +118,10 @@ HOOKS = (
         beq mode_done
     leave_m:
         ldr r1, ={PHASE:#x}
-        push {{r2}}
         movs r2, #0
         strb r2, [r1]
-        pop {{r2}}
     mode_done:
-        pop {{r1}}
+        pop {{r1, r2}}
         tst.w r0, #0xc
         b.w {VALID_B0 + 4:#x}
     """),
@@ -128,7 +147,11 @@ def patch_plan(baseline):
     if sha256(baseline).hexdigest() != BASELINE_SHA256:
         raise ValueError("Expected the exact Fuji V100F V1.03 R5 test10 BIN")
 
-    offset = STUB_OFFSET
+    arm_pause = assemble(ARM_PAUSE, ARM_PAUSE_ADDRESS)
+    offset = STUB_OFFSET + len(arm_pause)
+    if offset > PATCH_END or baseline[STUB_OFFSET:offset] != b"\xff" * len(arm_pause):
+        raise ValueError("Insufficient verified application patch space")
+    yield STUB_OFFSET, arm_pause
     for address, original, source in HOOKS:
         entry = address - BASE
         if baseline[entry:entry + len(original)] != original:
