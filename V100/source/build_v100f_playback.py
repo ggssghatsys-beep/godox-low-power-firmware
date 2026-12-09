@@ -44,16 +44,21 @@ store_phase:
 """
 
 HOOKS = (
-    # Only the accepted single-flash B0 M write passes through this hook.
+    # An accepted B0 default or a same-value echo below 1/256 starts the bounded window.
+    # Keep r0 intact for normal writeback when the window expires.
     (WRITEBACK, ORIGINAL_STORES, f"""
-        push {{r1, r2, r6, r7}}
+        push {{r1, r2, r5, r6, r7}}
         mrs r7, apsr
         ldrb r1, [r3]
         ldr r2, ={STATE:#x}
         ldrb r6, [r2, #4]
         cbz r6, extended_m
         cmp r0, #{DEFAULT_POWER}
+        beq check_lamp
+        blo clear_hold
+        cmp r0, r1
         bne clear_hold
+    check_lamp:
         cmp r1, #{DEFAULT_POWER}
         beq clear_hold
         cmp r1, #100
@@ -63,14 +68,13 @@ HOOKS = (
         ldr r6, [r6]
         bne elapsed
         str r6, [r2]
-        movs r0, #2
-        strb r0, [r2, #4]
+        movs r5, #2
+        strb r5, [r2, #4]
     elapsed:
-        ldr r0, [r2]
-        subs r6, r6, r0
+        ldr r5, [r2]
+        subs r6, r6, r5
         cmp.w r6, #{HOLD_MS}
         blo keep_lamp_power
-        movs r0, #{DEFAULT_POWER}
     clear_hold:
         movs r6, #0
         strb r6, [r2, #4]
@@ -83,7 +87,7 @@ HOOKS = (
         mov r0, r1
     write_power:
         msr apsr_nzcvq, r7
-        pop {{r1, r2, r6, r7}}
+        pop {{r1, r2, r5, r6, r7}}
         strb r0, [r3]
         strb r0, [r4, #1]
         b.w {CONTINUE:#x}

@@ -105,6 +105,36 @@ def verify_resumption(previous, patched):
     print("PASS 101 M codes, long pause, repeated defaults, D1/timing, exact window expiry")
 
 
+def verify_resume_echo(patched):
+    for power in range(DEFAULT_POWER + 1, 101):
+        for marker in ("B7", "B0 falling edge"):
+            lamp = Flash(patched, power)
+            if marker == "B7":
+                pause(lamp)
+            else:
+                lamp.b0(power, gate=0)
+                lamp.b0(power, valid=False)
+            timing = lamp.timing()
+            # The Fuji parser caps body input at 90; local extended M can reach 100.
+            echo = min(power, 90)
+            for elapsed, incoming in ((0, echo), (1, 80), (900, echo), (1199, 80)):
+                set_clock(lamp, 5000 + elapsed)
+                assert lamp.b0(incoming) == (power, power), (power, marker, elapsed)
+                assert lamp.d1()[14] == power
+                assert lamp.timing() == timing
+            set_clock(lamp, 5000 + HOLD_MS)
+            assert lamp.b0(echo) == (power, power)
+            assert lamp.byte(PHASE) == 0
+            expected = power if power > 90 else DEFAULT_POWER
+            assert lamp.b0(DEFAULT_POWER) == (expected, expected)
+    lamp = Flash(patched, 90)
+    pause(lamp)
+    lamp.b0(90)
+    assert lamp.b0(87) == (87, 87)
+    assert lamp.b0(80) == (80, 80)
+    print("PASS all 20 M codes below 1/256, echo before default, timing, expiry and body edits")
+
+
 def verify_ordinary_changes(previous, patched):
     for power in (0, 70, 80, *range(81, 101), 0xFF):
         for incoming in (0, 77, 80, 90, 100, 0xFF):
@@ -218,6 +248,7 @@ def main():
     candidate = args.candidate.read_bytes()
     verify_image(baseline, candidate)
     verify_resumption(previous, candidate)
+    verify_resume_echo(candidate)
     verify_ordinary_changes(previous, candidate)
     verify_control_valid_edge(candidate)
     verify_reset_and_wrap(candidate)
