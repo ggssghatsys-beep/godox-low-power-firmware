@@ -1,0 +1,20 @@
+stock 1007224 a3a3107a7198eca7a5b642b299f27e99ccb7f002c29e19f21b48f1b22def75cd
+repo 1007224 af5ab67130d8d7362c0798ed673647faf7a15f3a031e2bfaa26926b52f460046
+test 1007224 e0b8453f6aa5d7178314dfed3bab28812548cf4c161e7e604452e4d85617dc4c
+single-byte diff @0x7c7a: 5a -> 64
+stock injected 100, body writes: [(31852, 1310, 90), (30646, 1310, 80)]
+auto 105 mm power=90 B0=b0000100008700004c0000500001005a020002000200020038 repo/test (denominator,tenths,index,packed)=(512, 0, 10, 20513)/(512, 0, 10, 20513)
+auto 105 mm power=93 B0=b0000100008700004c0000500001005d02000200020002003b repo/test (denominator,tenths,index,packed)=(512, 0, 10, 20513)/(1024, 7, 7, 20511)
+auto 105 mm power=97 B0=b0000100008700004c0000500001006102000200020002003f repo/test (denominator,tenths,index,packed)=(512, 0, 10, 20513)/(1024, 3, 3, 20508)
+auto 105 mm power=100 B0=b0000100008700004c00005000010064020002000200020042 repo/test (denominator,tenths,index,packed)=(512, 0, 10, 20513)/(1024, 0, 0, 20507)
+auto=True focal=105 scheduler B0=1; 6 powers x 2 images OK (explicit send control if scheduler silent)
+auto=True focal=50 scheduler B0=1; 6 powers x 2 images OK (explicit send control if scheduler silent)
+auto=True focal=28 scheduler B0=0; 6 powers x 2 images OK (explicit send control if scheduler silent)
+auto=False focal=105 scheduler B0=0; 6 powers x 2 images OK (explicit send control if scheduler silent)
+repo all 256 body M payloads OK, including explicit B0 override 100 -> 90
+repo apply off, TTL, MULTI, bad checksum, partial: body=97. MULTI value=90. Group M A=90 copied to first power slot at +0x777e
+test all 256 body M payloads OK, including explicit B0 override 100 -> 90
+test apply off, TTL, MULTI, bad checksum, partial: body=97. MULTI value=90. Group M A=90 copied to first power slot at +0x777e
+Canon A7 00 00 38 00 00: AUX decoded 70, scheduled B0[15]=70, repo/test main 100 -> 70
+separate AUX Canon codec: 70/80/90/93/97/100 -> 0x38 -> 70
+PASS
