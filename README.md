@@ -6,7 +6,7 @@
 
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
-| [iT32](iT32/) | iT32 V1.18 联调优化版，支持 16 组、逐组变焦和循环拨轮 | [下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-link-controls) · [BIN](iT32/iT32_V1.18.bin) · [对应源码](iT32/source/link/) |
+| [iT32](iT32/) | 普通版 iT32 V1.18，P1–P8 预设与群拍开关记忆 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-preset-page) · [BIN](iT32/iT32_V1.18.bin) · [对应源码](iT32/source/preset-page/) |
 | [V100](V100/) | V100 C（Canon） | [V1.11](V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V1.05](V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony） | [V1.06 热靴功率兼容测试](V100/V100S_V1.06.bin) |
@@ -33,7 +33,7 @@ iT32 V1.18 可从下拉快捷菜单进入「联调」，选择整体或选定组
 <summary>固件 SHA-256</summary>
 
 ```text
-774a913f329cbc7f0c51e108b27258b7ac806379ce30099c02c423470d962604  iT32/iT32_V1.18.bin
+5224dc87280c61d3552e1e2ce20cbc498bfaea83e9aaf84a3208d46da1aa2185  iT32/iT32_V1.18.bin
 af5ab67130d8d7362c0798ed673647faf7a15f3a031e2bfaa26926b52f460046  V100/V100C_V1.11.bin
 c3e6a481f108f6676f88e5ea5ffb7e7a65d11350014d355b723ec435137e74bf  V100/V100N_V1.05.bin
 549ef2dc80f23fb4e8457a5cc86548b1178e97ea0ed7eafabef4bf9795476c9b  V100/V100S_V1.06.bin
