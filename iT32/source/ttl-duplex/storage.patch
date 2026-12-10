@@ -1,0 +1,73 @@
+--- storage.c
++++ storage.c
+@@ -1,4 +1,5 @@
+ #include "internal.h"
++#include "state.h"
+ 
+ #define JOURNAL 0x0800b000u
+ #define NATIVE  0x0800b800u
+@@ -141,20 +142,28 @@
+ _Static_assert(sizeof(AllshootRecord)==12, "All-Shoot journal ABI");
+ 
+ /* The boot hook can call this before the journal or the RAM caches load. */
+-unsigned allshoot_read(void) {
++static unsigned settings_read(void) {
+     if (U32(JOURNAL)!=JOURNAL_MAGIC ||
+         !filled((const uint8_t *)(JOURNAL+4),12,255) ||
+         !filled((const uint8_t *)(log_records+COUNT),32,255)) return 0;
+     for (unsigned i=COUNT; i; --i) {
+         const Record *entry=&log_records[i-1];
+         const AllshootRecord *r=(const AllshootRecord *)(const void *)entry;
+-        if (r->type!=V2 || (r->setting!=ALLSHOOT_V1 &&
+-                            r->setting!=(ALLSHOOT_V1|ALLSHOOT_ON))) continue;
++        if (r->type!=V2 || ((r->setting & ~0x58u)!=ALLSHOOT_V1 &&
++                            (r->setting & ~0x58u)!=(ALLSHOOT_V1|ALLSHOOT_ON))) continue;
+         if (r->hash==journal_fnv(r,8) &&
+             filled((const uint8_t *)entry+sizeof *r,sizeof *entry-sizeof *r,255))
+             return r->setting & 255u;
+     }
+     return 0;
++}
++
++unsigned allshoot_read(void) {
++    unsigned settings=settings_read();
++    return settings & ALLSHOOT_ON;
++}
++void ttl_load(void) {
++    unsigned value=settings_read(); TTL->mode=!(value&0x08u); TTL->tx=!!(value&0x10u);
+ }
+ 
+ static int append_allshoot(unsigned value) {
+@@ -186,7 +193,7 @@
+     Lamp lamps[PRESET_SLOTS];
+     unsigned pairs=0;
+     if (!layout_ok() || sr_pending()) return 1;
+-    unsigned allshoot=allshoot_read();
++    unsigned allshoot=settings_read();
+     for (unsigned i=0; i<PRESET_SLOTS; ++i) {
+         uint8_t *p=cached(i);
+         if (!has_pair(i,p)) continue;
+@@ -231,12 +238,20 @@
+     return !!(rc || bad_native);
+ }
+ 
+-int allshoot_save(unsigned value) {
+-    if ((value!=0 && value!=ALLSHOOT_ON) || !layout_ok()) return 1;
+-    if (allshoot_read()==value) return 0;
++static int settings_save(unsigned value) {
++    if (!layout_ok()) return 1;
++    if (settings_read()==value) return 0;
+     if (sr_pending()) return 1;
+     if (CURSOR>=COUNT && compact(SAVED_STEP,1)) return 1;
+     return append_allshoot(value);
++}
++
++int allshoot_save(unsigned value) {
++    if (value && value!=ALLSHOOT_ON) return 1;
++    return settings_save((settings_read() & 0x58u) | value);
++}
++int ttl_save(unsigned direct) {
++    return settings_save((settings_read() & ALLSHOOT_ON) | (direct & 1u ? 0x40u : 0x08u) | ((direct & 2u) << 3));
+ }
+ 
+ /* Reached from the original full storage_commit with its caller's arguments. */

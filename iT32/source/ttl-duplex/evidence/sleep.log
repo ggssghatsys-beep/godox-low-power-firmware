@@ -1,0 +1,27 @@
+OEM match 0 40 0x1000 () restore
+OEM match 0 40 0x3000 () STOP
+OEM match 0 40 0x3000 (599,) STOP
+OEM match 0 40 0x3000 (0, 599) restore
+OEM match 0 41 0x3000 () STOP
+OEM match 0 41 0x3000 (0,) STOP
+OEM match 0 41 0x3000 (0, 599) restore
+empty touch, stale/real RTC then EXTI13 0
+OEM match 3 40 0x1000 () restore
+OEM match 3 40 0x3000 () STOP
+OEM match 3 40 0x3000 (599,) STOP
+OEM match 3 40 0x3000 (0, 599) restore
+OEM match 3 41 0x3000 () STOP
+OEM match 3 41 0x3000 (0,) STOP
+OEM match 3 41 0x3000 (0, 599) restore
+empty touch, stale/real RTC then EXTI13 3
+receiver and powered-off behavior matches previous firmware
+notification / native idle resets, 4749 ticks, role 0
+notification / native idle resets, 4749 ticks, role 3
+notification / native idle resets, 4749 ticks, role 4
+local key, dial, touch, empty packet, role 0
+local key, dial, touch, empty packet, role 4
+A9 native address filter, power / modeling light controls / ignored packets
+RX FIFO, D5 normal / Multi flash, rejected flash, lamp on/off, addressed power and light
+on-camera parsed B6 extends idle; B1 leaves deadline; switch to receiver starts fresh
+4749 foreground ticks continue at 4799 in STOP; receiver power command one tick before expiry, next full 30 minutes reaches shutdown
+awake and STOP auto-off across all menu settings

@@ -1,0 +1,4 @@
+PASS cold boot, tap, repeat without write, drag, Back: (1, 0) -> (1, 1)
+PASS cold boot, tap, repeat without write, drag, Back: (1, 1) -> (0, 1)
+PASS cold boot, tap, repeat without write, drag, Back: (0, 1) -> (0, 0)
+PASS cold boot, tap, repeat without write, drag, Back: (0, 0) -> (1, 0)
