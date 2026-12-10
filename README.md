@@ -8,7 +8,7 @@
 
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
-| [iT32](iT32/) | 普通版 iT32 V1.18，TTL 收发协议选择与 P1–P8 预设 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-ttl-duplex) · [BIN](iT32/iT32_V1.18.bin) · [源码](iT32/source/ttl-duplex/) · [中文手册](iT32/iT32-使用说明.html) |
+| [iT32](iT32/) | 普通版 iT32 V1.18，机顶与从属步长菜单修正，含 TTL 协议选择与 P1–P8 预设 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-step-menu) · [BIN](iT32/iT32_V1.18.bin) · [源码](iT32/source/ttl-duplex/) · [中文手册](iT32/iT32-使用说明.html) |
 | [V100](V100/) | V100 C（Canon） | [V1.11](V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V1.05](V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony） | [V1.06 热靴功率兼容测试](V100/V100S_V1.06.bin) |
@@ -17,7 +17,7 @@
 
 V100 文件夹已更新为 R5 测试版 10。五个卡口均可下载，对应的 [版本说明](V100/README.md) 和 [构建源码](V100/source/) 也在该目录。已逐卡口复建并核对发布文件，测试版 10 的操作验证来自固件仿真。
 
-iT32 V1.18 可从下拉快捷菜单进入「联调」，选择整体或选定组调光。联调数值页上滑回主控后，再下拉会直接回到数值页，保留组别和调整值。功率页从右侧边缘左滑进入逐组变焦页，反向滑动返回。AUTO 显示空条，24 mm 亮第一格。
+iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。主控模式可从下拉快捷菜单进入「联调」，选择整体或选定组调光。联调数值页上滑回主控后，再下拉会直接回到数值页，保留组别和调整值。功率页从右侧边缘左滑进入逐组变焦页，反向滑动返回。AUTO 显示空条，24 mm 亮第一格。
 
 ### iT32 分区闪光中间测试版
 
@@ -35,7 +35,7 @@ iT32 V1.18 可从下拉快捷菜单进入「联调」，选择整体或选定组
 <summary>固件 SHA-256</summary>
 
 ```text
-456f575da4cce237d9fcc31ff252b1f55c1ab1673a050c1ae4b1391f512737f5  iT32/iT32_V1.18.bin
+83dea529ce246bf2131b61546b30948febf0a1ccbbe8b980d50f504ec89ff642  iT32/iT32_V1.18.bin
 af5ab67130d8d7362c0798ed673647faf7a15f3a031e2bfaa26926b52f460046  V100/V100C_V1.11.bin
 c3e6a481f108f6676f88e5ea5ffb7e7a65d11350014d355b723ec435137e74bf  V100/V100N_V1.05.bin
 549ef2dc80f23fb4e8457a5cc86548b1178e97ea0ed7eafabef4bf9795476c9b  V100/V100S_V1.06.bin

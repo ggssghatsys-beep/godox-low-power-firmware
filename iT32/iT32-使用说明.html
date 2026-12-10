@@ -19,7 +19,7 @@
 <li><a href="#sources">来源与核对范围</a></li></ul></nav><main id="content"><header><span class="status">普通版 V1.18 · 中文离线手册</span><h1>iT32 使用说明</h1><p>从无线主从灯的 TTL 配对，到逐组调光、预设调用和分区试闪。</p></header>
 <section id="version" aria-labelledby="h-version"><span class="status">适用范围</span><h2 id="h-version">先确认你的版本</h2>
 <p>适用于普通版 iT32 V1.18 改版。先看文件来源和发布标签，再找菜单。不同改版沿用同一个文件名和设备版本号。</p>
-<dl><dt>仓库正式版</dt><dd>本版标签为 <code>it32-v1.18-ttl-duplex</code>。仓库主文件的 SHA-256 为 <code>456f575da4cce237d9fcc31ff252b1f55c1ab1673a050c1ae4b1391f512737f5</code>。「正式」指仓库作者发布的改版。</dd>
+<dl><dt>仓库正式版</dt><dd>本版标签为 <code>it32-v1.18-step-menu</code>。仓库主文件的 SHA-256 为 <code>83dea529ce246bf2131b61546b30948febf0a1ccbbe8b980d50f504ec89ff642</code>。「正式」指仓库作者发布的改版。</dd>
 <dt>本版 TTL 功能</dt><dd>双列「TTL协议」页用于分别设置从灯接收和主灯发射。配对方法见下一节。曝光表现仍待实机验证。</dd>
 <dt>仓库分区闪光实验版</dt><dd>用于临时选择参与试闪的离机组。文末单列入口和卡口限制。</dd></dl>
 <p class="refs"><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/blob/75ceac8dc90c617cad97ed35d868c96b7bfbcc79/README.md">仓库首页与版本摘要</a><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-preset-page">预设版正式发布</a></p></section>
@@ -37,14 +37,14 @@
 <p class="refs"><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/blob/it32-v1.18-ttl-duplex/iT32/source/ttl-duplex/tx.c">发射端与 B9 兼容路径</a><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/blob/it32-v1.18-ttl-duplex/iT32/source/ttl-duplex/rx.S">接收端解码与恢复</a><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/blob/it32-v1.18-ttl-duplex/iT32/source/ttl-duplex/check_duplex.py">双端协议回放用例</a></p></section>
 <section id="group" aria-labelledby="h-group"><span class="status">仓库正式版</span><h2 id="h-group">选组、调功率与步长</h2>
 <p>主控选择 <b>Gr</b>，先用拨轮或触屏选中目标组，再进入该组调值。远端共有 A–F、0–9 十六组。从灯须能选到同名组。主控列表可跨首尾循环，带本机 M 的布局可从 9 接着回到 M。</p>
-<p>在手动组用加减或拨轮调功率。打开快捷菜单的「步长」，可选下限 <b>1/128、1/256、1/512、1/1024</b> 和步进 <b>0.1、0.3</b>。步长设置可记忆。1/1024 是可选功率档，实际出光量取决于灯具。</p>
+<p>在手动组用加减或拨轮调功率。打开快捷菜单的「步长」，可选下限 <b>1/128、1/256、1/512、1/1024</b> 和步进 <b>0.1、0.3</b>。机顶和从属模式的「步长」在下拉菜单右上角，可触摸进入，也可用拨轮选中后按 SET。步长设置可记忆。1/1024 是可选功率档，实际出光量取决于灯具。</p>
 <p><b>佳能布局</b>的 Gr 首页从 A 开始，A 是无线组。iT32 + X5 C 的本机闪光在「功能设置 → 主控闪光」开关；其他带独立 M 的布局可直接区分本机 M 与远端 A。</p>
 <p class="refs"><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-group-ring">循环选组发布说明</a><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/blob/75ceac8dc90c617cad97ed35d868c96b7bfbcc79/iT32/source/link/it32_zoom_step.c#L98">步长与组映射源码</a></p></section>
 <section id="zoom" aria-labelledby="h-zoom"><span class="status">仓库正式版</span><h2 id="h-zoom">给各组设置变焦</h2>
 <ol><li>在主控 Gr 功率页，从<b>右侧边缘向左滑</b>到逐组变焦页。选要调整的远端组，例如给 A 组设 35 mm、B 组设 105 mm。</li><li>拖动该行滑条选档，也可点中央读数后用拨轮或加减调整。可选 AUTO、24、28、35、50、70、80、105、135、200 mm。</li><li>看滑条确认结果。AUTO 为空条，24 mm 亮第一格，200 mm 满格。反向滑回功率页。用从灯实际焦距显示确认该灯是否支持目标档。</li></ol>
 <p class="refs"><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/blob/75ceac8dc90c617cad97ed35d868c96b7bfbcc79/iT32/source/zoom/README.md">逐组变焦说明</a><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-group-zoom">逐组变焦发布</a></p></section>
 <section id="link" aria-labelledby="h-link"><span class="status">仓库正式版</span><h2 id="h-link">多组联调</h2>
-<p>例如需要一起调 A、C 两组时，在主控短按 <kbd>MENU</kbd> 打开快捷菜单，点「联调」，勾选 A、C 后进入数值页。选 <b>Select</b>，用加减调整选中组，确认后点应用。要改整体时用 <b>All</b>。非主控模式下「联调」项为灰色。</p>
+<p>例如需要一起调 A、C 两组时，在主控短按 <kbd>MENU</kbd> 打开快捷菜单，点「联调」，勾选 A、C 后进入数值页。选 <b>Select</b>，用加减调整选中组，确认后点应用。要改整体时用 <b>All</b>。机顶和从属模式在同一位置显示「步长」。</p>
 <p>从数值页上滑可回主控查看布光，再从顶部下拉会回到刚才的数值页，保留选组和调整值。需要重新选组时，用实体 <kbd>MENU</kbd> 打开快捷菜单，再点「联调」。</p>
 <p class="refs"><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/blob/75ceac8dc90c617cad97ed35d868c96b7bfbcc79/iT32/source/link/README.md">联调操作</a><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-link-controls">联调发布</a><a href="https://github.com/ggssghatsys-beep/godox-low-power-firmware/blob/75ceac8dc90c617cad97ed35d868c96b7bfbcc79/iT32/source/link/it32_zoom_step.c#L1698">联调范围与应用源码</a></p></section>
 <section id="preset" aria-labelledby="h-preset"><span class="status">仓库正式版</span><h2 id="h-preset">P1–P8 预设与群拍记忆</h2>
