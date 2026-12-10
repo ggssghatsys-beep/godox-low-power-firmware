@@ -1,0 +1,6 @@
+PASS cold preview and release-only samples 499/500/501 ms, touch and SET False
+PASS LCD, physical TEST PA0/SPI, focus masks, 6 local TTL/manual callsites, RF D5 09/19 and exit; M 1/128, A 1/256 retained False
+PASS OEM received manual power with sync flag off/on: 70,80 -> 70,80 / 40,40; OFF sentinel retained
+PASS cold preview and release-only samples 499/500/501 ms, touch and SET True
+PASS LCD, physical TEST PA0/SPI, focus masks, 6 local TTL/manual callsites, RF D5 09/19 and exit; M 1/128, A 1/256 retained True
+PASS OEM received manual power with sync flag off/on: 70,80 -> 70,80 / 40,40; OFF sentinel retained
