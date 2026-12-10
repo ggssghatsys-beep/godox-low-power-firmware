@@ -1,0 +1,176 @@
+--- original
++++ candidate
+@@ -1,9 +1,11 @@
+ /* Native drawer additions. Each page owns one allocation, released by its LVGL
+  * DELETE event even if the OEM screen switch destroys the whole object tree. */
+ #include <stdint.h>
++#include "binding.h"
++#include "model.h"
+ #include "../zoom.h"
+ typedef void Obj;
+-typedef struct { Obj *target, *current; uint8_t code,pad[3]; void *data; const int16_t *input; } Event;
++typedef struct rc2_v100_event Event;
+ typedef void (*Handler)(Event *);
+ extern Obj *panel(Obj*,int,int,int,int,int), *tile(Obj*,int,int,int,int,int,int), *label(Obj*,int,int,int,const void*,int,const char*), *slider(Obj*), *child(Obj*,int);
+ extern void *listen(Obj*,Handler,unsigned,void*), *resize_mem(void*,unsigned);
+@@ -14,7 +16,6 @@
+ extern const char font;
+ extern volatile uint8_t role,control,language,ui_busy;
+ #define STATE ((volatile uint8_t*)0x1000fe90)
+-#define RESUME (*(volatile uint8_t*)0x1000fe82)
+ #define EDGE_Y (*(volatile uint8_t*)0x1000fe83)
+ enum { PRESET, SAVE_FIELDS, APPLY_FIELDS, OVERWRITE, DELETE_SLOT, CLEAR_ACTIVE, ZOOM };
+ typedef struct { Obj *root,*return_to,*title,*keys[7],*rail; unsigned hidden; uint8_t mode,mask,g,pressed; int16_t x,y; } Page;
+@@ -71,12 +72,12 @@
+ static void close_page(Page *p) {
+     Obj *screen=parent_of(p->root),*to=p->return_to; unsigned hidden=p->hidden;
+     for(unsigned i=0;hidden;i++,hidden>>=1) if(hidden&1) show(child(screen,i),1);
+-    erase(p->root); focus(to);
+-}
+-static void cleanup(Event *e) {release_mem(e->data);}
++    if(to) focus(to); erase(p->root);
++}
++static void cleanup(Event *e) {release_mem(e->user_data);}
+ static void change_mode(Page *p,unsigned mode,const char *s) { p->mode=mode; paint(p,s); focus(p->keys[0]); }
+ static void input(Event *e) {
+-    Page *p=e->data; unsigned k=0,mode=p->mode,slot=STATE[0]&7; int rc=0;
++    Page *p=e->user_data; unsigned k=0,mode=p->mode,slot=STATE[0]&7; int rc=0;
+     while(k<7 && p->keys[k]!=e->current) k++;
+     if(ui_busy)return;
+     if(!eligible()) {close_page(p);return;}
+@@ -113,26 +114,37 @@
+     change_mode(p,PRESET,rc?"ERR":0);
+ }
+ static void page_gesture(Event *e) {
+-    Page *p=e->data;
++    Page *p=e->user_data;
+     if(ui_busy || e->target!=p->root || !e->input || (p->mode!=ZOOM&&p->mode!=PRESET))return;
++    if(p->mode==PRESET) {
++        struct rc2_router *r=gesture_state();
++        struct rc2_view view={RC2_PRESET,STATE[0]&7};
++        if(r && rc2_v100_event(r,view,eligible(),e)==RC2_PARK) {
++            close_page(p);
++            navigate(1,0);
++            rc2_finish(r,*(volatile uint8_t*)(UI+7)==1);
++        }
++        return;
++    }
+     if(e->code!=1 && e->code!=2 && e->code!=3 && e->code!=8)return;
+     int x=e->input[4],y=e->input[5];
+     if(e->code==1){p->pressed=1;p->x=x;p->y=y;return;}
+     if(!p->pressed)return;
+-    if(e->code!=2){p->pressed=0;return;}
++    if(e->code==3){p->pressed=0;return;}
++    if(e->code!=8)return;
++    p->pressed=0;
+     int dx=x-p->x,dy=y-p->y;
+-    if(p->mode==ZOOM && dx>48 && dx>2*(dy<0?-dy:dy)) {close_page(p);navigate(1,0);}
+-    else if(p->mode==PRESET && p->x>=420 && dy< -48 && -dy>2*(dx<0?-dx:dx)) {close_page(p);RESUME=0xa7;navigate(1,0);}
+-}
+-static void open_page(Obj *source,int zoom) {
+-    if(!eligible())return;
++    if(p->mode==ZOOM && dx>48 && dx>2*(dy<0?-dy:dy)) {close_page(p);if (*(volatile uint8_t*)(UI+7)!=1) navigate(1,0);}
++}
++static int open_page(Obj *source,int zoom) {
++    if(!eligible())return 0;
+     Obj *screen=source;while(parent_of(screen))screen=parent_of(screen);
+-    Page *p=resize_mem(0,sizeof(*p));if(!p)return;
++    Page *p=resize_mem(0,sizeof(*p));if(!p)return 0;
+     p->return_to=focused(group());p->hidden=0;p->pressed=0;p->mode=zoom?ZOOM:PRESET;p->rail=0;
+     unsigned g=selected();p->g=g<16?g:0;
+     p->root=panel(screen,1,0,0,480,360);
+-    if(!p->root){release_mem(p);return;}
+-    if(!listen(p->root,cleanup,33,p)){erase(p->root);release_mem(p);return;}
++    if(!p->root){release_mem(p);return 0;}
++    if(!listen(p->root,cleanup,33,p)){erase(p->root);release_mem(p);return 0;}
+     bg(p->root,0,0);opacity(p->root,255,0); show(p->root,0x8810);hide(p->root,0x2002);
+     p->title=label(p->root,1,16,6,&font,65535,"");if(!p->title)goto failed;
+     for(unsigned i=0;i<7;i++) {
+@@ -147,11 +159,13 @@
+     }
+     if(!listen(p->root,page_gesture,0,p))goto failed;
+     for(unsigned i=0;i<32;i++) {Obj *o=child(screen,i);if(!o||o==p->root)break;
++        /* Keep the OEM pull-down at its closed scroll offset behind the opaque Zoom panel. */
++        if(zoom && i==19 && *(volatile uint8_t*)(UI+7)==1)continue;
+         if(!(((unsigned*)o)[7]&1)){p->hidden|=1u<<i;hide(o,1);}}
+-    change_mode(p,p->mode,0);return;
+-failed: erase(p->root);
+-}
+-static void enter(Event *e) {if(!ui_busy && !(*(uint16_t*)((char*)e->current+0x20)&128))open_page(e->current,(int)e->data);}
++    change_mode(p,p->mode,0);return 1;
++failed: erase(p->root);return 0;
++}
++static void enter(Event *e) {if(!ui_busy && !(*(uint16_t*)((char*)e->current+0x20)&128))open_page(e->current,(int)e->user_data);}
+ void register_tile(Obj *b,Handler old,unsigned filter,unsigned id) {
+     (void)old;(void)filter;
+     if(id>1){hide(b,1);return;}
+@@ -159,20 +173,67 @@
+ }
+ void drawer_ready(Obj *last) {
+     action(4);
+-    if(RESUME==0xa7){RESUME=0;open_page(last,0);}
++    (void)last;
+ }
+ static void edge_touch(Event *e) {
+     if(ui_busy||!eligible()||!e->input)return;
+     if(e->code!=1 && e->code!=2 && e->code!=3 && e->code!=8)return;
+     int y=e->input[5];
+-    if(e->code==1){EDGE_Y=(y>>1)+1;return;}
++    if(e->code==1){EDGE_Y=(e->input[4]>=456 && y>=54 && y<=335)?(y>>1)+1:0;return;}
+     if(e->code!=2){if(e->code==3||e->code==8)EDGE_Y=0;return;}
+     int dy=y-((EDGE_Y-1)*2),dx=456-e->input[4];
+     if(EDGE_Y && dx>44 && dx>2*(dy<0?-dy:dy)) {EDGE_Y=0;open_page(e->current,1);}
+ }
++/* RC1 creates the two lower action buttons above the existing edge strip.
++ * Bind them once after the screen load so the bottom of the strip also wins. */
++static void edge_loaded(Event *e) {
++    if (e->target!=e->current) return;
++    for (unsigned i=17;i<=18;i++) {
++        Obj *button=child(e->current,i);
++        if (!button) continue;
++        Obj *strip=panel(button,3,2,-2,24,32);
++        if (!strip) continue;
++        opacity(strip,0,0); show(strip,0x8810); hide(strip,2|0x2000);
++        listen(strip,edge_touch,0,0);
++    }
++}
++static void gr_touch(Event *e) {
++    if (!e->input || ui_busy || !eligible() || *(volatile uint8_t*)(UI+7)!=1 || e->target!=e->current) return;
++    if (e->code!=1 && e->code!=2 && e->code!=3 && e->code!=8) return;
++    struct rc2_router *r=gesture_state();
++    if (!r) return;
++    enum rc2_action a=rc2_v100_event(r,(struct rc2_view){RC2_GR,0},true,e);
++    if (a==RC2_ZOOM) {
++        rc2_finish(r,open_page(e->current,1));
++    } else if (a==RC2_RESTORE) {
++        struct rc2_view saved=r->parked;
++        navigate(5,0);
++        /* Sync owns its allocation and consumes its restore inside drawer(). */
++        if (r->pending!=RC2_RESTORE) return;
++        Obj *screen=*(Obj *volatile *)(UI+0x64);
++        int ok=0;
++        if (*(volatile uint8_t*)(UI+7)==5 && screen && saved.page==RC2_PRESET) {
++            STATE[0]=saved.key&7;
++            ok=open_page(screen,0);
++        }
++        rc2_finish(r,ok);
++    }
++}
++static void bind_list(Obj *o) {
++    if (!o) return;
++    if (((unsigned*)o)[7]&2) listen(o,gr_touch,0,0);
++    for (unsigned i=0;;i++) {
++        Obj *c=child(o,i);
++        if (!c) break;
++        bind_list(c);
++    }
++}
+ void edge_install(Obj *list) {
+     if(!list)return;
+     while(parent_of(list))list=parent_of(list);
++    listen(list,edge_loaded,39,0);
++    listen(list,gr_touch,0,0);
++    bind_list(child(list,13));
+     Obj *edge=panel(list,1,456,54,24,282);if(!edge)return;
+     opacity(edge,0,0);show(edge,0x810);hide(edge,2|0x2000); /* clickable + press lock */
+     listen(edge,edge_touch,0,0);

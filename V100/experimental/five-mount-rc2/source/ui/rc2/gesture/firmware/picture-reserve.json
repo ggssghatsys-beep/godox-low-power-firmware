@@ -1,0 +1,37 @@
+{
+  "F": {
+    "file_start": "0x7cac8",
+    "file_end_exclusive": "0x7cfdc",
+    "vma_start": "0x8084ac8",
+    "vma_end_exclusive": "0x8084fdc",
+    "bytes": 1300
+  },
+  "C": {
+    "file_start": "0x7cadc",
+    "file_end_exclusive": "0x7cff0",
+    "vma_start": "0x8084adc",
+    "vma_end_exclusive": "0x8084ff0",
+    "bytes": 1300
+  },
+  "S": {
+    "file_start": "0x7ca58",
+    "file_end_exclusive": "0x7cf6c",
+    "vma_start": "0x8084a58",
+    "vma_end_exclusive": "0x8084f6c",
+    "bytes": 1300
+  },
+  "N": {
+    "file_start": "0x7bfd4",
+    "file_end_exclusive": "0x7c4e8",
+    "vma_start": "0x8083fd4",
+    "vma_end_exclusive": "0x80844e8",
+    "bytes": 1300
+  },
+  "O": {
+    "file_start": "0x7bd84",
+    "file_end_exclusive": "0x7c298",
+    "vma_start": "0x8083d84",
+    "vma_end_exclusive": "0x8084298",
+    "bytes": 1300
+  }
+}

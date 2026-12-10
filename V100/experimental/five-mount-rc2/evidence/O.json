@@ -1,0 +1,268 @@
+{
+  "native": {
+    "model": "O",
+    "sha256": "04e7c9adff418f57e72a920afbd4e8fb31c5f42ef293a341dbac1578a05d433e",
+    "roles": [
+      {
+        "role": 3,
+        "visible": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ],
+        "disabled": []
+      },
+      {
+        "role": 4,
+        "visible": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ],
+        "disabled": [
+          5,
+          6,
+          8,
+          10,
+          11
+        ]
+      },
+      {
+        "role": 0,
+        "visible": [
+          0,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ],
+        "disabled": [
+          4,
+          5,
+          6,
+          8,
+          10,
+          11
+        ]
+      },
+      {
+        "role": 3,
+        "visible": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11
+        ],
+        "disabled": []
+      }
+    ],
+    "frames": {
+      "drawer-3": {
+        "file": "drawer-3.png",
+        "flushes": 1,
+        "area": [
+          0,
+          0,
+          479,
+          359
+        ],
+        "rgb565_sha256": "8dfed97f1854f13665fb7cdbd24e799a82ba8ba7037031eed3acda91186ce9b8",
+        "png_sha256": "566e9436562c415ba1157d786bae6296e9a785eb87e3e8a7f9794142cb85f5a3"
+      },
+      "drawer-4": {
+        "file": "drawer-4.png",
+        "flushes": 1,
+        "area": [
+          0,
+          0,
+          479,
+          359
+        ],
+        "rgb565_sha256": "b488493713fbf40ae76775834148c5731cb3fa8723de644ad7ec452d7fcee8d3",
+        "png_sha256": "d8a7dbc0aca5b0c980fcf4820518176b4174155583ce153460a59c2a550463dc"
+      },
+      "drawer-0": {
+        "file": "drawer-0.png",
+        "flushes": 1,
+        "area": [
+          0,
+          0,
+          479,
+          359
+        ],
+        "rgb565_sha256": "1f14b34dda87e473132173634dd5f82525979e69fa570956aea07533577795ea",
+        "png_sha256": "499836f0e793d05ba4a7a3bff7e0319c37c52def402fa62b1ddd7d78f611c423"
+      },
+      "picker-C": {
+        "file": "picker-C.png",
+        "flushes": 1,
+        "area": [
+          0,
+          0,
+          479,
+          359
+        ],
+        "rgb565_sha256": "a93236bf9a2f30ef6c339f178d5c625b301599818d9bba606af4efca4eb32704",
+        "png_sha256": "1e873ea29782ddaf31ba7c1ab6bf09c41e671b9546a567263fde429df15c5870"
+      },
+      "edge-zoom-24mm": {
+        "file": "edge-zoom-24mm.png",
+        "flushes": 1,
+        "area": [
+          0,
+          0,
+          479,
+          359
+        ],
+        "rgb565_sha256": "66b771f1a44446b2c1d9e781692de5f046b67f479b9792b67e75c2c92d0df8ae",
+        "png_sha256": "1d59b2bb2116131fac51a224b9a4ef7b481eff40a2de370393cf9befa8912195"
+      },
+      "preset-restored": {
+        "file": "preset-restored.png",
+        "flushes": 1,
+        "area": [
+          0,
+          0,
+          479,
+          359
+        ],
+        "rgb565_sha256": "4d9663ce1699ea9f34a20ea24e695bfcb990752c4d3850aee740be9249406329",
+        "png_sha256": "eeca49716e8889f5d5a3f6598503cd0bcde0cf9a86776a69e362a068300d4db7"
+      },
+      "sync-restored": {
+        "file": "sync-restored.png",
+        "flushes": 1,
+        "area": [
+          0,
+          0,
+          479,
+          359
+        ],
+        "rgb565_sha256": "0693ec2dc6b57b3124985968118f25b829e295f25e04e599cae53a93ae2f1c19",
+        "png_sha256": "77f6fe02aec0e235598deddf4ebd33675c9020d306a8d7700465f30bd2da1753"
+      }
+    },
+    "step": [
+      {
+        "model": "O",
+        "language": 1,
+        "sha256": "04e7c9adff418f57e72a920afbd4e8fb31c5f42ef293a341dbac1578a05d433e",
+        "frame": {
+          "file": "512-third-en.png",
+          "flushes": 1,
+          "area": [
+            0,
+            0,
+            479,
+            359
+          ],
+          "rgb565_sha256": "49a7c4a97ed0c7e5aab6fdf86c5fca46503c8b8fa3edb190a3459cfbfdd9d944",
+          "png_sha256": "74e0317ccd7a6346058b20694124a847b56d5712935479eec75c45bb3732f76f",
+          "tile_fills_rgb565": [
+            "0x2124",
+            "0x2124",
+            "0x39a4",
+            "0x2124",
+            "0x2124",
+            "0x39a4"
+          ]
+        },
+        "drawer_back": 5,
+        "menu_back": 3,
+        "wheel_caps": [
+          90,
+          100,
+          70,
+          90
+        ],
+        "common": [
+          70,
+          0
+        ],
+        "sender": [
+          90,
+          1
+        ],
+        "record_cap": 136,
+        "record_stride": 170
+      },
+      {
+        "model": "O",
+        "language": 0,
+        "sha256": "04e7c9adff418f57e72a920afbd4e8fb31c5f42ef293a341dbac1578a05d433e",
+        "frame": {
+          "file": "512-third-zh.png",
+          "flushes": 1,
+          "area": [
+            0,
+            0,
+            479,
+            359
+          ],
+          "rgb565_sha256": "49a7c4a97ed0c7e5aab6fdf86c5fca46503c8b8fa3edb190a3459cfbfdd9d944",
+          "png_sha256": "74e0317ccd7a6346058b20694124a847b56d5712935479eec75c45bb3732f76f",
+          "tile_fills_rgb565": [
+            "0x2124",
+            "0x2124",
+            "0x39a4",
+            "0x2124",
+            "0x2124",
+            "0x39a4"
+          ]
+        },
+        "drawer_back": 5,
+        "menu_back": 3,
+        "wheel_caps": [
+          90,
+          100,
+          70,
+          90
+        ],
+        "common": [
+          70,
+          0
+        ],
+        "sender": [
+          90,
+          1
+        ],
+        "record_cap": 136,
+        "record_stride": 170
+      }
+    ],
+    "passed": [
+      "role cycle and disabled Sync",
+      "Select groups A/C, All and return",
+      "P8 via edge Zoom and restore",
+      "Sync B/All +0.10 via edge Zoom and restore",
+      "Gr body opens Zoom with empty bookmark",
+      "en/zh Step touch, wheel, roles and native pack"
+    ]
+  },
+  "panel_and_shoe": {
+    "sha256": "04e7c9adff418f57e72a920afbd4e8fb31c5f42ef293a341dbac1578a05d433e",
+    "panel_frames": 48,
+    "hotshoe": null
+  }
+}

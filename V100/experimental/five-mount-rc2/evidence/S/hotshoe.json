@@ -1,0 +1,9 @@
+{
+  "model": "S",
+  "sha256": "782d272647abd50eebdbd3bb58233b21fe9131df4716e20499b63ee0dbe8c9b7",
+  "suite": "integration/hotshoe.py",
+  "suite_sha256": "232d02db81eb87ec9d449315520af8023b630f34217c754b92346cf75403c5f9",
+  "exit_code": 0,
+  "stdout": "PASS S: V100S_V1.06.bin\n",
+  "stderr": ""
+}

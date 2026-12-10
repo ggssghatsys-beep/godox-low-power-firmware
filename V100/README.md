@@ -1,5 +1,7 @@
 # V100 R5 补丁复用测试版 10
 
+[V100 五卡口 RC2 联测版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)提供 C、F、N、O、S 各自的 BIN、五口合集和 SHA-256。
+
 C、N、S、F、O 各有独立 BIN。用 G3 选择实际灯体卡口对应的文件。
 
 机顶和从属模式使用原厂快捷菜单。点 Sender 按原厂流程直接进入 Gr 功率页。进入主控后再打开快捷菜单，可使用群拍和底行的 P1–P8、Go、Save、Del、Clear。关闭主控快捷菜单回到 Gr 功率页。点 Wi-Off 或 Receiver 回到对应模式的功率页，Menu 与 Wireless 保留原入口。

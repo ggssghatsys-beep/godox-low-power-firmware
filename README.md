@@ -4,6 +4,8 @@
 
 ## 下载
 
+[V100 五卡口 RC2 联测版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)提供 C、F、N、O、S 各自的 BIN、五口合集和 SHA-256。
+
 [iT32](iT32/) · [V100](V100/) · [其他闪光灯固件看这里](https://github.com/shengmojiaogexing/godox-firmware-lab)
 
 | 文件夹 | 适用机型 | 固件 |

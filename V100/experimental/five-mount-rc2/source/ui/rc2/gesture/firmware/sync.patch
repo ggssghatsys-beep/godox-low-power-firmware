@@ -1,0 +1,96 @@
+--- original
++++ candidate
+@@ -1,4 +1,5 @@
+ #include "model.h"
++#include "binding.h"
+ #include "../session.h"
+ typedef void *Obj;
+ typedef struct { Obj target, current; uint8_t code, pad[3]; unsigned id; } Event;
+@@ -15,7 +16,7 @@
+ #define GROUP_HANDLE HANDLE(GROUP)
+ enum { OPEN=17,NEXT,BACK,SELECT,ALL,MINUS,PLUS,APPLY,RESET,GROUPS,GR };
+ enum { DRAWER, PICK, VALUE, PARKED };
+-typedef struct { struct link_session session; Obj panel, tile; unsigned draft; uint8_t view,scope; } State;
++typedef struct { struct link_session session; Obj panel, tile; unsigned draft; uint8_t view,scope; unsigned owner; struct rc2_router router; } State;
+ #define STATE (*(State * volatile *)0x1000fe84)
+ static void input(Event *e);
+ static unsigned identity(void) {return BYTE(ROLE) | BYTE(ROLE+1)<<8 | BYTE(ROLE+3)<<16;}
+@@ -29,6 +30,16 @@
+     }
+     return s;
+ }
++struct rc2_router *gesture_state(void) {
++    State *s=state();
++    if (!s) return 0;
++    if (s->owner!=identity() || !sender()) {
++        rc2_reset(&s->router);
++        s->owner=identity();
++    }
++    return &s->router;
++}
++static void value_swipe(Event *e);
+ // A page uses many small allocations. Probe in chunks so a fragmented but
+ // sufficient OEM pool can still replace the current page without deleting it first.
+ static int room(unsigned count) {
+@@ -89,7 +100,9 @@
+     Obj panel=obj(SCREEN);
+     if(!panel) return 0;
+     size(panel,480,360); align(panel,9,0,0); clear_flag(panel,0x8010); // capture GESTURE, no SCROLLABLE
+-    if(!event(panel,input,12,GR)) goto fail;
++    if(view==VALUE) {
++        if(!event(panel,value_swipe,0,0)) goto fail;
++    } else if(!event(panel,input,12,GR)) goto fail;
+     unsigned n=0;
+     if(view==PICK) {
+         for(unsigned i=0;i<NGROUP;i++,n++) {
+@@ -113,6 +126,18 @@
+     return 1;
+ fail:
+     delete_obj(panel); return 0;
++}
++static void value_swipe(Event *e) {
++    State *s=STATE;
++    if (!s || s->view!=VALUE || e->target!=s->panel || BYTE(UI+2) || BYTE(UI+7)!=5) return;
++    struct rc2_router *r=gesture_state();
++    struct rc2_view view={RC2_SYNC_VALUE,s->session.identity};
++    if (r && rc2_v100_event(r,view,valid(s),(const struct rc2_v100_event*)e)==RC2_PARK) {
++        close_panel(s);
++        s->view=PARKED;
++        nav(1,5);
++        rc2_finish(r,BYTE(UI+7)==1);
++    }
+ }
+ static void input(Event *e) {
+     unsigned id=e->id; State *s=STATE;
+@@ -157,20 +182,24 @@
+     readings(s);
+ }
+ void drawer(unsigned caller) {
+-    State *s=STATE; unsigned resume=0;
++    (void)caller;
++    State *s=STATE;
++    unsigned resume=0;
+     if(s) {
+-        // OEM owns the old screen and deletes its descendants during screen load.
++        struct rc2_router *r=gesture_state();
+         s->panel=0;
+         if(!valid(s)) {s->session.magic=0;s->draft=0;}
+-        else if(s->view==PARKED) { static const unsigned down[]=GESTURES;
+-            for(unsigned i=0;i<sizeof down/sizeof *down;i++) if(caller==down[i]) resume=1;
++        if(r->pending==RC2_RESTORE) {
++            resume=r->parked.page==RC2_SYNC_VALUE && s->view==PARKED && valid(s);
++        } else {
++            rc2_reset(r); /* ordinary mode drawer entry */
+         }
+-        s->view=DRAWER;
++        if (!resume) s->view=DRAWER;
+     }
+     if(!SCREEN || !GRID || !room(1)) return;
+     int enabled=sender();
+     Obj b=control(GRID,OPEN,0,0,100,68,"Sync",enabled);
+     if(b && enabled && GROUP_HANDLE) group_add(GROUP_HANDLE,b);
+     if(s) s->tile=b;
+-    if(resume && b) page(s,VALUE);
+-}
++    if(resume) rc2_finish(&s->router,b && page(s,VALUE));
++}

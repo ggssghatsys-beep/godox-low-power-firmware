@@ -1,0 +1,17 @@
+{
+  "model": "O",
+  "sha256": "04e7c9adff418f57e72a920afbd4e8fb31c5f42ef293a341dbac1578a05d433e",
+  "menu_choices": 8,
+  "common_sender_choice_pairs": 64,
+  "local_to_receiver_cold": 64,
+  "receiver_to_local_cold": 64,
+  "legacy_choice_triples_migrated_and_resaved": 512,
+  "roles": 3,
+  "negative_event_paths": 3,
+  "native_slot_offsets_tested": 25,
+  "program_unit": 4,
+  "full_record_bytes": 80,
+  "rotary_and_slider": "pass",
+  "legacy_factory": "pass",
+  "immediate_native_menu_recap": "pass"
+}

@@ -1,0 +1,71 @@
+--- gesture-menu.c
++++ zoom-menu.c
+@@ -38,4 +38,3 @@
+     title[0]='P'; title[1]=(char)('1'+slot); title[2]=0;
+-    if(mode==ZOOM) {title[0]="ABCDEF0123456789"[p->g];title[1]=0;}
+-    else if(mode==PRESET && !status) {
++    if(mode==PRESET && !status) {
+         int saved=fields(slot);
+@@ -57,6 +56,3 @@
+         if(mode==PRESET) s=word(i);
+-        else if(mode==ZOOM) {
+-            if(i<4) s=word((unsigned[]){0,12,13,14}[i]);
+-            if(i==4) {unsigned v=v100_group_zoom_get(p->g);s=v<10?mm[v]:"--";value(p->rail,v<10?v:0,0);}
+-        } else if(!i) s=word(7);
++        else if(!i) s=word(7);
+         else if(mode==SAVE_FIELDS || mode==APPLY_FIELDS) {
+@@ -83,9 +79,2 @@
+     if(!eligible()) {close_page(p);return;}
+-    if(mode==ZOOM) {
+-        if(k==0) {close_page(p);return;}
+-        if(k==1||k==2) p->g=(p->g+(k==1?15:1))&15;
+-        if(k==3||k==7) v100_group_zoom_set(p->g,k==3?0:*(int*)((char*)p->rail+0x24));
+-        if(k==4) {focus(p->rail);editing(group(),1);}
+-        paint(p,0);return;
+-    }
+     if(!k) {if(mode==PRESET) close_page(p);else change_mode(p,PRESET,0);return;}
+@@ -128,12 +117,5 @@
+     }
+-    if(e->code!=1 && e->code!=2 && e->code!=3 && e->code!=8)return;
+-    int x=e->input[4],y=e->input[5];
+-    if(e->code==1){p->pressed=1;p->x=x;p->y=y;return;}
+-    if(!p->pressed)return;
+-    if(e->code==3){p->pressed=0;return;}
+-    if(e->code!=8)return;
+-    p->pressed=0;
+-    int dx=x-p->x,dy=y-p->y;
+-    if(p->mode==ZOOM && dx>48 && dx>2*(dy<0?-dy:dy)) {close_page(p);if (*(volatile uint8_t*)(UI+7)!=1) navigate(1,0);}
+-}
++
++}
++#include "zoom_rows.inc"
+ static int open_page(Obj *source,int zoom) {
+@@ -141,5 +123,4 @@
+     Obj *screen=source;while(parent_of(screen))screen=parent_of(screen);
+-    Page *p=resize_mem(0,sizeof(*p));if(!p)return 0;
++    Page *p=resize_mem(0,zoom?sizeof(ZoomPage):sizeof(*p));if(!p)return 0;
+     p->return_to=focused(group());p->hidden=0;p->pressed=0;p->mode=zoom?ZOOM:PRESET;p->rail=0;
+-    unsigned g=selected();p->g=g<16?g:0;
+     p->root=panel(screen,1,0,0,480,360);
+@@ -148,2 +129,6 @@
+     bg(p->root,0,0);opacity(p->root,255,0); show(p->root,0x8810);hide(p->root,0x2002);
++    if(zoom) {
++        if(!zoom_widgets((ZoomPage*)p))goto failed;
++        goto ready;
++    }
+     p->title=label(p->root,1,16,6,&font,65535,"");if(!p->title)goto failed;
+@@ -155,7 +140,4 @@
+     }
+-    if(zoom){p->rail=slider(p->root);if(!p->rail)goto failed;
+-        size(p->rail,398,32);align(p->rail,1,24,284);range(p->rail,0,9);add(group(),p->rail);
+-        if(!listen(p->rail,input,0x1c,p))goto failed;
+-    }
+     if(!listen(p->root,page_gesture,0,p))goto failed;
++ready:
+     for(unsigned i=0;i<32;i++) {Obj *o=child(screen,i);if(!o||o==p->root)break;
+@@ -164,3 +146,4 @@
+         if(!(((unsigned*)o)[7]&1)){p->hidden|=1u<<i;hide(o,1);}}
+-    change_mode(p,p->mode,0);return 1;
++    if(zoom) focus(p->keys[0]); else change_mode(p,p->mode,0);
++    return 1;
+ failed: erase(p->root);return 0;

@@ -1,0 +1,42 @@
+{
+  "C": {
+    "length": 1007224,
+    "base_sha256": "e0b8453f6aa5d7178314dfed3bab28812548cf4c161e7e604452e4d85617dc4c",
+    "delta_sha256": "d9fd8f0787145f3f39fb2347e942fcee49c441f5c4a4f6cee2fbe245a666f08c",
+    "sha256": "f43a4cf8cd5fbd6d3dafa2427e8ec1a93a536e0e0614d2f1ca97e4d68fdb213a",
+    "baseline_commit": "b45f4bcd9ad7f78c3a392e8ff4d0199b2a3e4d36",
+    "baseline_path": "V100/experimental/canon-autozoom-power/V100C_V1.11.bin"
+  },
+  "F": {
+    "length": 1002732,
+    "base_sha256": "f14586ee6baf5687cad467281264a600f34f9d20fe1645510433cdfc339e60a1",
+    "delta_sha256": "8e5c57a97ea2d5fae195fccc704a523e66299ca98c2efce51930791219fa6aea",
+    "sha256": "72414aba0964c96366c698e2c683a887b8ca9afb31e022dff2209274203c56f3",
+    "baseline_commit": "b45f4bcd9ad7f78c3a392e8ff4d0199b2a3e4d36",
+    "baseline_path": "V100/experimental/fuji-full-power-test6/V100F_V1.03.bin"
+  },
+  "N": {
+    "length": 1015808,
+    "base_sha256": "c3e6a481f108f6676f88e5ea5ffb7e7a65d11350014d355b723ec435137e74bf",
+    "delta_sha256": "6c7804be401e82642840633a98224372acab98ce3c771f603e23895f0b1dccc1",
+    "sha256": "091135672f1325800ef326a3db28696fa1495c9e21044a40ede52b42eb6ab1c1",
+    "baseline_commit": "b45f4bcd9ad7f78c3a392e8ff4d0199b2a3e4d36",
+    "baseline_path": "V100/V100N_V1.05.bin"
+  },
+  "O": {
+    "length": 999956,
+    "base_sha256": "bba6c4ad5b88ec52c5e57b6d1a671fcdd1d55059959982ab92ef3c2fb120fe63",
+    "delta_sha256": "deda2f930f4ec7ac5ef60a9b044f9605bdd2ca208c5184cf2ad844dbba837bce",
+    "sha256": "04e7c9adff418f57e72a920afbd4e8fb31c5f42ef293a341dbac1578a05d433e",
+    "baseline_commit": "b45f4bcd9ad7f78c3a392e8ff4d0199b2a3e4d36",
+    "baseline_path": "V100/V100O_V1.04.bin"
+  },
+  "S": {
+    "length": 1013192,
+    "base_sha256": "549ef2dc80f23fb4e8457a5cc86548b1178e97ea0ed7eafabef4bf9795476c9b",
+    "delta_sha256": "7eb6c64b70fd73a698bf84a42c9ad01cd9a13464fd31cfc6e516f77078026fdd",
+    "sha256": "782d272647abd50eebdbd3bb58233b21fe9131df4716e20499b63ee0dbe8c9b7",
+    "baseline_commit": "b45f4bcd9ad7f78c3a392e8ff4d0199b2a3e4d36",
+    "baseline_path": "V100/V100S_V1.06.bin"
+  }
+}

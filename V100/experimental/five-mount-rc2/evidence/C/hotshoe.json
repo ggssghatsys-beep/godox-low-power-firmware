@@ -1,0 +1,9 @@
+{
+  "model": "C",
+  "sha256": "f43a4cf8cd5fbd6d3dafa2427e8ec1a93a536e0e0614d2f1ca97e4d68fdb213a",
+  "suite": "integration/hotshoe.py",
+  "suite_sha256": "232d02db81eb87ec9d449315520af8023b630f34217c754b92346cf75403c5f9",
+  "exit_code": 0,
+  "stdout": "PASS C: V100C_V1.11.bin\n",
+  "stderr": ""
+}
