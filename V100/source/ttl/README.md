@@ -27,7 +27,7 @@ python3 "$src/verify_wire.py" V100 --vectors "$src/vectors.json"
 python3 "$src/verify_peer.py" V100 iT32/iT32_V1.18.bin
 ```
 
-`build_release.py` 校验父镜像，生成算术补丁，再应用 `release.json` 记录的 F/O 发送端改动。最后在原菜单的两个中文发射选项中写入「神牛TTL」和「精准线性TTL」，使用图片补丁区的空闲空间补齐五个字形，再检查最终 SHA-256。可用支持 ARM 的 Clang 和 LLD 单独从 `tx.S` 复汇编，校验改动与发布记录逐字节相同。
+`build_release.py` 校验父镜像，生成算术补丁，再应用 `release.json` 记录的 F/O 发送端改动。最后在原菜单的两个中文发射选项中写入「神牛TTL」和「精准线性TTL」，使用图片补丁区的空闲空间补齐五个字形，再还原下拉菜单的原厂造型灯回调并检查最终 SHA-256。可用支持 ARM 的 Clang 和 LLD 单独从 `tx.S` 复汇编，校验改动与发布记录逐字节相同。
 
 ```sh
 python3 "$src/assemble_fo.py" --input-dir "$tmp/V100"

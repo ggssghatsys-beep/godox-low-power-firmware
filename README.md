@@ -17,7 +17,7 @@ V100 五个卡口的 TTL 联测固件使用下表原下载地址。[RC2 历史�
 | [V100](V100/) | V100 F（Fujifilm） | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) |
 | [V100](V100/) | V100 O（OM SYSTEM／Panasonic） | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) |
 
-V100 更新了五个卡口的 TTL 功率换算。使用扩展无线 TTL 时，主控选择「精准线性TTL」，从灯选择「TTL 接收 Auto」。主控默认选项为「神牛TTL」。索尼版包含 M256-test1 半按快门改动。[版本说明与收发验证](V100/README.md)
+V100 五个卡口已修复下拉菜单中造型灯按钮右上角的两条白线。五口均已更新 TTL 功率换算。使用扩展无线 TTL 时，主控选择「精准线性TTL」，从灯选择「TTL 接收 Auto」。主控默认选项为「神牛TTL」。索尼版包含 M256-test1 半按快门改动。[版本说明与收发验证](V100/README.md)
 
 iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。主控模式可从下拉快捷菜单进入「联调」，选择整体或选定组调光。联调数值页上滑回主控后，再下拉会直接回到数值页，保留组别和调整值。功率页从右侧边缘左滑进入逐组变焦页，反向滑动返回。AUTO 显示空条，24 mm 亮第一格。
 
@@ -38,11 +38,11 @@ iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。
 
 ```text
 7bd2c7701641bbb476f81fefca4ecd91a86c9acf7c91870160d08225a25904e1  iT32/iT32_V1.18.bin
-1b18fde23685a79e2597811c610e32a0143ffcbed2edbf79012956a7b9ef7180  V100/V100C_V1.11.bin
-4b2b7decc6997b5781cb8ce97b0dcdeeacb219f686521625f682e4088301850d  V100/V100N_V1.05.bin
-fe294923ea424b64f00cfee4fb3047cdd989e573eb2d50060054eb1bed1b21c9  V100/V100S_V1.06.bin
-75bcd6d2299d6ae8119245f369589fa318c7e88dbb4a054778593eaac8cb1c0a  V100/V100F_V1.03.bin
-d87c4dc4804f578a169d78a27fc34d1734c11ae0c7d626b9db8a67302e55b7d8  V100/V100O_V1.04.bin
+25a317ee0fda505ad6da12c9caf8014d1f4e62da2341b0ec5939a3cda9c042a0  V100/V100C_V1.11.bin
+c02e676887248083bd2bd959368bc731310d3569482808fcf2ea9bf213b33b48  V100/V100N_V1.05.bin
+3c8abaa839739da410f03d8a3c6df6752c67aef9bd27aacda0a7ab4f9a832e8b  V100/V100S_V1.06.bin
+3af292ebb2b22bd85e4ec304f457a9dce7bb45a05bec62808040376b5c6dfc43  V100/V100F_V1.03.bin
+e603ba3af67c45783afc6a8baeceea96409b9bca15602dcf04326135f1ee2b69  V100/V100O_V1.04.bin
 ```
 
 </details>

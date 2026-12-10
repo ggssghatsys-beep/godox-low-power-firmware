@@ -31,7 +31,12 @@ def main():
         protocol = apply(arithmetic, edits)
         if digest(protocol) != record['protocol_sha256']:
             raise ValueError(f'{name} protocol digest mismatch')
-        final = localize(mount, protocol)
+        localized = localize(mount, protocol)
+        if digest(localized) != record['localized_sha256']:
+            raise ValueError(f'{name} localized digest mismatch')
+        listener = record['pulldown_listener']
+        final = apply(localized, {int(listener['offset'], 0): (
+            bytes.fromhex(listener['before']), bytes.fromhex(listener['after']))})
         if digest(final) != record['sha256'] or len(final) != len(parent):
             raise ValueError(f'{name} final digest or size mismatch')
         images[name] = final
