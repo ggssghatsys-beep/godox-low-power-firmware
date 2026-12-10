@@ -10,7 +10,7 @@ V100 五个卡口的 TTL 联测固件使用下表原下载地址。[RC2 历史�
 
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
-| [iT32](iT32/) | 普通版 iT32 V1.18，修正主控快速选灯 M/A 引闪与造型灯长按，含机顶与从属步长菜单 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-quick-select) · [iT32_V1.18.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/iT32/iT32_V1.18.bin) · [本次修正源码](iT32/source/quick-select/) · [中文手册](iT32/iT32-使用说明.html) |
+| [iT32](iT32/) | 普通版 iT32 V1.18，修正主控收到热靴高速同步信号时漏显 H 图标的问题，包含此前的快速选灯和步长菜单修正 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-hss-display) · [iT32_V1.18.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/iT32/iT32_V1.18.bin) · [本次修正源码](iT32/source/hss-display/) · [中文手册](iT32/iT32-使用说明.html) |
 | [V100](V100/) | V100 C（Canon） | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony），含 M256-test1 半按快门改动 | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) |
@@ -37,7 +37,7 @@ iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。
 <summary>固件 SHA-256</summary>
 
 ```text
-5e8375c1b21aaff5c90f3f5d877a84ef0ad8bbfd780e8881b65bd53cc5433cce  iT32/iT32_V1.18.bin
+7bd2c7701641bbb476f81fefca4ecd91a86c9acf7c91870160d08225a25904e1  iT32/iT32_V1.18.bin
 7b6c4b4a026e23d34583caea647cb30a5017f69526c1f1576a84ffb7456ee15c  V100/V100C_V1.11.bin
 c1b8bbc973d8d78f42a5adde1d179b61a7a26d57b2dbc03b4aa7c5ded5d48ea8  V100/V100N_V1.05.bin
 2c963fe6fd45f335f05b5a0dab98fca6ecf3337513f86a353848196f9f2ed199  V100/V100S_V1.06.bin
