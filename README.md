@@ -13,11 +13,11 @@
 | [iT32](iT32/) | 普通版 iT32 V1.18，机顶与从属步长菜单修正，含 TTL 协议选择与 P1–P8 预设 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-step-menu) · [iT32_V1.18.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/iT32/iT32_V1.18.bin) · [源码](iT32/source/ttl-duplex/) · [中文手册](iT32/iT32-使用说明.html) |
 | [V100](V100/) | V100 C（Canon） | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) |
-| [V100](V100/) | V100 S（Sony） | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) |
+| [V100](V100/) | V100 S（Sony），M256-test1 半按快门测试版 | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) |
 | [V100](V100/) | V100 F（Fujifilm） | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) |
 | [V100](V100/) | V100 O（OM SYSTEM／Panasonic） | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) |
 
-V100 的五个 BIN 均为 RC2 联测版，已通过逐卡口仿真，实机联测待完成。[版本说明与复建资料](V100/README.md)
+V100 C、F、N、O 使用 RC2 联测版。索尼 S 口使用基于 RC2 的 M256-test1，已通过机顶单灯 M 档热靴仿真，半按快门待实机验证。[版本说明与复建资料](V100/README.md)
 
 iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。主控模式可从下拉快捷菜单进入「联调」，选择整体或选定组调光。联调数值页上滑回主控后，再下拉会直接回到数值页，保留组别和调整值。功率页从右侧边缘左滑进入逐组变焦页，反向滑动返回。AUTO 显示空条，24 mm 亮第一格。
 
@@ -40,7 +40,7 @@ iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。
 83dea529ce246bf2131b61546b30948febf0a1ccbbe8b980d50f504ec89ff642  iT32/iT32_V1.18.bin
 f43a4cf8cd5fbd6d3dafa2427e8ec1a93a536e0e0614d2f1ca97e4d68fdb213a  V100/V100C_V1.11.bin
 091135672f1325800ef326a3db28696fa1495c9e21044a40ede52b42eb6ab1c1  V100/V100N_V1.05.bin
-782d272647abd50eebdbd3bb58233b21fe9131df4716e20499b63ee0dbe8c9b7  V100/V100S_V1.06.bin
+9f1e030a5b291c16962e630d87aa10cb6dd54113eac657f7b29e96a277ba2273  V100/V100S_V1.06.bin
 72414aba0964c96366c698e2c683a887b8ca9afb31e022dff2209274203c56f3  V100/V100F_V1.03.bin
 04e7c9adff418f57e72a920afbd4e8fb31c5f42ef293a341dbac1578a05d433e  V100/V100O_V1.04.bin
 ```

@@ -1,8 +1,12 @@
 # V100 五卡口 RC2 联测版
 
-本目录的五个 BIN 均为 RC2。按灯体铭牌上的卡口字母选择文件。[首页直链下载](../README.md#下载) · [五卡口合集与校验值](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)
+当前索尼 S 口下载为 M256-test1，C、F、N、O 使用 RC2。按灯体铭牌上的卡口字母选择文件。[首页直链下载](../README.md#下载) · [五卡口合集与校验值](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)
 
 左滑进入九宫格，下拉进入当前角色的原厂快捷面板。当前固件使用 P1–P8 预设操作页，五行双列预设界面仍在移植中。五卡口均已通过仿真，实机联测待完成。[RC2 功能、验证范围与复建资料](experimental/five-mount-rc2/)
+
+## 索尼 M256-test1 半按快门测试版
+
+针对机顶单灯 M 档设为 1/512 或 1/1024 时半按快门导致相机卡死的反馈，此版将发往热靴的手动功率限制在 1/256。灯体保留所选功率，并在收到 1/256 回传时继续使用该档位。已通过固件仿真，半按快门待实机验证。请使用首页的索尼 BIN 直链获取此版。
 
 ## 历史版本 · R5 补丁复用测试版 10
 
