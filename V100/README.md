@@ -2,7 +2,7 @@
 
 按灯体铭牌上的卡口字母下载。五个 BIN 均基于 RC2，索尼 S 口沿用 M256-test1。设备显示版本号沿用原厂，可用首页 SHA-256 区分此次更新。[五口下载与校验](../README.md#下载) · [历史 RC2 合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)
 
-**无线 TTL 设置**　主控与从灯设为相同频道和无线 ID，从灯选择主控已启用的 TTL 组。主控在 TTL 设置选 **TX Linear**，从灯选 **RX Auto**。初始设置为 TX OEM / RX Auto。使用原厂发送格式可选 TX OEM，接收端也可选 RX OEM。定向 TTL 能量接收覆盖原生 A–E 组，扩展手动组另计。
+**无线 TTL 设置**　主控与从灯设为相同频道和无线 ID，从灯选择主控已启用的 TTL 组。主控在 TTL 设置选 **精准线性TTL**（英文 TTL TX Linear），从灯选 **TTL 接收 Auto**。主控默认选择 **神牛TTL**（英文 TTL TX OEM）发送原厂格式。从灯默认自动接收，也可选择 TTL 接收 OEM。定向 TTL 能量接收覆盖原生 A–E 组，扩展手动组另计。
 
 五个卡口都更新了机顶 TTL 功率换算。主控与从灯的普通同步和高速同步（HSS）通过固件指令仿真，包括 V100 互配、与 iT32 双向配对及旧格式功率回退。实机射频、曝光量、预闪测光及后帘时序仍待联测。[复建源码、用例及边界](source/ttl/)
 

@@ -6,7 +6,8 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB, UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_SP, UC_ARM_REG_PC, UC_ARM_REG_LR
 from verify_wire import MODELS, Radio, STOP
 
-PEER_SHA = '5e8375c1b21aaff5c90f3f5d877a84ef0ad8bbfd780e8881b65bd53cc5433cce'
+PEER_HASHES = {'5e8375c1b21aaff5c90f3f5d877a84ef0ad8bbfd780e8881b65bd53cc5433cce',
+               '7bd2c7701641bbb476f81fefca4ecd91a86c9acf7c91870160d08225a25904e1'}
 
 
 class IT32:
@@ -87,7 +88,7 @@ def main():
     args = parser.parse_args()
     if not __debug__: parser.error('Assertions required')
     other = args.it32.read_bytes()
-    assert sha256(other).hexdigest() == PEER_SHA
+    assert sha256(other).hexdigest() in PEER_HASHES
     # Same input, different native hotshoe conversion on Sony HSS.
     golden = {'C': [(152,152), (152,152)], 'F': [(191,191), (190,190)],
               'N': [(233,233), (232,232)], 'O': [(192,192), (185,185)],

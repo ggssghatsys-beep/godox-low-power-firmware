@@ -1,0 +1,47 @@
+[
+  {
+    "h": 22,
+    "ofs_x": 1,
+    "adv": 384,
+    "w": 22,
+    "cp": 20934,
+    "ofs_y": -2,
+    "bitmap": "00000e580000d001f7d0002f402e3e0000fd07d1f00003f0fd5f95801f5ffffffe00a7faafaa9000ff00f000003ff00f000007dffffffc0014ffffffc0074f00f00000b8f00f00001f4faafaa402f0ffffffc07d0f96f5580fc0f00f0002f40f00f0007e00faafaaa2c00fffffff0000f55555500006000000"
+  },
+  {
+    "h": 22,
+    "ofs_x": 1,
+    "adv": 384,
+    "w": 22,
+    "cp": 24615,
+    "ofs_y": -2,
+    "bitmap": "01e0002d00001f0002e00001f01f2e00001f01f2e00005fa2e2e0001fff3fbfaad2effbfffffe2efbf96e5543ef7f42e0003df3f02e00079f7d02e00065f1aabfaa801f07fffffc01f0156e55401f0002e00001f0002e00001f0002e00001f0002e00001f1556e55501f3fffffff01f3eaaaaaf01e00000000"
+  },
+  {
+    "h": 22,
+    "ofs_x": 1,
+    "adv": 384,
+    "w": 21,
+    "cp": 29275,
+    "ofs_y": -2,
+    "bitmap": "000019000000090bc000000bc2e0000003e0b8000001f42e000000bfffffff407fffffffd03f00b800003f402e00002f400b8000028002e000015555bd5555fffffffffffffffffffff00002e000000000b8000000002e000000000b8000000002e000000000b8000000002f0000000006800000"
+  },
+  {
+    "adv": 384,
+    "ofs_x": 1,
+    "w": 22,
+    "cp": 31070,
+    "h": 22,
+    "ofs_y": -2,
+    "bitmap": "01e0000b40001f4000f40000bc000f400003d055f5543fffefffffd2fffffafebd000bee0b42d001f6e0b42d003f2fffffd00bc2fffffd02fd2e0b42d0bffae0b42d2ffbfe0f42dbef6ffffffd78b46fafebd00b42d0b42d00b4040b40000b4000b40000b4000b40000b4000b40000f4000f40000640006400"
+  },
+  {
+    "h": 22,
+    "ofs_x": 1,
+    "adv": 384,
+    "w": 22,
+    "cp": 31934,
+    "ofs_y": -2,
+    "bitmap": "01d0003800002d0003c000f2dbffffff8b6dbffffff87adf003c0403eef3ffffe03efe2abeaa016e8557d554bfffffffffd7fffaaaaaa803e02eaaad007f83ffffe00ffd3c002d01fef7ffffd02fdbbffffd07ed27c002d0f6d03ffffd0f2d03ffffd052d03c002d002d03c067d002e03c0bfd001d02c06a40"
+  }
+]

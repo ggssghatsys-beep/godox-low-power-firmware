@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from tx_labels import localize
 from local_ttl import PINS, apply, digest, filename, pinned, plan
 
 
@@ -27,7 +28,10 @@ def main():
             raise ValueError(f'{name} arithmetic digest mismatch')
         edits = {int(edit['offset'], 0): (bytes.fromhex(edit['before']), bytes.fromhex(edit['after']))
                  for edit in record['tx_edits']}
-        final = apply(arithmetic, edits)
+        protocol = apply(arithmetic, edits)
+        if digest(protocol) != record['protocol_sha256']:
+            raise ValueError(f'{name} protocol digest mismatch')
+        final = localize(mount, protocol)
         if digest(final) != record['sha256'] or len(final) != len(parent):
             raise ValueError(f'{name} final digest or size mismatch')
         images[name] = final

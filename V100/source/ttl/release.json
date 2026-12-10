@@ -1,12 +1,13 @@
 {
   "C": {
     "arithmetic_sha256": "7b6c4b4a026e23d34583caea647cb30a5017f69526c1f1576a84ffb7456ee15c",
-    "sha256": "7b6c4b4a026e23d34583caea647cb30a5017f69526c1f1576a84ffb7456ee15c",
-    "tx_edits": []
+    "sha256": "1b18fde23685a79e2597811c610e32a0143ffcbed2edbf79012956a7b9ef7180",
+    "tx_edits": [],
+    "protocol_sha256": "7b6c4b4a026e23d34583caea647cb30a5017f69526c1f1576a84ffb7456ee15c"
   },
   "F": {
     "arithmetic_sha256": "c928aeade558a084093ce6a566ecfa99fd2ed43b07a88f943978d89f6809ef2c",
-    "sha256": "45ecb8bf796456e2795c65cb32352520f4f81b05353456af0c4bbdd335a99af7",
+    "sha256": "75bcd6d2299d6ae8119245f369589fa318c7e88dbb4a054778593eaac8cb1c0a",
     "tx_edits": [
       {
         "offset": "0x117aa",
@@ -33,16 +34,18 @@
         "before": "d94e010895500208ffffffffffffffff",
         "after": "502008b558f7aef8142068f789f908bd"
       }
-    ]
+    ],
+    "protocol_sha256": "45ecb8bf796456e2795c65cb32352520f4f81b05353456af0c4bbdd335a99af7"
   },
   "N": {
     "arithmetic_sha256": "c1b8bbc973d8d78f42a5adde1d179b61a7a26d57b2dbc03b4aa7c5ded5d48ea8",
-    "sha256": "c1b8bbc973d8d78f42a5adde1d179b61a7a26d57b2dbc03b4aa7c5ded5d48ea8",
-    "tx_edits": []
+    "sha256": "4b2b7decc6997b5781cb8ce97b0dcdeeacb219f686521625f682e4088301850d",
+    "tx_edits": [],
+    "protocol_sha256": "c1b8bbc973d8d78f42a5adde1d179b61a7a26d57b2dbc03b4aa7c5ded5d48ea8"
   },
   "O": {
     "arithmetic_sha256": "023a2f4bc03271f72ef885aa16521f8f0f50e51ae00f9f78db4f849d5b2e317b",
-    "sha256": "c7a8e77882df4eda92abccca00f89d39a4757f6bc200f58a06bc8bc47ddf7a21",
+    "sha256": "d87c4dc4804f578a169d78a27fc34d1734c11ae0c7d626b9db8a67302e55b7d8",
     "tx_edits": [
       {
         "offset": "0x10c56",
@@ -69,11 +72,13 @@
         "before": "354401086d450208ffffffffffffffff",
         "after": "502008b557f750fb142067f7e9fb08bd"
       }
-    ]
+    ],
+    "protocol_sha256": "c7a8e77882df4eda92abccca00f89d39a4757f6bc200f58a06bc8bc47ddf7a21"
   },
   "S": {
     "arithmetic_sha256": "2c963fe6fd45f335f05b5a0dab98fca6ecf3337513f86a353848196f9f2ed199",
-    "sha256": "2c963fe6fd45f335f05b5a0dab98fca6ecf3337513f86a353848196f9f2ed199",
-    "tx_edits": []
+    "sha256": "fe294923ea424b64f00cfee4fb3047cdd989e573eb2d50060054eb1bed1b21c9",
+    "tx_edits": [],
+    "protocol_sha256": "2c963fe6fd45f335f05b5a0dab98fca6ecf3337513f86a353848196f9f2ed199"
   }
 }
