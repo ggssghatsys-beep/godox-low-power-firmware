@@ -4,6 +4,8 @@
 
 ## 下载
 
+[iT32](iT32/) · [V100](V100/) · [其他闪光灯固件看这里](https://github.com/shengmojiaogexing/godox-firmware-lab)
+
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
 | [iT32](iT32/) | 普通版 iT32 V1.18，TTL 收发协议选择与 P1–P8 预设 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-ttl-duplex) · [BIN](iT32/iT32_V1.18.bin) · [源码](iT32/source/ttl-duplex/) · [中文手册](iT32/iT32-使用说明.html) |
