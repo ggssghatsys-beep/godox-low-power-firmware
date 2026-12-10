@@ -4,7 +4,7 @@
 
 ## 下载
 
-[V100 五卡口 RC2 联测版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)提供 C、F、N、O、S 各自的 BIN、五口合集和 SHA-256。
+V100 五个卡口的 TTL 联测固件使用下表原下载地址。[RC2 历史快照与合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)保留当时的版本。
 
 [iT32](iT32/) · [V100](V100/) · [其他闪光灯固件看这里](https://github.com/shengmojiaogexing/godox-firmware-lab)
 
@@ -13,11 +13,11 @@
 | [iT32](iT32/) | 普通版 iT32 V1.18，修正主控快速选灯 M/A 引闪与造型灯长按，含机顶与从属步长菜单 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-quick-select) · [iT32_V1.18.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/iT32/iT32_V1.18.bin) · [本次修正源码](iT32/source/quick-select/) · [中文手册](iT32/iT32-使用说明.html) |
 | [V100](V100/) | V100 C（Canon） | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) |
-| [V100](V100/) | V100 S（Sony），M256-test1 半按快门测试版 | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) |
+| [V100](V100/) | V100 S（Sony），含 M256-test1 半按快门改动 | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) |
 | [V100](V100/) | V100 F（Fujifilm） | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) |
 | [V100](V100/) | V100 O（OM SYSTEM／Panasonic） | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) |
 
-V100 C、F、N、O 使用 RC2 联测版。索尼 S 口使用基于 RC2 的 M256-test1，已通过机顶单灯 M 档热靴仿真，半按快门待实机验证。[版本说明与复建资料](V100/README.md)
+V100 更新了五个卡口的 TTL 功率换算。使用扩展无线 TTL 时，主控选择 TX Linear，从灯选择 RX Auto。索尼版包含 M256-test1 半按快门改动。[版本说明与收发验证](V100/README.md)
 
 iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。主控模式可从下拉快捷菜单进入「联调」，选择整体或选定组调光。联调数值页上滑回主控后，再下拉会直接回到数值页，保留组别和调整值。功率页从右侧边缘左滑进入逐组变焦页，反向滑动返回。AUTO 显示空条，24 mm 亮第一格。
 
@@ -38,11 +38,11 @@ iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。
 
 ```text
 5e8375c1b21aaff5c90f3f5d877a84ef0ad8bbfd780e8881b65bd53cc5433cce  iT32/iT32_V1.18.bin
-f43a4cf8cd5fbd6d3dafa2427e8ec1a93a536e0e0614d2f1ca97e4d68fdb213a  V100/V100C_V1.11.bin
-091135672f1325800ef326a3db28696fa1495c9e21044a40ede52b42eb6ab1c1  V100/V100N_V1.05.bin
-9f1e030a5b291c16962e630d87aa10cb6dd54113eac657f7b29e96a277ba2273  V100/V100S_V1.06.bin
-72414aba0964c96366c698e2c683a887b8ca9afb31e022dff2209274203c56f3  V100/V100F_V1.03.bin
-04e7c9adff418f57e72a920afbd4e8fb31c5f42ef293a341dbac1578a05d433e  V100/V100O_V1.04.bin
+7b6c4b4a026e23d34583caea647cb30a5017f69526c1f1576a84ffb7456ee15c  V100/V100C_V1.11.bin
+c1b8bbc973d8d78f42a5adde1d179b61a7a26d57b2dbc03b4aa7c5ded5d48ea8  V100/V100N_V1.05.bin
+2c963fe6fd45f335f05b5a0dab98fca6ecf3337513f86a353848196f9f2ed199  V100/V100S_V1.06.bin
+45ecb8bf796456e2795c65cb32352520f4f81b05353456af0c4bbdd335a99af7  V100/V100F_V1.03.bin
+c7a8e77882df4eda92abccca00f89d39a4757f6bc200f58a06bc8bc47ddf7a21  V100/V100O_V1.04.bin
 ```
 
 </details>

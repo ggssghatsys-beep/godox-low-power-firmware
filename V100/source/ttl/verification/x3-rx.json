@@ -1,0 +1,1416 @@
+{
+  "manifest_sha256": "39140d653c3619246c9bb663b8e1782f9e8197bc83f9b61200c8c757ffb7f9b2",
+  "tx_commit": "d03dd6c877479cc9797c15cca0050b88e33f01b0",
+  "models": {
+    "C": {
+      "git_blob": "01cd50371170a28b4cf741d9f7a71deb01cd23cd",
+      "sha256": "7b6c4b4a026e23d34583caea647cb30a5017f69526c1f1576a84ffb7456ee15c",
+      "b4_state": "0x2000054c",
+      "results": {
+        "x3f": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8016f28",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8016f28",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3prof": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8016f28",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8016f28",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        },
+        "x3o": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8016f28",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8016f28",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3proo": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8016f28",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8016f28",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017014",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        }
+      },
+      "filename": "V100C_V1.11.bin"
+    },
+    "F": {
+      "git_blob": "4f321dcf46d2edcc4f10d70e93a169a9d1174a93",
+      "sha256": "45ecb8bf796456e2795c65cb32352520f4f81b05353456af0c4bbdd335a99af7",
+      "b4_state": "0x200004fd",
+      "results": {
+        "x3f": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8017e52",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8017e52",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3prof": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8017e52",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8017e52",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        },
+        "x3o": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8017e52",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8017e52",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3proo": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8017e52",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8017e52",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017f3c",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        }
+      },
+      "filename": "V100F_V1.03.bin"
+    },
+    "N": {
+      "git_blob": "513c0566c3d519ad408e1b8550de88d1b177b009",
+      "sha256": "c1b8bbc973d8d78f42a5adde1d179b61a7a26d57b2dbc03b4aa7c5ded5d48ea8",
+      "b4_state": "0x2000050d",
+      "results": {
+        "x3f": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8017246",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8017246",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3prof": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8017246",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8017246",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        },
+        "x3o": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8017246",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8017246",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3proo": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8017246",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8017246",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017330",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        }
+      },
+      "filename": "V100N_V1.05.bin"
+    },
+    "O": {
+      "git_blob": "24196a356eaade3954ea16e61b6ea5183c5b5d47",
+      "sha256": "c7a8e77882df4eda92abccca00f89d39a4757f6bc200f58a06bc8bc47ddf7a21",
+      "b4_state": "0x20000547",
+      "results": {
+        "x3f": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8017356",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8017356",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3prof": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8017356",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8017356",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        },
+        "x3o": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8017356",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8017356",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3proo": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8017356",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8017356",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017440",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        }
+      },
+      "filename": "V100O_V1.04.bin"
+    },
+    "S": {
+      "git_blob": "c5ae6c87ac6be6f3bcdd0fdcadeb35de92cc7731",
+      "sha256": "2c963fe6fd45f335f05b5a0dab98fca6ecf3337513f86a353848196f9f2ed199",
+      "b4_state": "0x2000054e",
+      "results": {
+        "x3f": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8017a52",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8017a52",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3prof": {
+          "main": {
+            "normal": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "71",
+                "B": "73",
+                "E": "8c"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "hss-gen0": {
+              "e0": "41",
+              "e1": "25",
+              "energies": {
+                "A": "aa",
+                "B": "4c",
+                "E": "ff"
+              },
+              "b4_write_pc": "0x8017a52",
+              "b4_result": "1a"
+            },
+            "hss-fp08": {
+              "e0": "49",
+              "e1": "25",
+              "energies": {
+                "A": "78",
+                "B": "78",
+                "E": "78"
+              },
+              "b4_write_pc": "0x8017a52",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "44",
+              "e1": "2d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "40",
+              "e1": "3d",
+              "energies": {
+                "A": "80",
+                "B": "80",
+                "E": "80"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        },
+        "x3o": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8017a52",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8017a52",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 3,
+            "legacy_stream": "covered on Pro"
+          }
+        },
+        "x3proo": {
+          "main": {
+            "normal": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "c0",
+                "B": "80",
+                "E": "68"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "normal-fec08": {
+              "e0": "58",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "hss-pkt2": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "93",
+                "E": "93"
+              },
+              "b4_write_pc": "0x8017a52",
+              "b4_result": "1a"
+            },
+            "hss": {
+              "e0": "51",
+              "e1": "25",
+              "energies": {
+                "A": "ff",
+                "B": "7d",
+                "E": "b3"
+              },
+              "b4_write_pc": "0x8017a52",
+              "b4_result": "1a"
+            },
+            "rear": {
+              "e0": "54",
+              "e1": "2d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            },
+            "normal-pair": {
+              "e0": "50",
+              "e1": "3d",
+              "energies": {
+                "A": "96",
+                "B": "96",
+                "E": "96"
+              },
+              "b4_write_pc": "0x8017b3c",
+              "b4_result": "0a"
+            }
+          },
+          "transitions": {
+            "standalone_B9_restored_brand": 0,
+            "legacy_native_vs_oem_only": "matched A–E"
+          }
+        }
+      },
+      "filename": "V100S_V1.06.bin"
+    }
+  }
+}
