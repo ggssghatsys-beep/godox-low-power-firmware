@@ -1,6 +1,6 @@
 # iT32 V1.18 standby fix V2
 
-[Released firmware](../../iT32_V1.18.bin) · [SHA256SUMS.txt](../../SHA256SUMS.txt) · [Root-cause report](ROOT_CAUSE_V2.md) · [Verification log](verification.log)
+[Released firmware and checksum](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-standby-wake) · [Root-cause report](ROOT_CAUSE_V2.md) · [Verification log](verification.log)
 
 | Item | Value |
 |---|---|
@@ -30,7 +30,8 @@ python3 -B iT32/source/ttl-godox/build.py \
   --base "$work/halfshutter-wake/iT32_V1.18.bin" --output "$work/ttl-godox/iT32_V1.18.bin"
 python3 -B iT32/source/standby-fix/build.py \
   --base "$work/ttl-godox/iT32_V1.18.bin" --output "$work/standby-fix/iT32_V1.18.bin"
-cmp "$work/standby-fix/iT32_V1.18.bin" iT32/iT32_V1.18.bin
+git show it32-v1.18-standby-wake:iT32/iT32_V1.18.bin > "$work/released-standby.bin"
+cmp "$work/standby-fix/iT32_V1.18.bin" "$work/released-standby.bin"
 (cd "$work/standby-fix" && shasum -a 256 -c SHA256SUMS.txt)
 ```
 

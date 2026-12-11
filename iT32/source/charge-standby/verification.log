@@ -1,0 +1,50 @@
+PASS deterministic package, embedded X5 binaries, and seals 981d85a4af39dcb90b91acc4e663b84720a33191a8d8cb0e6c691d4b49286cbe
+PASS USB while awake: raw attach, debounce, screen off, no STOP or auto-off, fresh age on unplug
+PASS S1/S2 keep EXTI2 live after the display and STOP deadlines, and respect automatic off
+PASS foreground menu OFF, 30, 60, 90 and 120 min, roles 0/3/4, with and without USB
+PASS USB insertion during STOP restores in darkness, SET still grants LCD, RTC off respects menu and USB
+PASS B0 role=0 brand=1, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS B0 role=0 brand=3, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS B0 role=0 brand=5, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS Fuji special B0 parser branch wakes role=0
+PASS B0 role=3 brand=1, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS B0 role=3 brand=3, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS B0 role=3 brand=5, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS Fuji special B0 parser branch wakes role=3
+PASS EXTI15 role=0, lit/dark sync, optical gating and nonqualifying events
+PASS EXTI15 role=3, lit/dark sync, optical gating and nonqualifying events
+PASS EXTI15 role=4, lit/dark sync, optical gating and nonqualifying events
+PASS local inputs role=0 lit/dark, tap/drag/lift, SET/PA8/PA9, dial and invalid touch/notifications
+PASS local inputs role=3 lit/dark, tap/drag/lift, SET/PA8/PA9, dial and invalid touch/notifications
+PASS local inputs role=4 lit/dark, tap/drag/lift, SET/PA8/PA9, dial and invalid touch/notifications
+PASS STOP role=0, valid touch/SET/PA8/PA9 grant; RTC, EXTI and invalid touch preserve dark and ages
+age 0 IRQ 40 (4749, 4567) -> (4749, 4597) WFI 2 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 41 (4749, 4597) -> (4749, 4647) WFI 3 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 40 (4749, 4647) -> (4749, 4677) WFI 4 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 41 (4749, 4677) -> (4749, 4727) WFI 5 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 40 (4749, 4727) -> (4749, 4757) WFI 6 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 41 (4749, 4757) -> (4749, 4807) WFI 7 SCR 0x4 OEM min/sub (3, 456)
+PASS STOP role=3, valid touch/SET/PA8/PA9 grant; RTC, EXTI and invalid touch preserve dark and ages
+age 3 IRQ 40 (4749, 4567) -> (4749, 4567) WFI 2 SCR 0x4 OEM min/sub (3, 486)
+age 3 IRQ 41 (4749, 4567) -> (4749, 4567) WFI 3 SCR 0x4 OEM min/sub (3, 536)
+age 3 IRQ 40 (4749, 4567) -> (4749, 4567) WFI 4 SCR 0x4 OEM min/sub (3, 566)
+age 3 IRQ 41 (4749, 4567) -> (4749, 4567) WFI 5 SCR 0x4 OEM min/sub (3, 616)
+age 3 IRQ 40 (4749, 4567) -> (4749, 4567) WFI 6 SCR 0x4 OEM min/sub (3, 646)
+age 3 IRQ 41 (4749, 4567) -> (4749, 4567) WFI 7 SCR 0x4 OEM min/sub (3, 696)
+PASS STOP role=0, duplicate B0 wakes on real rise or 2 RTC seconds of silence, recent keepalive rejected
+STOP -> dark resume -> complete B6 -> TTL sync 0 ACK [182] LCD [41] PWM [28]
+PASS STOP role=3, duplicate B0 wakes on real rise or 2 RTC seconds of silence, recent keepalive rejected
+STOP -> dark resume -> complete B6 -> TTL sync 3 ACK [182] LCD [41] PWM [28]
+PASS role=0 PC13/dark idle B0, re-entry to STOP, then native auto-off on schedule
+PASS role=3 PC13/dark idle B0, re-entry to STOP, then native auto-off on schedule
+PASS active B0 every 500 ms role=0, LCD off at 30.00 s and deep WFI at 94.98 s
+PASS active B0 every 500 ms role=3, LCD off at 30.00 s and deep WFI at 94.98 s
+PASS receiver B0 active and idle never grant wake or change the four-source timers
+PASS nonqualifying traffic leaves 30-minute auto-off boundary intact, role=0
+PASS nonqualifying traffic leaves 30-minute auto-off boundary intact, role=3
+PASS nonqualifying traffic leaves 30-minute auto-off boundary intact, role=4
+PASS role=0 brand=2 RTC heartbeat and calendar carried across idle polls
+PASS role=0 brand=3 RTC heartbeat and calendar carried across idle polls
+PASS role=3 brand=2 RTC heartbeat and calendar carried across idle polls
+PASS role=3 brand=3 RTC heartbeat and calendar carried across idle polls
+PASS release regressions for camera, local input, display, RTC and auto-off policy
