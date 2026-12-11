@@ -1,3 +1,7 @@
-# iT32 V1.18 预设与群拍记忆版源码
+# iT32 V1.18 改版固件源码
 
-当前 [BIN](../iT32_V1.18.bin) 的 SHA-256 见 [校验文件](../SHA256SUMS.txt)。当前版的构建入口、匹配源码和重建步骤见 [preset-page/](preset-page/)。上一联调版源码见 [link/](link/)。循环拨轮构建器可用于从原厂固件重建基线，历史逐组变焦版源码在 [zoom/](zoom/)。
+当前正式版修复待机与热靴唤醒。[固件](../iT32_V1.18.bin) · [SHA-256](../SHA256SUMS.txt) · [中文手册](../iT32-使用说明.html) · [完整重建步骤](standby-fix/)
+
+当前构建依次叠加[模式切换修正](role-cycle/)、[半按快门与低功率保护](halfshutter-wake/)、[TTL 发射选项改名](ttl-godox/)和[待机唤醒修正](standby-fix/)。
+
+历史构建与源码保存在[预设与群拍](preset-page/)、[双向 TTL](ttl-duplex/)、[联调](link/)和[逐组变焦](zoom/)目录。循环拨轮构建器可用于从原厂固件重建基线。

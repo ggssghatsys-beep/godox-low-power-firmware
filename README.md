@@ -10,7 +10,7 @@ V100 五个卡口的 TTL 联测固件使用下表原下载地址。[RC2 历史�
 
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
-| [iT32](iT32/) | 普通版 iT32 V1.18，修正切回主控后群拍和预设无法点按的问题 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-role-cycle) · [iT32_V1.18.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/iT32/iT32_V1.18.bin) · [本次修正与补丁](iT32/source/role-cycle/) · [中文手册](iT32/iT32-使用说明.html) |
+| [iT32](iT32/) | 普通版 iT32 V1.18，修复熄屏快门唤醒、深睡绿灯心跳和尼康／索尼热靴唤醒，保护半按快门时的 1/512 与 1/1024 功率设置 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-standby-wake) · [iT32_V1.18.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/iT32/iT32_V1.18.bin) · [源码与重建](iT32/source/standby-fix/) · [中文手册](iT32/iT32-使用说明.html) |
 | [V100](V100/) | V100 C（Canon） | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony），含 M256-test1 半按快门改动 | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) |
@@ -19,7 +19,7 @@ V100 五个卡口的 TTL 联测固件使用下表原下载地址。[RC2 历史�
 
 V100 五个卡口已修复下拉菜单中造型灯按钮右上角的两条白线。五口均已更新 TTL 功率换算。使用扩展无线 TTL 时，主控选择「精准线性TTL」，从灯选择「TTL 接收 Auto」。主控默认选项为「神牛TTL」。索尼版包含 M256-test1 半按快门改动。[版本说明与收发验证](V100/README.md)
 
-iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。主控模式可从下拉快捷菜单进入「联调」，选择整体或选定组调光。联调数值页上滑回主控后，再下拉会直接回到数值页，保留组别和调整值。功率页从右侧边缘左滑进入逐组变焦页，反向滑动返回。AUTO 显示空条，24 mm 亮第一格。
+iT32 的 TTL 发射选项为「Godox协议」和「精准线性协议」。在机顶和从属模式下可从下拉菜单右上角进入「步长」。主控模式可从下拉快捷菜单进入「联调」，选择整体或选定组调光。联调数值页上滑回主控后，再下拉会直接回到数值页，保留组别和调整值。功率页从右侧边缘左滑进入逐组变焦页，反向滑动返回。AUTO 显示空条，24 mm 亮第一格。
 
 ### iT32 分区闪光中间测试版
 
@@ -37,7 +37,7 @@ iT32 在机顶和从属模式下可从下拉菜单右上角进入「步长」。
 <summary>固件 SHA-256</summary>
 
 ```text
-7bd2c7701641bbb476f81fefca4ecd91a86c9acf7c91870160d08225a25904e1  iT32/iT32_V1.18.bin
+a7566637dd955df54f02f0587d1a8a9fa66fdf24a0e6b583f06b6ddcfe0ddad6  iT32/iT32_V1.18.bin
 25a317ee0fda505ad6da12c9caf8014d1f4e62da2341b0ec5939a3cda9c042a0  V100/V100C_V1.11.bin
 c02e676887248083bd2bd959368bc731310d3569482808fcf2ea9bf213b33b48  V100/V100N_V1.05.bin
 3c8abaa839739da410f03d8a3c6df6752c67aef9bd27aacda0a7ab4f9a832e8b  V100/V100S_V1.06.bin

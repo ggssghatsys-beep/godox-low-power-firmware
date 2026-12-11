@@ -1,0 +1,222 @@
+PASS candidate SHA-256 2a5ee92ca47cf0057ef7a0ceaddb0321e39e89e2a1c4853b229caa2615a58824, MD5 3babfb01ef4a87ba11f20c0568f0146c
+DIFF file [0x8ab84, 0x8ab8e) flash [0x08096b84, 0x08096b8e)
+DIFF file [0x8ab8f, 0x8ab90) flash [0x08096b8f, 0x08096b90)
+DIFF file [0x8abe3, 0x8abe8) flash [0x08096be3, 0x08096be8)
+DIFF file [0x8ac40, 0x8ac44) flash [0x08096c40, 0x08096c44)
+DIFF file [0xe1000, 0xe1010)
+PASS native ZH page capture and all captions <fixture-root>/it32-ttl-godox/candidate/protocol-zh.png
+PASS Godox协议 [0] G U+0047, 97 pixels, bounds (192, 80, 203, 94), face 0x0806ac48
+PASS Godox协议 [1] o U+006F, 68 pixels, bounds (205, 84, 215, 94), face 0x0806ac48
+PASS Godox协议 [2] d U+0064, 75 pixels, bounds (216, 80, 225, 94), face 0x0806ac48
+PASS Godox协议 [3] o U+006F, 68 pixels, bounds (227, 84, 237, 94), face 0x0806ac48
+PASS Godox协议 [4] x U+0078, 62 pixels, bounds (238, 84, 247, 94), face 0x0806ac48
+PASS Godox协议 [5] 协 U+534F, 61 pixels, bounds (248, 79, 262, 94), face 0x08096c2c
+PASS Godox协议 [6] 议 U+8BAE, 48 pixels, bounds (265, 79, 279, 94), face 0x08096c2c
+PASS 精准线性协议 [0] 精 U+7CBE, 90 pixels, bounds (186, 130, 200, 145), face 0x08096c2c
+PASS 精准线性协议 [1] 准 U+51C6, 73 pixels, bounds (203, 130, 217, 145), face 0x08096c2c
+PASS 精准线性协议 [2] 线 U+7EBF, 72 pixels, bounds (220, 130, 234, 145), face 0x08096c2c
+PASS 精准线性协议 [3] 性 U+6027, 61 pixels, bounds (237, 130, 251, 145), face 0x08096c2c
+PASS 精准线性协议 [4] 协 U+534F, 61 pixels, bounds (254, 130, 268, 145), face 0x08096c2c
+PASS 精准线性协议 [5] 议 U+8BAE, 48 pixels, bounds (271, 130, 285, 145), face 0x08096c2c
+PASS ZH TX selection, repeated tap, Back and cold-boot persistence
+PASS native EN page capture and all captions <fixture-root>/it32-ttl-godox/candidate/protocol-en.png
+PASS Godox [0] G U+0047, 97 pixels, bounds (209, 79, 220, 93), face 0x0806ac48
+PASS Godox [1] o U+006F, 68 pixels, bounds (222, 83, 232, 93), face 0x0806ac48
+PASS Godox [2] d U+0064, 75 pixels, bounds (233, 79, 242, 93), face 0x0806ac48
+PASS Godox [3] o U+006F, 68 pixels, bounds (244, 83, 254, 93), face 0x0806ac48
+PASS Godox [4] x U+0078, 62 pixels, bounds (255, 83, 264, 93), face 0x0806ac48
+PASS EN TX selection, repeated tap, Back and cold-boot persistence
+PASS the five Godox glyphs have identical RGB565 pixels in Chinese and English
+
+Running wake on <fixture-root>/it32-ttl-godox/candidate/iT32_V1.18.bin
+PASS deterministic package 921640 bytes, SHA-256 2a5ee92ca47cf0057ef7a0ceaddb0321e39e89e2a1c4853b229caa2615a58824, MD5 3babfb01ef4a87ba11f20c0568f0146c
+PASS X5 slot 0 [0xa0000, 0xa8000) byte-identical, SHA-256 398b690963f09bd4f668ab0fa32afcf1f7d0fdf10501036925a5531896181419
+PASS X5 slot 1 [0xa8000, 0xb0000) byte-identical, SHA-256 31b69e6fc557226f193ac4f605b29ccfcb7ce1e7f4cb5c3c7aef2f182e0694c8
+PASS X5 slot 2 [0xb0000, 0xb8000) byte-identical, SHA-256 39974ef7f121315102a4d0a2f8627a63db1889c32682555518db90eae987847c
+PASS X5 slot 3 [0xb8000, 0xc1000) byte-identical, SHA-256 2b8ca00ec23ba32d5d20ca5fe9852fbb165e271538984b7f44def8140e77244d
+PASS X5 slot 4 [0xc1000, 0xcb000) byte-identical, SHA-256 4fc876dee9ddaf55a8c24b14f2aba348ffc0c908303298682f355586ad9a159f
+PASS X5 slot 5 [0xcb000, 0xd3000) byte-identical, SHA-256 a278c8e3183202b35e3884357e9b950f59e11fcf4cf3c00ade4adbcfdc10cbf0
+PASS X5 slot 6 [0xd3000, 0xdc800) byte-identical, SHA-256 5e286ea80137efeabff88da98455f8199ad03ce4356987e17715dac59792894a
+AUDIT native activity 0x080182d8  native shot/test completion, reached outside hotshoe EXTI15
+AUDIT native activity 0x0801cb42  undock state transition
+AUDIT native activity 0x0801cc2a  dock state transition
+AUDIT native activity 0x08023042  RF RX after accepted dispatch
+AUDIT native activity 0x08030f98  peripheral/LCD reinitialization after STOP dark restore
+AUDIT native activity 0x0808fc34  old touchscreen completion
+AUDIT native activity 0x0808fd62  front-panel key chord
+AUDIT native activity 0x08092a3e  superseded local-standby accepted stub
+AUDIT native activity 0x08092d3e  superseded shoe-deep accepted stub
+AUDIT native activity 0x08093c1a  old SPI2 master/general activity tail
+AUDIT native activity 0x08095450  active debounced physical-key accepted hook
+PASS direct and literal native-activity cross-references, SPI2 routing and B0 apply provenance
+AUDIT overlay canon_group 0x08093220
+AUDIT overlay canon_single 0x08093238
+AUDIT overlay fuji_single 0x0809324c
+AUDIT overlay sony_single 0x08093262
+AUDIT overlay sony_group 0x08093284
+AUDIT overlay camera_power 0x08093404
+AUDIT overlay filter_cam_power 0x080933b8
+AUDIT overlay parsed_b0 0x08093296
+AUDIT overlay finish_shutter 0x080932c4
+AUDIT overlay tick_camera 0x08093536
+AUDIT overlay account_stop_camera 0x0809356e
+PASS X5 0 Nikon B0 builder 0x08007c54, M power store 0x08007d8a, codes 70/80/90/100 and metering bit, B6 builder 0x08006d78, B6 ACK check 0x08006de2, B6[1]=1 wire b601000000000000b8
+PASS X5 1 Fuji B0 builder 0x0800821c, M power store 0x0800835e, codes 70/80/90/100 and metering bit, B6 builder 0x080070e8, B6 ACK check 0x0800715e, B6[1]=1 wire b601000000000000b8
+PASS X5 2 OM/Panasonic B0 builder 0x08007cdc, M power store 0x08007e20, codes 70/80/90/100 and metering bit, B6 builder 0x080066e8, B6 ACK check 0x0800675e, B6[1]=1 wire b601000000000000b8
+PASS X5 3 Canon slot 3 B0 builder 0x08009b98, M power store 0x08009d1c, codes 70/80/90/100 and metering bit, B6 builder 0x08007778, B6 ACK check 0x080077e8, B6[1]=1 wire b601000000000000b8
+PASS X5 4 Sony B0 builder 0x08009c6c, M power store 0x08009dc4, codes 70/80/90/100 and metering bit, B6 builder 0x0800844c, B6 ACK check 0x08008542, B6[1]=1 wire b601000000000000b8
+PASS X5 5 Leica B0 builder 0x08008214, M power store 0x0800835e, codes 70/80/90/100 and metering bit, B6 builder 0x080071cc, B6 ACK check 0x08007238, B6[1]=1 wire b60100505050505048
+PASS X5 6 Canon slot 6 B0 builder 0x0800a070, M power store 0x0800a1f4, codes 70/80/90/100 and metering bit, B6 builder 0x08007874, B6 ACK check 0x080078e4, B6[1]=1 wire b601000000000000b8
+PASS cold CCM init, neighboring bytes, and role-change history reset
+PASS Canon group role=0 slot=1 site=0x0801d070, 14 power sequences
+PASS Canon group role=3 slot=1 site=0x0801d070, 14 power sequences
+PASS Canon single role=0 slot=0 site=0x0801d0d6, 14 power sequences
+PASS Canon single role=3 slot=0 site=0x0801d0d6, 14 power sequences
+PASS Fuji single role=0 slot=0 site=0x0801cf50, 14 power sequences
+PASS Fuji single role=3 slot=1 site=0x0801cf50, 14 power sequences
+PASS Sony single role=0 slot=0 site=0x0801cf9a, 14 power sequences
+PASS Sony single role=3 slot=1 site=0x0801cf9a, 14 power sequences
+PASS Sony group role=0 slot=1 site=0x0801cfe6, 14 power sequences
+PASS Sony group role=3 slot=1 site=0x0801cfe6, 14 power sequences
+PASS B0 camera history is per slot, including the out-of-range slot-key fallback
+PASS downstream writers, Canon omitted group, all brand codes, and native HSS cap outside B0
+PASS B0 role=0 brand=1, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS B0 role=0 brand=3, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS B0 role=0 brand=5, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS Fuji special B0 parser branch wakes role=0
+PASS B0 role=3 brand=1, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS B0 role=3 brand=3, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS B0 role=3 brand=5, lit/dark rising edge, checksum, identical/changed keepalive and LCD
+PASS Fuji special B0 parser branch wakes role=3
+PASS light-sleep role=0, active through blanking, 99/100-tick boundary and true falling/rising edge
+PASS light-sleep role=3, active through blanking, 99/100-tick boundary and true falling/rising edge
+PASS complete SPI2 B1–B8 with OEM metering latched, lit/dark role=0
+PASS complete SPI2 B1–B8 with OEM metering latched, lit/dark role=3
+PASS complete SPI2 B1–B8 with OEM metering latched, lit/dark role=4
+PASS EXTI15 role=0, lit/dark TTL, M and seven nonqualifying paths
+PASS EXTI15 role=3, lit/dark TTL, M and seven nonqualifying paths
+PASS EXTI15 role=4, lit/dark TTL, M and seven nonqualifying paths
+PASS local inputs role=0 lit/dark, tap/drag/lift, SET/PA8/PA9, dial and invalid touch/notifications
+PASS local inputs role=3 lit/dark, tap/drag/lift, SET/PA8/PA9, dial and invalid touch/notifications
+PASS local inputs role=4 lit/dark, tap/drag/lift, SET/PA8/PA9, dial and invalid touch/notifications
+PASS STOP role=0, valid touch/SET/PA8/PA9 grant; RTC, EXTI and invalid touch preserve dark and ages
+age 0 IRQ 40 (4749, 4567) -> (4749, 4568) WFI 2 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 41 (4749, 4568) -> (4749, 4618) WFI 3 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 40 (4749, 4618) -> (4749, 4619) WFI 4 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 41 (4749, 4619) -> (4749, 4669) WFI 5 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 40 (4749, 4669) -> (4749, 4670) WFI 6 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 41 (4749, 4670) -> (4749, 4720) WFI 7 SCR 0x4 OEM min/sub (3, 456)
+PASS STOP role=3, valid touch/SET/PA8/PA9 grant; RTC, EXTI and invalid touch preserve dark and ages
+age 3 IRQ 40 (4749, 4567) -> (4749, 4567) WFI 2 SCR 0x4 OEM min/sub (3, 457)
+age 3 IRQ 41 (4749, 4567) -> (4749, 4567) WFI 3 SCR 0x4 OEM min/sub (3, 507)
+age 3 IRQ 40 (4749, 4567) -> (4749, 4567) WFI 4 SCR 0x4 OEM min/sub (3, 508)
+age 3 IRQ 41 (4749, 4567) -> (4749, 4567) WFI 5 SCR 0x4 OEM min/sub (3, 558)
+age 3 IRQ 40 (4749, 4567) -> (4749, 4567) WFI 6 SCR 0x4 OEM min/sub (3, 559)
+age 3 IRQ 41 (4749, 4567) -> (4749, 4567) WFI 7 SCR 0x4 OEM min/sub (3, 609)
+PASS STOP role=0, duplicate B0 wakes on real rise or 2 RTC seconds of silence, recent keepalive rejected
+STOP -> dark resume -> complete B6 -> TTL sync 0 ACK [182] LCD [41] PWM [28]
+PASS STOP role=3, duplicate B0 wakes on real rise or 2 RTC seconds of silence, recent keepalive rejected
+STOP -> dark resume -> complete B6 -> TTL sync 3 ACK [182] LCD [41] PWM [28]
+PASS role=0 PC13/dark B0 keepalive, re-entry to STOP, then native auto-off on schedule
+PASS role=3 PC13/dark B0 keepalive, re-entry to STOP, then native auto-off on schedule
+PASS GPIO-debounced dock and undock through both OEM call sites, roles 0/3/4
+PASS RF role=0, A9 settings and D5/flash through native FIFO, no wake or timer reset
+PASS RF role=3, A9 settings and D5/flash through native FIFO, no wake or timer reset
+PASS RF role=4, A9 settings and D5/flash through native FIFO, no wake or timer reset
+PASS background role=0 entry 0x080181f4, tail 0x080182d8 preserves all ages
+PASS background role=0 entry 0x08030f14, tail 0x08030f98 preserves all ages
+PASS background role=3 entry 0x080181f4, tail 0x080182d8 preserves all ages
+PASS background role=3 entry 0x08030f14, tail 0x08030f98 preserves all ages
+PASS background role=4 entry 0x080181f4, tail 0x080182d8 preserves all ages
+PASS background role=4 entry 0x08030f14, tail 0x08030f98 preserves all ages
+PASS active B0 every 500 ms role=0, LCD off at 30.00 s and deep WFI at 94.98 s
+PASS active B0 every 500 ms role=3, LCD off at 30.00 s and deep WFI at 94.98 s
+PASS receiver B0 active and idle never grant wake or change the four-source timers
+PASS nonqualifying traffic leaves 30-minute auto-off boundary intact, role=0
+PASS nonqualifying traffic leaves 30-minute auto-off boundary intact, role=3
+PASS nonqualifying traffic leaves 30-minute auto-off boundary intact, role=4
+PASS wake
+
+Running role-cycle on <fixture-root>/it32-ttl-godox/candidate/iT32_V1.18.bin
+it32-role-cycle/test_cycle.py (heap fixture ends at 0x1000fa38)
+master cycle 1 shoot present / preset disabled (True, False)
+PASS Shoot ON/OFF, Preset open/close, receiver and shoe disabled
+master cycle 2 shoot present / preset disabled (True, False)
+PASS Shoot ON/OFF, Preset open/close, receiver and shoe disabled
+master cycle 3 shoot present / preset disabled (True, False)
+PASS Shoot ON/OFF, Preset open/close, receiver and shoe disabled
+PASS role-cycle
+
+Running home-step on <fixture-root>/it32-ttl-godox/candidate/iT32_V1.18.bin
+it32-home-step/verify.py (home-step, temporary screenshot output)
+PASS role=0 lang=0: mode gesture, page geometry, both Step entries, wheel, saved settings and M power adjustment
+PASS role=0 lang=1: mode gesture, page geometry, both Step entries, wheel, saved settings and M power adjustment
+PASS role=2 lang=0: mode gesture, page geometry, both Step entries, wheel, saved settings and M power adjustment
+PASS role=2 lang=1: mode gesture, page geometry, both Step entries, wheel, saved settings and M power adjustment
+PASS master touch link
+PASS master touch shoot
+PASS master touch step
+PASS master wheel link
+PASS master wheel shoot
+PASS master wheel step
+PASS home-step
+
+Running home-step-standby on <fixture-root>/it32-ttl-godox/candidate/iT32_V1.18.bin
+it32-home-step-standby/verify.py (candidate input and digest)
+baseline setting 0: still dark and awake 240 seconds later
+baseline setting 2: still dark and awake 240 seconds later
+baseline setting 3: still dark and awake 240 seconds later
+active A6 state expires normally; standby disable respected
+candidate setting 0: deep WFI after 94.98 seconds
+candidate setting 2: deep WFI after 124.98 seconds
+candidate setting 3: deep WFI after 184.98 seconds
+active A6 state expires normally; standby disable respected
+no camera 3 blank at 30000 ms, deep WFI at 94980 ms
+age 3 IRQ 40 (4749, 4567) -> (4749, 4567) WFI 2 SCR 0x4 OEM min/sub (3, 457)
+age 3 IRQ 41 (4749, 4567) -> (4749, 4567) WFI 3 SCR 0x4 OEM min/sub (3, 507)
+age 3 IRQ 40 (4749, 4567) -> (4749, 4567) WFI 4 SCR 0x4 OEM min/sub (3, 508)
+age 3 IRQ 41 (4749, 4567) -> (4749, 4567) WFI 5 SCR 0x4 OEM min/sub (3, 558)
+age 3 IRQ 40 (4749, 4567) -> (4749, 4567) WFI 6 SCR 0x4 OEM min/sub (3, 559)
+age 3 IRQ 41 (4749, 4567) -> (4749, 4567) WFI 7 SCR 0x4 OEM min/sub (3, 609)
+STOP -> dark resume -> complete B6 -> TTL sync 3 ACK [182] LCD [41] PWM [28]
+no camera 0 blank at 30000 ms, deep WFI at 94980 ms
+age 0 IRQ 40 (4749, 4567) -> (4749, 4568) WFI 2 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 41 (4749, 4568) -> (4749, 4618) WFI 3 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 40 (4749, 4618) -> (4749, 4619) WFI 4 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 41 (4749, 4619) -> (4749, 4669) WFI 5 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 40 (4749, 4669) -> (4749, 4670) WFI 6 SCR 0x4 OEM min/sub (3, 456)
+age 0 IRQ 41 (4749, 4670) -> (4749, 4720) WFI 7 SCR 0x4 OEM min/sub (3, 456)
+STOP -> dark resume -> complete B6 -> TTL sync 0 ACK [182] LCD [41] PWM [28]
+PASS home-step-standby
+
+Running master-relight on <fixture-root>/it32-ttl-godox/candidate/iT32_V1.18.bin
+it32-master-relight/verify.py --traffic (candidate B6 preserves both ages lit and dark)
+baseline <fixture-root>/it32-home-x5/candidate/iT32_V1.18.bin 9383c27e09751c469634ceda56072906cf006b0e8c721be8cea3d8e7f56e0439
+SPI 3 B0 ACK [176] parser-complete 0
+SPI 3 B1 ACK [177] parser-complete 1
+SPI 3 B6-cut ACK [] parser-complete 0
+SPI 3 B6-bad ACK [] parser-complete 0
+SPI 3 B6 dark SPI2 ACK b6 RF frames ['a950c003', 'a950b301', 'a950b402'] RF FIFO/strobes '7fa950c003353b7fa950b301353b7fa950b402353b' parser-complete 1 RX ages (0, 4567) after service (0, 4567) LCD [] PWM 0
+SPI 3 B6 lit SPI2 ACK b6 RF frames ['a950c003', 'a950b301', 'a950b402'] RF FIFO/strobes '7fa950c003353b7fa950b301353b7fa950b402353b' parser-complete 1 RX ages (0, 4567) after service (0, 4567) LCD [] PWM 28
+SPI 0 B0 ACK [176] parser-complete 0
+SPI 0 B1 ACK [177] parser-complete 1
+SPI 0 B6-cut ACK [] parser-complete 0
+SPI 0 B6-bad ACK [] parser-complete 0
+SPI 0 B6 dark SPI2 ACK b6 RF frames [] RF FIFO/strobes '' parser-complete 1 RX ages (0, 0) after service (0, 0) LCD [] PWM 0
+SPI 0 B6 lit SPI2 ACK b6 RF frames [] RF FIFO/strobes '' parser-complete 1 RX ages (0, 0) after service (0, 0) LCD [] PWM 28
+merged <fixture-root>/it32-ttl-godox/candidate/iT32_V1.18.bin 2a5ee92ca47cf0057ef7a0ceaddb0321e39e89e2a1c4853b229caa2615a58824
+SPI 3 B0 ACK [176] parser-complete 0
+SPI 3 B1 ACK [177] parser-complete 1
+SPI 3 B6-cut ACK [] parser-complete 0
+SPI 3 B6-bad ACK [] parser-complete 0
+SPI 3 B6 dark SPI2 ACK b6 RF frames ['a950c003', 'a950b301', 'a950b402'] RF FIFO/strobes '7fa950c003353b7fa950b301353b7fa950b402353b' parser-complete 1 RX ages (4700, 4567) after service (4700, 4567) LCD [] PWM 0
+SPI 3 B6 lit SPI2 ACK b6 RF frames ['a950c003', 'a950b301', 'a950b402'] RF FIFO/strobes '7fa950c003353b7fa950b301353b7fa950b402353b' parser-complete 1 RX ages (4700, 4567) after service (4700, 4567) LCD [] PWM 28
+SPI 0 B0 ACK [176] parser-complete 0
+SPI 0 B1 ACK [177] parser-complete 1
+SPI 0 B6-cut ACK [] parser-complete 0
+SPI 0 B6-bad ACK [] parser-complete 0
+SPI 0 B6 dark SPI2 ACK b6 RF frames [] RF FIFO/strobes '' parser-complete 1 RX ages (4700, 4567) after service (4700, 4567) LCD [] PWM 0
+SPI 0 B6 lit SPI2 ACK b6 RF frames [] RF FIFO/strobes '' parser-complete 1 RX ages (4700, 4567) after service (4700, 4567) LCD [] PWM 28
+TRAFFIC PASS
+PASS master-relight
+PASS legacy Home Step parity: both images hit the same historical 301 ms timing assertion
