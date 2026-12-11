@@ -1,5 +1,7 @@
 # V100 五卡口 TTL 联测固件
 
+**RC9 五卡口阶段候选**　[按卡口下载并查看验证范围](experimental/rc9-preview/) · [源码与复建](source/rc9-preview/)
+
 按灯体铭牌上的卡口字母下载。五个 BIN 均基于 RC2，索尼 S 口沿用 M256-test1。设备显示版本号沿用原厂，可用首页 SHA-256 区分此次更新。[五口下载与校验](../README.md#下载) · [历史 RC2 合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)
 
 下拉菜单已修复造型灯按钮右上角的两条白线。五个卡口均已在机顶、主控和从属模式下通过固件仿真，点按按钮可切换本机造型灯状态。

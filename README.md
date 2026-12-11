@@ -4,6 +4,8 @@
 
 ## 下载
 
+**V100 RC9 五卡口阶段候选已发布。** [选卡口和查看验证范围](V100/experimental/rc9-preview/) · [GitHub Release](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc9-preview) · [源码与复建](V100/source/rc9-preview/)
+
 V100 五个卡口的 TTL 联测固件使用下表原下载地址。[RC2 历史快照与合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)保留当时的版本。
 
 [iT32](iT32/) · [V100](V100/) · [其他闪光灯固件看这里](https://github.com/shengmojiaogexing/godox-firmware-lab)

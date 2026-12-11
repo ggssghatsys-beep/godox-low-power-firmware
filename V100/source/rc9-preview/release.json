@@ -1,0 +1,41 @@
+{
+  "tag": "v100-five-mount-rc9-preview",
+  "base_commit": "4f1d807e8d3eb4d50a14308bd9bf48078c649c3f",
+  "mounts": {
+    "C": {
+      "file": "V100C_V1.11.bin",
+      "base_commit": "4f1d807e8d3eb4d50a14308bd9bf48078c649c3f",
+      "size": 1007224,
+      "parent_sha256": "25a317ee0fda505ad6da12c9caf8014d1f4e62da2341b0ec5939a3cda9c042a0",
+      "sha256": "30c748364ca4012317cdec40d8f76d1d62ec927ae004653b4521166eb888d530"
+    },
+    "N": {
+      "file": "V100N_V1.05.bin",
+      "base_commit": "4f1d807e8d3eb4d50a14308bd9bf48078c649c3f",
+      "size": 1015808,
+      "parent_sha256": "c02e676887248083bd2bd959368bc731310d3569482808fcf2ea9bf213b33b48",
+      "sha256": "5e19857376dc5841950015199fe3f1fa18ee1161777dff5d319c4f9db75ea8a3"
+    },
+    "S": {
+      "file": "V100S_V1.06.bin",
+      "base_commit": "4f1d807e8d3eb4d50a14308bd9bf48078c649c3f",
+      "size": 1013192,
+      "parent_sha256": "3c8abaa839739da410f03d8a3c6df6752c67aef9bd27aacda0a7ab4f9a832e8b",
+      "sha256": "d68a20f157db7ff620401f8edc5864109e9a6b644329e2d0b66afa875216681c"
+    },
+    "F": {
+      "file": "V100F_V1.03.bin",
+      "base_commit": "4f1d807e8d3eb4d50a14308bd9bf48078c649c3f",
+      "size": 1002732,
+      "parent_sha256": "3af292ebb2b22bd85e4ec304f457a9dce7bb45a05bec62808040376b5c6dfc43",
+      "sha256": "a6399bff308be1130f308acda3ba7a64b5916f77450610f34d926c5309eaca8f"
+    },
+    "O": {
+      "file": "V100O_V1.04.bin",
+      "base_commit": "4f1d807e8d3eb4d50a14308bd9bf48078c649c3f",
+      "size": 999956,
+      "parent_sha256": "e603ba3af67c45783afc6a8baeceea96409b9bca15602dcf04326135f1ee2b69",
+      "sha256": "80ae3dadecc47835688e143edfb8ca0ce5ec8479822f08b84882ca667de20bd7"
+    }
+  }
+}
