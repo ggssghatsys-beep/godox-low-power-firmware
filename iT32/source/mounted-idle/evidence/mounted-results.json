@@ -1,0 +1,8248 @@
+{
+  "reference": {
+    "sha256": "69df9e6e13b921dd381689a05bbcde4714c685b5bcfa21cf2d106be20c45c29e",
+    "guards": {
+      "only-started-identification": "native_poll",
+      "mismatched-brand": "native_poll",
+      "unknown-brand": "native_poll",
+      "manual-single-contact": "native_poll",
+      "prepared-sync-stage": "native_poll",
+      "stop": "native_poll",
+      "power-off": "native_poll",
+      "multiple-flash": "native_poll",
+      "high-speed-flag": "native_poll",
+      "partial-frame": "native_poll",
+      "metering": "native_poll",
+      "active-window": "native_poll",
+      "optical-enabled": "native_poll",
+      "optical-installed": "native_poll",
+      "dark-probe": "native_poll",
+      "SR-RXNE": "native_poll",
+      "SR-BSY": "native_poll",
+      "SR-OVR": "native_poll",
+      "SPI-disabled": "native_poll",
+      "SPI-not-receive": "native_poll",
+      "NSS-selected": "native_poll",
+      "physical-select": "native_poll",
+      "physical-sync": "native_poll",
+      "PB15-wrong-port": "native_poll",
+      "PB15-masked": "native_poll",
+      "PB15-no-falling": "native_poll",
+      "PB15-rising": "native_poll",
+      "PC13-no-rising": "native_poll",
+      "S2-on-native-slot": "native_poll",
+      "timer-off": "native_poll",
+      "ready-byte-out-of-range": "native_poll",
+      "GPIOB-clock-off": "native_poll",
+      "pending-PB15": "native_poll",
+      "pending-PC13": "native_poll",
+      "disabled-IRQ40": "native_poll",
+      "disabled-IRQ36": "native_poll",
+      "flash-sleep-clock-off": "native_poll"
+    },
+    "steady_poll": {
+      "instruction_window": 12000,
+      "sram_reads": 4000,
+      "max_instructions_between_flag_reads": 3,
+      "read_counts_at_12000_modeled_time_units": {
+        "load1_taken_branch1": 4000,
+        "load2_taken_branch2": 2400,
+        "load2_taken_branch3": 2000
+      }
+    },
+    "ready_irq_phases": {
+      "preempted_instruction_phases": [
+        "0x808d222",
+        "0x808d224",
+        "0x808d228"
+      ],
+      "injected_widths": [
+        70,
+        71
+      ],
+      "pa0_writes_by_width": [
+        [],
+        [
+          1,
+          65536
+        ]
+      ]
+    },
+    "frames": [
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      }
+    ],
+    "direct_sync": [
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": true,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          62
+        ],
+        "output_driver": [
+          "0x80139dc",
+          "0x800ed1c"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": true,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          62
+        ],
+        "output_driver": [
+          "0x80139dc",
+          "0x8010888"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": true,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          62
+        ],
+        "output_driver": [
+          "0x80139dc",
+          "0x800ed1c"
+        ],
+        "pa0_writes": null,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": true,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          62
+        ],
+        "output_driver": [
+          "0x80139dc",
+          "0x8010888"
+        ],
+        "pa0_writes": null,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      }
+    ],
+    "select_samples": [
+      {
+        "ready": false,
+        "idle": "native_poll",
+        "release_sample": 0,
+        "sampled_high": [
+          1
+        ],
+        "selected": false,
+        "display_job": 0
+      },
+      {
+        "ready": false,
+        "idle": "native_poll",
+        "release_sample": 1,
+        "sampled_high": [
+          0,
+          1
+        ],
+        "selected": false,
+        "display_job": 0
+      },
+      {
+        "ready": false,
+        "idle": "native_poll",
+        "release_sample": 2,
+        "sampled_high": [
+          0,
+          0
+        ],
+        "selected": true,
+        "display_job": 0
+      },
+      {
+        "ready": true,
+        "idle": "native_poll",
+        "release_sample": 0,
+        "sampled_high": [
+          1
+        ],
+        "selected": false,
+        "display_job": 0
+      },
+      {
+        "ready": true,
+        "idle": "native_poll",
+        "release_sample": 1,
+        "sampled_high": [
+          0,
+          1
+        ],
+        "selected": false,
+        "display_job": 0
+      },
+      {
+        "ready": true,
+        "idle": "native_poll",
+        "release_sample": 2,
+        "sampled_high": [
+          0,
+          0
+        ],
+        "selected": true,
+        "display_job": 0
+      }
+    ]
+  },
+  "candidate": {
+    "sha256": "97927a1d7dcffc2397424aa8a5855473ff88023262bd9841a874459215e1d2bb",
+    "guards": {
+      "only-started-identification": "native_poll",
+      "mismatched-brand": "native_poll",
+      "unknown-brand": "native_poll",
+      "manual-single-contact": "native_poll",
+      "prepared-sync-stage": "native_poll",
+      "stop": "native_poll",
+      "power-off": "native_poll",
+      "multiple-flash": "native_poll",
+      "high-speed-flag": "native_poll",
+      "partial-frame": "native_poll",
+      "metering": "native_poll",
+      "active-window": "native_poll",
+      "optical-enabled": "native_poll",
+      "optical-installed": "native_poll",
+      "dark-probe": "native_poll",
+      "SR-RXNE": "native_poll",
+      "SR-BSY": "native_poll",
+      "SR-OVR": "native_poll",
+      "SPI-disabled": "native_poll",
+      "SPI-not-receive": "native_poll",
+      "NSS-selected": "native_poll",
+      "physical-select": "native_poll",
+      "physical-sync": "native_poll",
+      "PB15-wrong-port": "native_poll",
+      "PB15-masked": "native_poll",
+      "PB15-no-falling": "native_poll",
+      "PB15-rising": "native_poll",
+      "PC13-no-rising": "native_poll",
+      "S2-on-native-slot": "native_poll",
+      "timer-off": "native_poll",
+      "ready-byte-out-of-range": "native_poll",
+      "GPIOB-clock-off": "native_poll",
+      "pending-PB15": "native_poll",
+      "pending-PC13": "native_poll",
+      "disabled-IRQ40": "native_poll",
+      "disabled-IRQ36": "native_poll",
+      "flash-sleep-clock-off": "native_poll"
+    },
+    "steady_poll": {
+      "instruction_window": 12000,
+      "sram_reads": 924,
+      "max_instructions_between_flag_reads": 13,
+      "read_counts_at_12000_modeled_time_units": {
+        "load1_taken_branch1": 924,
+        "load2_taken_branch2": 667,
+        "load2_taken_branch3": 546
+      }
+    },
+    "ready_irq_phases": {
+      "preempted_instruction_phases": [
+        "0x8093d56",
+        "0x8093d58",
+        "0x8093d5c",
+        "0x8093d5e",
+        "0x8093d60",
+        "0x8093d62",
+        "0x8093d60",
+        "0x8093d62",
+        "0x8093d60",
+        "0x8093d62",
+        "0x8093d60",
+        "0x8093d62",
+        "0x8093d64"
+      ],
+      "injected_widths": [
+        70,
+        71
+      ],
+      "pa0_writes_by_width": [
+        [],
+        [
+          1,
+          65536
+        ]
+      ]
+    },
+    "frames": [
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "mounted_wait",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "mounted_wait",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "mounted_wait",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "mounted_wait",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "mounted_wait",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "mounted_wait",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "mounted_wait",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "mounted_wait",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "frame": "B0",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "frame": "B6",
+        "idle": "native_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 0,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "frame": "B0",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 25,
+        "ack": "b0",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 100,
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "frame": "B6",
+        "idle": "mounted_poll",
+        "selected": "native_poll",
+        "first_byte_stage": 1,
+        "irq36_count": 9,
+        "ack": "b6",
+        "radio_frames": [],
+        "lcd": [],
+        "ready_after": 1,
+        "metering": 1,
+        "activity_ticks": 0,
+        "display_job": 0
+      }
+    ],
+    "direct_sync": [
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Canon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 0,
+        "ready": true,
+        "prepared": true,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          62
+        ],
+        "output_driver": [
+          "0x80139dc",
+          "0x800ed1c"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Nikon",
+        "mode": 1,
+        "ready": true,
+        "prepared": true,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          62
+        ],
+        "output_driver": [
+          "0x80139dc",
+          "0x8010888"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 0,
+        "ready": true,
+        "prepared": true,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          62
+        ],
+        "output_driver": [
+          "0x80139dc",
+          "0x800ed1c"
+        ],
+        "pa0_writes": null,
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_wait",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Sony",
+        "mode": 1,
+        "ready": true,
+        "prepared": true,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          62
+        ],
+        "output_driver": [
+          "0x80139dc",
+          "0x8010888"
+        ],
+        "pa0_writes": null,
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-4",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "Fuji",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 0,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [
+          1,
+          65536
+        ],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": false,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "native_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 10000,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 0,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 32,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 33,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 58,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 59,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 70,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [],
+        "pa0_writes": [],
+        "display_job": 0
+      },
+      {
+        "brand": "native-7",
+        "mode": 1,
+        "ready": true,
+        "prepared": false,
+        "hold_instruction_quanta": 71,
+        "idle": "mounted_poll",
+        "irq_input_samples": [
+          33,
+          59,
+          71
+        ],
+        "output_driver": [
+          "0x80181f4"
+        ],
+        "pa0_writes": [],
+        "display_job": 0
+      }
+    ],
+    "select_samples": [
+      {
+        "ready": false,
+        "idle": "mounted_wait",
+        "release_sample": 0,
+        "sampled_high": [
+          1
+        ],
+        "selected": false,
+        "display_job": 0
+      },
+      {
+        "ready": false,
+        "idle": "mounted_wait",
+        "release_sample": 1,
+        "sampled_high": [
+          0,
+          1
+        ],
+        "selected": false,
+        "display_job": 0
+      },
+      {
+        "ready": false,
+        "idle": "mounted_wait",
+        "release_sample": 2,
+        "sampled_high": [
+          0,
+          0
+        ],
+        "selected": true,
+        "display_job": 0
+      },
+      {
+        "ready": true,
+        "idle": "mounted_poll",
+        "release_sample": 0,
+        "sampled_high": [
+          1
+        ],
+        "selected": false,
+        "display_job": 0
+      },
+      {
+        "ready": true,
+        "idle": "mounted_poll",
+        "release_sample": 1,
+        "sampled_high": [
+          0,
+          1
+        ],
+        "selected": false,
+        "display_job": 0
+      },
+      {
+        "ready": true,
+        "idle": "mounted_poll",
+        "release_sample": 2,
+        "sampled_high": [
+          0,
+          0
+        ],
+        "selected": true,
+        "display_job": 0
+      }
+    ],
+    "event_register_races": {
+      "ready": {
+        "boundaries": 246,
+        "registered_events_consumed_by_wfe": 15,
+        "reclassified_after_asleep": true
+      },
+      "posted-task": {
+        "boundaries": 246,
+        "registered_events_consumed_by_wfe": 4,
+        "reclassified_after_asleep": true
+      },
+      "select": {
+        "boundaries": 246,
+        "registered_events_consumed_by_wfe": 19,
+        "reclassified_after_asleep": true
+      }
+    }
+  },
+  "method": [
+    "Each board runs the native X5 detector from a pre-identified state and native active SPI2/EXTI setup. The real EXTI13/15 shared IRQ40 and IRQ36 vectors execute. IRQ arrival and wire levels are supplied by the fixture.",
+    "Cold physical select and first clock, analogue strobe width, energy and physical time are not measured. Pulse width is indexed by instruction position inside IRQ40. Settle-delay bodies in the reused fixture are abstracted.",
+    "Ready state preserves unmasked active execution. Remaining job detection delay is bounded separately by the instruction spacing between flag reads. Bus reads are measured at fixed retired-instruction count and under three published simple cost assumptions.",
+    "Sony prepared TTL/M comparisons stop at the native optical driver as the board fixture does not model ADC/DMA. Earliest unprepared sync runs native driver bodies for all six brand IDs.",
+    "Unready sleep uses WFE with interrupts open. The race replay models Armv7-M event-register semantics on exception return; the release of a sleeping core on a real board is not cycle simulated."
+  ]
+}

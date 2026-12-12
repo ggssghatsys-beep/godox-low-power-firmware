@@ -1,0 +1,639 @@
+{
+  "baseline_sha256": "69df9e6e13b921dd381689a05bbcde4714c685b5bcfa21cf2d106be20c45c29e",
+  "candidate_sha256": "97927a1d7dcffc2397424aa8a5855473ff88023262bd9841a874459215e1d2bb",
+  "shared_vector": {
+    "native_bright_timer": {
+      "psc": 83,
+      "arr": 199,
+      "dier": 1,
+      "nvic_irq54_enabled": true
+    },
+    "native_dark_timer": {
+      "psc": 55,
+      "arr": 199,
+      "dier": 1,
+      "nvic_irq54_enabled": true
+    },
+    "steady_irq54": {
+      "baseline": {
+        "instructions": 97,
+        "peak_firmware_stack_bytes": 24,
+        "timer_sr_reads": 9,
+        "mmio_reads": 13,
+        "encoder_pin_reads": 2,
+        "hal_timer_calls": 1,
+        "native_dac_calls": 1
+      },
+      "candidate": {
+        "instructions": 73,
+        "peak_firmware_stack_bytes": 24,
+        "timer_sr_reads": 2,
+        "mmio_reads": 7,
+        "encoder_pin_reads": 2,
+        "hal_timer_calls": 0,
+        "native_dac_calls": 1
+      }
+    },
+    "paired_dac_timer_cases": [
+      {
+        "channels": 1,
+        "timer_update": false,
+        "stats": {
+          "baseline": {
+            "instructions": 82,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 13,
+            "encoder_pin_reads": 0,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 58,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 2,
+            "mmio_reads": 7,
+            "encoder_pin_reads": 0,
+            "hal_timer_calls": 0,
+            "native_dac_calls": 1
+          }
+        }
+      },
+      {
+        "channels": 1,
+        "timer_update": true,
+        "stats": {
+          "baseline": {
+            "instructions": 112,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 15,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 88,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 2,
+            "mmio_reads": 9,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 0,
+            "native_dac_calls": 1
+          }
+        }
+      },
+      {
+        "channels": 2,
+        "timer_update": false,
+        "stats": {
+          "baseline": {
+            "instructions": 82,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 13,
+            "encoder_pin_reads": 0,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 58,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 2,
+            "mmio_reads": 7,
+            "encoder_pin_reads": 0,
+            "hal_timer_calls": 0,
+            "native_dac_calls": 1
+          }
+        }
+      },
+      {
+        "channels": 2,
+        "timer_update": true,
+        "stats": {
+          "baseline": {
+            "instructions": 112,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 15,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 88,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 2,
+            "mmio_reads": 9,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 0,
+            "native_dac_calls": 1
+          }
+        }
+      },
+      {
+        "channels": 3,
+        "timer_update": false,
+        "stats": {
+          "baseline": {
+            "instructions": 97,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 15,
+            "encoder_pin_reads": 0,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 73,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 2,
+            "mmio_reads": 9,
+            "encoder_pin_reads": 0,
+            "hal_timer_calls": 0,
+            "native_dac_calls": 1
+          }
+        }
+      },
+      {
+        "channels": 3,
+        "timer_update": true,
+        "stats": {
+          "baseline": {
+            "instructions": 127,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 17,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 103,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 2,
+            "mmio_reads": 11,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 0,
+            "native_dac_calls": 1
+          }
+        }
+      }
+    ],
+    "native_fallback": {
+      "local": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 90,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 0,
+          "native_dac_calls": 1
+        }
+      },
+      "receiver": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 90,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 0,
+          "native_dac_calls": 1
+        }
+      },
+      "unknown_role": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 90,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 0,
+          "native_dac_calls": 1
+        }
+      },
+      "s1_selected": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 93,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 0,
+          "native_dac_calls": 1
+        }
+      },
+      "s2_selected": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 93,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 0,
+          "native_dac_calls": 1
+        }
+      },
+      "installed": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 95,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 0,
+          "native_dac_calls": 1
+        }
+      },
+      "update_irq_off": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 114,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 14,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        }
+      },
+      "other_source_enabled": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 114,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 14,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        }
+      },
+      "dma_enabled": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 114,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 14,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        }
+      },
+      "different_timer_instance": {
+        "baseline": {
+          "instructions": 97,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        },
+        "candidate": {
+          "instructions": 111,
+          "peak_firmware_stack_bytes": 24,
+          "timer_sr_reads": 9,
+          "mmio_reads": 13,
+          "encoder_pin_reads": 2,
+          "hal_timer_calls": 1,
+          "native_dac_calls": 1
+        }
+      }
+    },
+    "ordered_nonmaster_sample_arrivals": 640,
+    "status_enable_combinations": 93,
+    "countdown_stop_live_combinations": 20,
+    "encoder_state_phase_direction_cases": 2048,
+    "rotation_sequences": [
+      {
+        "phases": [
+          3,
+          1,
+          0,
+          2,
+          3,
+          1,
+          0,
+          2,
+          3
+        ],
+        "direction_counts": [
+          0,
+          2
+        ]
+      },
+      {
+        "phases": [
+          3,
+          2,
+          0,
+          1,
+          3,
+          2,
+          0,
+          1,
+          3
+        ],
+        "direction_counts": [
+          2,
+          0
+        ]
+      }
+    ],
+    "reentry": {
+      "after_encoder_before_native_ack": {
+        "pending_on_return": false,
+        "stats": {
+          "baseline": {
+            "instructions": 97,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 13,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 73,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 2,
+            "mmio_reads": 7,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 0,
+            "native_dac_calls": 1
+          }
+        }
+      },
+      "after_native_ack": {
+        "pending_on_return": false,
+        "stats": {
+          "baseline": {
+            "instructions": 108,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 14,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 127,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 10,
+            "mmio_reads": 16,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          }
+        }
+      },
+      "after_dac": {
+        "pending_on_return": false,
+        "stats": {
+          "baseline": {
+            "instructions": 108,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 14,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 127,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 10,
+            "mmio_reads": 16,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          }
+        }
+      },
+      "tail_entry": {
+        "pending_on_return": false,
+        "stats": {
+          "baseline": {
+            "instructions": 108,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 14,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 127,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 10,
+            "mmio_reads": 16,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          }
+        }
+      },
+      "after_update_status_read": {
+        "pending_on_return": true,
+        "stats": {
+          "baseline": {
+            "instructions": 97,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 9,
+            "mmio_reads": 13,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 1,
+            "native_dac_calls": 1
+          },
+          "candidate": {
+            "instructions": 73,
+            "peak_firmware_stack_bytes": 24,
+            "timer_sr_reads": 2,
+            "mmio_reads": 7,
+            "encoder_pin_reads": 2,
+            "hal_timer_calls": 0,
+            "native_dac_calls": 1
+          }
+        }
+      }
+    }
+  },
+  "sender_rf": {
+    "sync_off": {
+      "80_rf_service_instructions_per_image": 13320,
+      "spi_batches": []
+    },
+    "sync_on": {
+      "80_rf_service_instructions_per_image": 14168,
+      "spi_batches": [
+        [
+          40,
+          "7fb4a00511353b"
+        ],
+        [
+          80,
+          "7fb4a00511353b"
+        ]
+      ]
+    },
+    "armed_recovery_at_second_tick": "180836333b060436",
+    "four_group_busy_retry": [
+      "7fa90abc2d353b7fa90abc2d353b",
+      "7fa90bbc2e353b7fa90bbc2e353b",
+      "7fa90cbc2f353b7fa90cbc2f353b",
+      "7fa90dbc30353b7fa90dbc30353b"
+    ],
+    "first_TEST": {
+      "configuration": "7fa90db101353b7fa90dbcff353b7fa90db101353b7fa90dbcff353b",
+      "trigger": "7fa950c001353b7fa950b300353b7fd509353b"
+    },
+    "first_shutter": {
+      "configuration": "7fa90db101353b7fa90dbcff353b7fa90db101353b7fa90dbcff353b",
+      "trigger": "7fd519353b"
+    }
+  },
+  "scope": "Instruction counts cover actual IRQ54 from vector entry to return before hardware unstacking. TIM_SR W0C, DAC_SR W1C and GPIO levels are modeled. RF task counts include the three native foreground calls and use the same SPI/delay driver boundaries on both sides. Board current, oscillator frequency, IRQ delivery time and radio air link are unmeasured.",
+  "scheduled_radio": {
+    "sync_off": {
+      "baseline": {
+        "tim4_updates": 400,
+        "tim6_updates": 2000,
+        "rf_calls": 80,
+        "housekeeping_flags": 20,
+        "irq54_instructions": 194000,
+        "transmissions": []
+      },
+      "candidate": {
+        "tim4_updates": 400,
+        "tim6_updates": 2000,
+        "rf_calls": 80,
+        "housekeeping_flags": 20,
+        "irq54_instructions": 146000,
+        "transmissions": []
+      }
+    },
+    "sync_on": {
+      "baseline": {
+        "tim4_updates": 400,
+        "tim6_updates": 2000,
+        "rf_calls": 80,
+        "housekeeping_flags": 20,
+        "irq54_instructions": 194000,
+        "transmissions": [
+          {
+            "ms": 200,
+            "rf_tick": 40,
+            "mosi": "7fb4a00511353b"
+          },
+          {
+            "ms": 400,
+            "rf_tick": 80,
+            "mosi": "7fb4a00511353b"
+          }
+        ]
+      },
+      "candidate": {
+        "tim4_updates": 400,
+        "tim6_updates": 2000,
+        "rf_calls": 80,
+        "housekeeping_flags": 20,
+        "irq54_instructions": 146000,
+        "transmissions": [
+          {
+            "ms": 200,
+            "rf_tick": 40,
+            "mosi": "7fb4a00511353b"
+          },
+          {
+            "ms": 400,
+            "rf_tick": 80,
+            "mosi": "7fb4a00511353b"
+          }
+        ]
+      }
+    }
+  },
+  "scheduled_radio_scope": "Nominal 400 ms: five serialized TIM6 vectors per native TIM4 vector. Real foreground task bits and RF calls run on that same CPU, including GPIO writes and software delays. LVGL and housekeeping bodies are omitted. Does not model nested arrival times or wall-clock latency."
+}

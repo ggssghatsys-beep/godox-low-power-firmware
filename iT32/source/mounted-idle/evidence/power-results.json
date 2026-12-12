@@ -1,0 +1,5711 @@
+{
+  "method": {
+    "calendar": "Same 331,776 instruction-equivalent quanta per scenario, 40 real IRQ30s, optional 200 phase-shifted IRQ54s. Stationary encoder high/high. Peripherals run actual firmware ISRs. Each native foreground task has its flag cleared, then its body is replaced by equivalent scratch-register clobbers on all three BINs.",
+    "measurements": "MMIO counts include CPU accesses to peripheral, bit-band and Cortex system space, split between dispatcher and each IRQ. Flag reads count every CPU read of the scheduler byte. Busy-loop reads count visits to 0808D222. WFI parks until the scheduled IRQ. WFE tracks a one-bit event register: any exception return sets it, and WFE consumes it without parking if already set. For a mounted fixture, native initial IRQ40 has left an event pending. Native ready and not-ready paths are measured separately.",
+    "hardware": "Native clocks, TIM4, optional TIM6+DAC, SPI2/EXTI13 and radio line8 configured as in the shallow-idle bench. For mounted profiles the X5 is pre-identified (state=3), PC13 sampled high by the full native detector to establish attached=1, then IRQ40 raises software NSS. Remaining line levels and LPEN clocks are modeled. No direct battery, wire-timing, current, or cycle measurements.",
+    "drift": "After first WFI, execute unmask and a complete no-work IRQ54. Mutate one guard input (or role/its matching hazard) before exception return. Continue from the actual continuation PC. Masked/SCR rejection may loop through dispatcher; capped at 1200 instructions.",
+    "races": "Post 01, 08 and 09 before every instruction of a clean cold or post-IRQ path and immediately following WFI. Delayed IRQs post flags after unmask, including a no-work wake for post-wait instruction boundaries and exception-return latching for mounted WFE. Assert both branch and surviving pending flags."
+  },
+  "event_register_reference": "https://support.arm.com/documentation/ka001269/latest/",
+  "images": {
+    "performance": {
+      "sha256": "b72f78b7ed6441486b3202fb4c1141e16cba399531db930211b8c0974bfe192e",
+      "calendars": {
+        "on_camera_detached": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 109024,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109064
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 308644,
+            "irq_instructions": 23132,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18600,
+            "busy_loop_flag_reads": 102824,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102864
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "sender_detached": {
+          "TIM4": {
+            "dispatch_instructions": 2320,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 324924,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 451,
+                "mmio_writes": 0,
+                "flag_reads": 145
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 13320,
+            "irq_instructions": 23132,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18600,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 295324,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 2651,
+                "mmio_writes": 0,
+                "flag_reads": 745
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "sender_mounted": {
+          "TIM4": {
+            "dispatch_instructions": 2320,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 324924,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 451,
+                "mmio_writes": 0,
+                "flag_reads": 145
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 13320,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 294524,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 2651,
+                "mmio_writes": 0,
+                "flag_reads": 745
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "receiver_detached": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 109024,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109064
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 308644,
+            "irq_instructions": 23132,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18600,
+            "busy_loop_flag_reads": 102824,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102864
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "receiver_mounted": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 109024,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109064
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102557,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                12,
+                12,
+                12,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                21,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102597
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Nikon_recycling": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 109024,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109064
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102557,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                12,
+                12,
+                12,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                21,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102597
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Nikon_ready": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 109024,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109064
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102557,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                12,
+                12,
+                12,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                21,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102597
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Sony_recycling": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 109024,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109064
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102557,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                12,
+                12,
+                12,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                21,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102597
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Sony_ready": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 109024,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109064
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102557,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                12,
+                12,
+                12,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                21,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102597
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_unknown_to_guard_recycling": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 109024,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109064
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102557,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                12,
+                12,
+                12,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                21,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102597
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_unknown_to_guard_ready": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 109024,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109064
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102557,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                12,
+                12,
+                12,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                21,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102597
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "sender_clock_mismatch": {
+          "TIM4_TIM6": {
+            "dispatch_instructions": 308644,
+            "irq_instructions": 23132,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18600,
+            "busy_loop_flag_reads": 102779,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 27,
+                "mmio_writes": 0,
+                "flag_reads": 102819
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "mounted_clock_mismatch": {
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102557,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                12,
+                12,
+                12,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                21,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102597
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        }
+      },
+      "ready_poll_phases": {
+        "poll_loop_instruction_boundaries": 3,
+        "injections": 9,
+        "instruction_hooks_from_post_to_native_handler": {
+          "1": [
+            9,
+            11,
+            10
+          ],
+          "8": [
+            12,
+            14,
+            13
+          ],
+          "9": [
+            9,
+            11,
+            10
+          ]
+        }
+      }
+    },
+    "previous": {
+      "sha256": "69df9e6e13b921dd381689a05bbcde4714c685b5bcfa21cf2d106be20c45c29e",
+      "calendars": {
+        "on_camera_detached": {
+          "TIM4": {
+            "dispatch_instructions": 7486,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 319758,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 1230,
+                "mmio_writes": 0,
+                "flag_reads": 145
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 43686,
+            "irq_instructions": 23132,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18600,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 264958,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 7230,
+                "mmio_writes": 0,
+                "flag_reads": 745
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "sender_detached": {
+          "TIM4": {
+            "dispatch_instructions": 2976,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 324268,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 533,
+                "mmio_writes": 0,
+                "flag_reads": 145
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 17176,
+            "irq_instructions": 23132,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18600,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 291468,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 3133,
+                "mmio_writes": 0,
+                "flag_reads": 745
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "sender_mounted": {
+          "TIM4": {
+            "dispatch_instructions": 2976,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 324268,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 533,
+                "mmio_writes": 0,
+                "flag_reads": 145
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 17176,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 290668,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 3133,
+                "mmio_writes": 0,
+                "flag_reads": 745
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "receiver_detached": {
+          "TIM4": {
+            "dispatch_instructions": 9290,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 317954,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 1640,
+                "mmio_writes": 0,
+                "flag_reads": 145
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 54290,
+            "irq_instructions": 23132,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18600,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 254354,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 9640,
+                "mmio_writes": 0,
+                "flag_reads": 745
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "receiver_mounted": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108976,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                12,
+                12,
+                12,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                21,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109016
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102509,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                13,
+                11,
+                12,
+                13,
+                12,
+                13,
+                11,
+                12
+              ],
+              "8": [
+                22,
+                21
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102549
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Nikon_recycling": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108982,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                13,
+                11,
+                12,
+                13,
+                12,
+                13,
+                11,
+                12
+              ],
+              "8": [
+                22,
+                21
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109022
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102515,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102555
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Nikon_ready": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108982,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                13,
+                11,
+                12,
+                13,
+                12,
+                13,
+                11,
+                12
+              ],
+              "8": [
+                22,
+                21
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109022
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102515,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102555
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Sony_recycling": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108982,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                13,
+                11,
+                12,
+                13,
+                12,
+                13,
+                11,
+                12
+              ],
+              "8": [
+                22,
+                21
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109022
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102515,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102555
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Sony_ready": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108982,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                13,
+                11,
+                12,
+                13,
+                12,
+                13,
+                11,
+                12
+              ],
+              "8": [
+                22,
+                21
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109022
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102515,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102555
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_unknown_to_guard_recycling": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108982,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                13,
+                11,
+                12,
+                13,
+                12,
+                13,
+                11,
+                12
+              ],
+              "8": [
+                22,
+                21
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109022
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102515,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102555
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_unknown_to_guard_ready": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108982,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                13,
+                11,
+                12,
+                13,
+                12,
+                13,
+                11,
+                12
+              ],
+              "8": [
+                22,
+                21
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109022
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102515,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102555
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "sender_clock_mismatch": {
+          "TIM4_TIM6": {
+            "dispatch_instructions": 308644,
+            "irq_instructions": 23132,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18600,
+            "busy_loop_flag_reads": 102773,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                13,
+                11,
+                12,
+                13,
+                12,
+                13,
+                11,
+                12
+              ],
+              "8": [
+                22,
+                21
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 27,
+                "mmio_writes": 0,
+                "flag_reads": 102813
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "mounted_clock_mismatch": {
+          "TIM4_TIM6": {
+            "dispatch_instructions": 307844,
+            "irq_instructions": 23932,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 19400,
+            "busy_loop_flag_reads": 102515,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                13,
+                12,
+                11,
+                11,
+                13,
+                12,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102555
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        }
+      },
+      "ready_poll_phases": {
+        "poll_loop_instruction_boundaries": 3,
+        "injections": 9,
+        "instruction_hooks_from_post_to_native_handler": {
+          "1": [
+            9,
+            11,
+            10
+          ],
+          "8": [
+            12,
+            14,
+            13
+          ],
+          "9": [
+            9,
+            11,
+            10
+          ]
+        }
+      },
+      "sender_after_no_work_irq_drift": {
+        "stable": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 70,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 2,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "event_wake_only_SCR": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 70,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 2,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "unrelated_task_bits": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 70,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 2,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "valid_alternative_CR1": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 70,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 2,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "valid_alternative_SMCR": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 70,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 2,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "additional_UI_sources": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 70,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 2,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "work_bit0": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 6,
+          "exit_pc": "0x8055d46"
+        },
+        "work_bit3": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 9,
+          "exit_pc": "0x8055d82"
+        },
+        "work_both": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 6,
+          "exit_pc": "0x8055d46"
+        },
+        "AHB1_new_uncovered_run_clock": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 30,
+          "exit_pc": "0x808d222"
+        },
+        "AHB1_DMA2_sleep_gate": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 30,
+          "exit_pc": "0x808d222"
+        },
+        "APB1_new_uncovered_run_clock": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 34,
+          "exit_pc": "0x808d222"
+        },
+        "APB1_SPI2_sleep_gate": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 34,
+          "exit_pc": "0x808d222"
+        },
+        "APB2_new_uncovered_run_clock": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 38,
+          "exit_pc": "0x808d222"
+        },
+        "APB2_SYSCFG_sleep_gate": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 38,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_removed_from_run_tree": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 41,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_sleep_gated": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 34,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_stopped": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 47,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_update_disabled": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 47,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_one_pulse": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 47,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_ARR_zero": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 54,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_update_interrupt_disabled": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 57,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_hardware_clock": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 51,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_1": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 51,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_2": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 51,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_3": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 51,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_4": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 51,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_5": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 51,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_6": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 51,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_7": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 51,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_IRQ30_disabled": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 63,
+          "exit_pc": "0x808d222"
+        },
+        "sleepdeep_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x8055d40"
+        },
+        "sleeponexit_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x8055d40"
+        },
+        "PRIMASK_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x808d1b4"
+        },
+        "BASEPRI_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x808d1ae"
+        },
+        "FAULTMASK_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x8055d3e"
+        },
+        "role_unrecognized": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 18,
+          "exit_pc": "0x808d222"
+        },
+        "role0_shoe_detection_started": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 27,
+          "exit_pc": "0x808d222"
+        },
+        "role4_receiver_FTSR_disabled": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 47,
+          "exit_pc": "0x808d222"
+        },
+        "role0_eligible": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 180,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "APB1ENR": 4,
+            "APB2ENR": 2,
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1LPENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "role4_eligible": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 224,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "AHB1ENR": 2,
+            "APB2ENR": 3,
+            "NVIC_ISER0": 2,
+            "APB1ENR": 4,
+            "SCR": 1,
+            "AHB1LPENR": 1,
+            "APB1LPENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1
+          }
+        }
+      }
+    },
+    "candidate": {
+      "sha256": "97927a1d7dcffc2397424aa8a5855473ff88023262bd9841a874459215e1d2bb",
+      "calendars": {
+        "on_camera_detached": {
+          "TIM4": {
+            "dispatch_instructions": 8058,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 319186,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "8": [
+                19,
+                19
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 1230,
+                "mmio_writes": 0,
+                "flag_reads": 145
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 47058,
+            "irq_instructions": 21732,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 17200,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 262986,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "8": [
+                19,
+                19
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 7230,
+                "mmio_writes": 0,
+                "flag_reads": 745
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "sender_detached": {
+          "TIM4": {
+            "dispatch_instructions": 2234,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 325010,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                11,
+                11,
+                11,
+                11,
+                11,
+                11,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 492,
+                "mmio_writes": 0,
+                "flag_reads": 113
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 12434,
+            "irq_instructions": 18332,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 13800,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 301010,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                11,
+                11,
+                11,
+                11,
+                11,
+                11,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 2892,
+                "mmio_writes": 0,
+                "flag_reads": 513
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 1400,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "sender_mounted": {
+          "TIM4": {
+            "dispatch_instructions": 2234,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 325010,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                11,
+                11,
+                11,
+                11,
+                11,
+                11,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 492,
+                "mmio_writes": 0,
+                "flag_reads": 113
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 12434,
+            "irq_instructions": 19132,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 14600,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 300210,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                11,
+                11,
+                11,
+                11,
+                11,
+                11,
+                11
+              ],
+              "8": [
+                20,
+                20
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 2892,
+                "mmio_writes": 0,
+                "flag_reads": 513
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 1400,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "receiver_detached": {
+          "TIM4": {
+            "dispatch_instructions": 9657,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 41,
+            "wfi_parks": 41,
+            "wfi_releases": 40,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 317587,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "8": [
+                19,
+                19
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 1640,
+                "mmio_writes": 0,
+                "flag_reads": 145
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 56457,
+            "irq_instructions": 21732,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 17200,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 241,
+            "wfi_parks": 241,
+            "wfi_releases": 240,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 253587,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 1,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10,
+                10
+              ],
+              "8": [
+                19,
+                19
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 9640,
+                "mmio_writes": 0,
+                "flag_reads": 745
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "receiver_mounted": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108961,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                14,
+                13,
+                15,
+                14,
+                14,
+                13,
+                15,
+                14
+              ],
+              "8": [
+                23,
+                23
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 109001
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 309244,
+            "irq_instructions": 22532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18000,
+            "busy_loop_flag_reads": 102961,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                14,
+                13,
+                15,
+                14,
+                14,
+                13,
+                15,
+                14
+              ],
+              "8": [
+                23,
+                23
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 103001
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Nikon_recycling": {
+          "TIM4": {
+            "dispatch_instructions": 19418,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 82,
+            "wfe_consumed_stale_event": 41,
+            "wfe_parks": 41,
+            "wfe_releases": 40,
+            "waiting_quanta": 307826,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 3116,
+                "mmio_writes": 0,
+                "flag_reads": 268
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 113818,
+            "irq_instructions": 22532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18000,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 482,
+            "wfe_consumed_stale_event": 241,
+            "wfe_parks": 241,
+            "wfe_releases": 240,
+            "waiting_quanta": 195426,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 18316,
+                "mmio_writes": 0,
+                "flag_reads": 1468
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Nikon_ready": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 25020,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                17,
+                10,
+                16,
+                15,
+                21,
+                14,
+                20
+              ],
+              "8": [
+                25,
+                29
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 333,
+                "mmio_writes": 0,
+                "flag_reads": 25060
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 309244,
+            "irq_instructions": 22532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18000,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 23635,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                19,
+                13,
+                20,
+                20,
+                14,
+                21,
+                15
+              ],
+              "8": [
+                29,
+                24
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 333,
+                "mmio_writes": 0,
+                "flag_reads": 23675
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Sony_recycling": {
+          "TIM4": {
+            "dispatch_instructions": 19418,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 82,
+            "wfe_consumed_stale_event": 41,
+            "wfe_parks": 41,
+            "wfe_releases": 40,
+            "waiting_quanta": 307826,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 3116,
+                "mmio_writes": 0,
+                "flag_reads": 268
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 113818,
+            "irq_instructions": 22532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18000,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 482,
+            "wfe_consumed_stale_event": 241,
+            "wfe_parks": 241,
+            "wfe_releases": 240,
+            "waiting_quanta": 195426,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ],
+              "8": [
+                17,
+                17
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 18316,
+                "mmio_writes": 0,
+                "flag_reads": 1468
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_Sony_ready": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 25020,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                11,
+                17,
+                10,
+                16,
+                15,
+                21,
+                14,
+                20
+              ],
+              "8": [
+                25,
+                29
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 333,
+                "mmio_writes": 0,
+                "flag_reads": 25060
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 309244,
+            "irq_instructions": 22532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18000,
+            "busy_loop_flag_reads": 0,
+            "mounted_poll_flag_reads": 23635,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                12,
+                19,
+                13,
+                20,
+                20,
+                14,
+                21,
+                15
+              ],
+              "8": [
+                29,
+                24
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 333,
+                "mmio_writes": 0,
+                "flag_reads": 23675
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_unknown_to_guard_recycling": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108958,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                15,
+                15,
+                15,
+                15,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                24,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 108998
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 309244,
+            "irq_instructions": 22532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18000,
+            "busy_loop_flag_reads": 102958,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                15,
+                15,
+                15,
+                15,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                24,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102998
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "on_camera_mounted_unknown_to_guard_ready": {
+          "TIM4": {
+            "dispatch_instructions": 327244,
+            "irq_instructions": 4532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 0,
+            "busy_loop_flag_reads": 108958,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 0,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                15,
+                15,
+                15,
+                15,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                24,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 108998
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 0
+              }
+            }
+          },
+          "TIM4_TIM6": {
+            "dispatch_instructions": 309244,
+            "irq_instructions": 22532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18000,
+            "busy_loop_flag_reads": 102958,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                15,
+                15,
+                15,
+                15,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                24,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 0,
+                "mmio_writes": 0,
+                "flag_reads": 102998
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "sender_clock_mismatch": {
+          "TIM4_TIM6": {
+            "dispatch_instructions": 313444,
+            "irq_instructions": 18332,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 13800,
+            "busy_loop_flag_reads": 104367,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                15,
+                15,
+                15,
+                15,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                24,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 27,
+                "mmio_writes": 0,
+                "flag_reads": 104407
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 1400,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        },
+        "mounted_clock_mismatch": {
+          "TIM4_TIM6": {
+            "dispatch_instructions": 309244,
+            "irq_instructions": 22532,
+            "irq30_instructions": 4532,
+            "irq54_instructions": 18000,
+            "busy_loop_flag_reads": 102553,
+            "mounted_poll_flag_reads": 0,
+            "wfi_entries": 0,
+            "wfi_parks": 0,
+            "wfi_releases": 0,
+            "wfe_entries": 0,
+            "wfe_consumed_stale_event": 0,
+            "wfe_parks": 0,
+            "wfe_releases": 0,
+            "waiting_quanta": 0,
+            "tim4_interrupts": 40,
+            "tim6_interrupts": 200,
+            "elapsed_quanta": 331776,
+            "max_irq_dispatch_delay_quanta": 0,
+            "task_service_order": [
+              1,
+              1,
+              1,
+              1,
+              8,
+              1,
+              1,
+              1,
+              1,
+              8
+            ],
+            "irq_return_to_task_clear_quanta": {
+              "1": [
+                15,
+                15,
+                15,
+                15,
+                13,
+                13,
+                13,
+                13
+              ],
+              "8": [
+                24,
+                22
+              ]
+            },
+            "memory_accesses": {
+              "dispatcher": {
+                "mmio_reads": 207,
+                "mmio_writes": 0,
+                "flag_reads": 102593
+              },
+              "irq30": {
+                "mmio_reads": 368,
+                "mmio_writes": 48,
+                "flag_reads": 10
+              },
+              "irq54": {
+                "mmio_reads": 2600,
+                "mmio_writes": 200,
+                "flag_reads": 0
+              }
+            }
+          }
+        }
+      },
+      "ready_poll_phases": {
+        "poll_loop_instruction_boundaries": 13,
+        "injections": 39,
+        "instruction_hooks_from_post_to_native_handler": {
+          "1": [
+            8,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9
+          ],
+          "8": [
+            11,
+            23,
+            22,
+            21,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12
+          ],
+          "9": [
+            8,
+            20,
+            19,
+            18,
+            17,
+            16,
+            15,
+            14,
+            13,
+            12,
+            11,
+            10,
+            9
+          ]
+        }
+      },
+      "sender_after_no_work_irq_drift": {
+        "stable": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 50,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 1,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "event_wake_only_SCR": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 52,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 1,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "unrelated_task_bits": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 54,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 1,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "valid_alternative_CR1": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 53,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 1,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "valid_alternative_SMCR": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 53,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 1,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "additional_UI_sources": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 50,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 1,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "work_bit0": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 9,
+          "exit_pc": "0x8055d46"
+        },
+        "work_bit3": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 11,
+          "exit_pc": "0x8055d82"
+        },
+        "work_both": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 9,
+          "exit_pc": "0x8055d46"
+        },
+        "AHB1_new_uncovered_run_clock": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 24,
+          "exit_pc": "0x808d222"
+        },
+        "AHB1_DMA2_sleep_gate": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 24,
+          "exit_pc": "0x808d222"
+        },
+        "APB1_new_uncovered_run_clock": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 30,
+          "exit_pc": "0x808d222"
+        },
+        "APB1_SPI2_sleep_gate": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 30,
+          "exit_pc": "0x808d222"
+        },
+        "APB2_new_uncovered_run_clock": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 34,
+          "exit_pc": "0x808d222"
+        },
+        "APB2_SYSCFG_sleep_gate": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 34,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_removed_from_run_tree": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 27,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_sleep_gated": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 30,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_stopped": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 41,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_update_disabled": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 41,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_one_pulse": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 41,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_ARR_zero": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 41,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_update_interrupt_disabled": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 44,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_hardware_clock": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 43,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_1": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 43,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_2": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 43,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_3": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 43,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_4": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 43,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_5": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 43,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_6": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 43,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_slave_7": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 43,
+          "exit_pc": "0x808d222"
+        },
+        "TIM4_IRQ30_disabled": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 47,
+          "exit_pc": "0x808d222"
+        },
+        "sleepdeep_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x8055d7a"
+        },
+        "sleeponexit_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x8055d7a"
+        },
+        "PRIMASK_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x8055d7a"
+        },
+        "BASEPRI_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x808d7c8"
+        },
+        "FAULTMASK_set": {
+          "reached_wfi": false,
+          "reached_busy": false,
+          "instructions": 1200,
+          "exit_pc": "0x8055d7a"
+        },
+        "role_unrecognized": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 28,
+          "exit_pc": "0x808d222"
+        },
+        "role0_shoe_detection_started": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 42,
+          "exit_pc": "0x808d222"
+        },
+        "role4_receiver_FTSR_disabled": {
+          "reached_wfi": false,
+          "reached_busy": true,
+          "instructions": 57,
+          "exit_pc": "0x808d222"
+        },
+        "role0_eligible": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 199,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "APB1ENR": 4,
+            "APB2ENR": 2,
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1LPENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "role4_eligible": {
+          "reached_wfi": true,
+          "reached_busy": false,
+          "instructions": 238,
+          "exit_pc": "0x808d216",
+          "live_reads": {
+            "AHB1ENR": 2,
+            "APB2ENR": 3,
+            "NVIC_ISER0": 2,
+            "APB1ENR": 4,
+            "SCR": 1,
+            "AHB1LPENR": 1,
+            "APB1LPENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1
+          }
+        }
+      },
+      "task_races": {
+        "role_3_detached_cold": {
+          "instruction_boundaries": 58,
+          "injections": 174,
+          "service_entries": {
+            "bit0": 113,
+            "bit3": 61
+          },
+          "simultaneous_priority": {
+            "bit0_first": 55,
+            "bit3_first_native_split": 3
+          },
+          "entry_pc": "0x8055d3a",
+          "to_first_park_instructions": 56,
+          "full_gate_mmio_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 1,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "role_3_detached_hot": {
+          "instruction_boundaries": 52,
+          "injections": 156,
+          "service_entries": {
+            "bit0": 104,
+            "bit3": 52
+          },
+          "simultaneous_priority": {
+            "bit0_first": 52
+          },
+          "entry_pc": "0x808d21a",
+          "to_first_park_instructions": 50,
+          "full_gate_mmio_reads": {
+            "SCR": 1,
+            "AHB1ENR": 1,
+            "AHB1LPENR": 1,
+            "APB1ENR": 1,
+            "APB1LPENR": 1,
+            "APB2ENR": 1,
+            "APB2LPENR": 1,
+            "TIM4_CR1": 1,
+            "TIM4_SMCR": 1,
+            "TIM4_ARR": 1,
+            "TIM4_DIER": 1,
+            "NVIC_ISER0": 1
+          }
+        },
+        "role_0_mounted_cold": {
+          "instruction_boundaries": 474,
+          "injections": 1422,
+          "service_entries": {
+            "bit0": 942,
+            "bit3": 480
+          },
+          "simultaneous_priority": {
+            "bit0_first": 468,
+            "bit3_first_native_split": 6
+          },
+          "entry_pc": "0x8055d3a",
+          "to_first_park_instructions": 472,
+          "full_gate_mmio_reads": {
+            "AHB1ENR": 4,
+            "APB1ENR": 8,
+            "APB2ENR": 6,
+            "SCR": 2,
+            "AHB1LPENR": 4,
+            "APB1LPENR": 2,
+            "APB2LPENR": 2,
+            "TIM4_CR1": 2,
+            "TIM4_SMCR": 2,
+            "TIM4_ARR": 2,
+            "TIM4_DIER": 2,
+            "NVIC_ISER0": 2
+          }
+        },
+        "role_0_mounted_hot": {
+          "instruction_boundaries": 474,
+          "injections": 1422,
+          "service_entries": {
+            "bit0": 942,
+            "bit3": 480
+          },
+          "simultaneous_priority": {
+            "bit0_first": 468,
+            "bit3_first_native_split": 6
+          },
+          "entry_pc": "0x8093d8a",
+          "to_first_park_instructions": 472,
+          "full_gate_mmio_reads": {
+            "AHB1ENR": 4,
+            "APB1ENR": 8,
+            "APB2ENR": 6,
+            "SCR": 2,
+            "AHB1LPENR": 4,
+            "APB1LPENR": 2,
+            "APB2LPENR": 2,
+            "TIM4_CR1": 2,
+            "TIM4_SMCR": 2,
+            "TIM4_ARR": 2,
+            "TIM4_DIER": 2,
+            "NVIC_ISER0": 2
+          }
+        }
+      }
+    }
+  }
+}

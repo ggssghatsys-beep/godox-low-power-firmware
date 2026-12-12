@@ -1,0 +1,692 @@
+{
+  "baseline": {
+    "stable_idle": "busy",
+    "startup_registers": {
+      "0x40023830": "0x8f",
+      "0x40023850": "0x7e6791ff",
+      "0x40023840": "0x10004004",
+      "0x40023860": "0x10004004",
+      "0x40023844": "0x4000",
+      "0x40023864": "0x4000",
+      "0x40020000": "0x54100000",
+      "0x40020800": "0x40501044",
+      "0x40000828": "0x37",
+      "0x40013810": "0x2",
+      "0x40013c00": "0xa134",
+      "0x40013c0c": "0xa114",
+      "0x40013c08": "0x2020",
+      "nvic_iser0": "0x40800500"
+    },
+    "immediate_burst": {
+      "frames": 33,
+      "driver_calls": 17,
+      "sclk_edges": 1848,
+      "serialized_trace_sha256": "c9b048eee8aa4cf7fdf1ac09d1518e38b4e7745f22f199c60b6f131a17910a8a"
+    },
+    "first_and_burst": [
+      {
+        "input": "d5090000",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "d5090000"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x803121c"
+        ],
+        "sclk_edges": 56,
+        "power": 40,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "a90abc24",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a90abc24"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 56,
+        "power": 36,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "a90abc2c",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a90abc2c"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 56,
+        "power": 44,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "d5090000",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "d5090000"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x803121c"
+        ],
+        "sclk_edges": 56,
+        "power": 44,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "a90bbc22",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a90bbc22"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 56,
+        "power": 44,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "a90abc30",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a90abc30"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 56,
+        "power": 48,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "d5090000",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "d5090000"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x803121c"
+        ],
+        "sclk_edges": 56,
+        "power": 48,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "d5190000",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "d5190000"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x8031650"
+        ],
+        "sclk_edges": 56,
+        "power": 48,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      }
+    ],
+    "recovery": {
+      "first": {
+        "input": "a950b402",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a950b402"
+          },
+          {
+            "mosi": "0601",
+            "miso": ""
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 72,
+        "power": 40,
+        "rx_countdown": 100,
+        "acks": [
+          "0x100",
+          "0x100",
+          "0x100"
+        ]
+      },
+      "idle_during": "busy",
+      "ticks_to_expiry": 100,
+      "expiry_transfers": [
+        {
+          "mosi": "36",
+          "miso": ""
+        },
+        {
+          "mosi": "33",
+          "miso": ""
+        },
+        {
+          "mosi": "3a",
+          "miso": ""
+        },
+        {
+          "mosi": "34",
+          "miso": ""
+        },
+        {
+          "mosi": "0604",
+          "miso": ""
+        }
+      ],
+      "early_rising_edge": {
+        "input": "",
+        "edge": "rising",
+        "transfers": [
+          {
+            "mosi": "0604",
+            "miso": ""
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x803121c"
+        ],
+        "sclk_edges": 32,
+        "power": 40,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100",
+          "0x100",
+          "0x100"
+        ]
+      }
+    },
+    "sha256": "b72f78b7ed6441486b3202fb4c1141e16cba399531db930211b8c0974bfe192e"
+  },
+  "candidate": {
+    "stable_idle": "shallow",
+    "startup_registers": {
+      "0x40023830": "0x8f",
+      "0x40023850": "0x7e6791ff",
+      "0x40023840": "0x10004004",
+      "0x40023860": "0x10004004",
+      "0x40023844": "0x4000",
+      "0x40023864": "0x4000",
+      "0x40020000": "0x54100000",
+      "0x40020800": "0x40501044",
+      "0x40000828": "0x37",
+      "0x40013810": "0x2",
+      "0x40013c00": "0xa134",
+      "0x40013c0c": "0xa114",
+      "0x40013c08": "0x2020",
+      "nvic_iser0": "0x40800500"
+    },
+    "immediate_burst": {
+      "frames": 33,
+      "driver_calls": 17,
+      "sclk_edges": 1848,
+      "serialized_trace_sha256": "c9b048eee8aa4cf7fdf1ac09d1518e38b4e7745f22f199c60b6f131a17910a8a"
+    },
+    "first_and_burst": [
+      {
+        "input": "d5090000",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "d5090000"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x803121c"
+        ],
+        "sclk_edges": 56,
+        "power": 40,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "a90abc24",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a90abc24"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 56,
+        "power": 36,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "a90abc2c",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a90abc2c"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 56,
+        "power": 44,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "d5090000",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "d5090000"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x803121c"
+        ],
+        "sclk_edges": 56,
+        "power": 44,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "a90bbc22",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a90bbc22"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 56,
+        "power": 44,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "a90abc30",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a90abc30"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 56,
+        "power": 48,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "d5090000",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "d5090000"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x803121c"
+        ],
+        "sclk_edges": 56,
+        "power": 48,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      {
+        "input": "d5190000",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "d5190000"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x8031650"
+        ],
+        "sclk_edges": 56,
+        "power": 48,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      }
+    ],
+    "recovery": {
+      "first": {
+        "input": "a950b402",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "a950b402"
+          },
+          {
+            "mosi": "0601",
+            "miso": ""
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [],
+        "sclk_edges": 72,
+        "power": 40,
+        "rx_countdown": 100,
+        "acks": [
+          "0x100",
+          "0x100",
+          "0x100"
+        ]
+      },
+      "idle_during": "busy",
+      "ticks_to_expiry": 100,
+      "expiry_transfers": [
+        {
+          "mosi": "36",
+          "miso": ""
+        },
+        {
+          "mosi": "33",
+          "miso": ""
+        },
+        {
+          "mosi": "3a",
+          "miso": ""
+        },
+        {
+          "mosi": "34",
+          "miso": ""
+        },
+        {
+          "mosi": "0604",
+          "miso": ""
+        }
+      ],
+      "early_rising_edge": {
+        "input": "",
+        "edge": "rising",
+        "transfers": [
+          {
+            "mosi": "0604",
+            "miso": ""
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x803121c"
+        ],
+        "sclk_edges": 32,
+        "power": 40,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100",
+          "0x100",
+          "0x100"
+        ]
+      }
+    },
+    "sha256": "97927a1d7dcffc2397424aa8a5855473ff88023262bd9841a874459215e1d2bb",
+    "rf_guards": {
+      "rx_arms_rising_inside_guard": "busy",
+      "latched_before_dsb": {
+        "input": "d5090000",
+        "edge": "falling",
+        "transfers": [
+          {
+            "mosi": "ff",
+            "miso": "d5090000"
+          },
+          {
+            "mosi": "3a",
+            "miso": ""
+          },
+          {
+            "mosi": "34",
+            "miso": ""
+          }
+        ],
+        "drivers": [
+          "0x803121c"
+        ],
+        "sclk_edges": 56,
+        "power": 40,
+        "rx_countdown": 0,
+        "acks": [
+          "0x100"
+        ]
+      },
+      "independent_fallbacks": [
+        "wrong_port",
+        "exti_mask",
+        "falling_off",
+        "rising_on",
+        "gpioa_off",
+        "gpioc_off",
+        "syscfg_off",
+        "gpioa_lp_off",
+        "syscfg_lp_off",
+        "irq23_off",
+        "irq30_off",
+        "countdown_nonzero"
+      ]
+    }
+  },
+  "scope": "Native Cortex-M instructions from dispatcher to idle, IRQ23 vector from application table, EXTI9_5 handler, GPIOA/GPIOC bit-banged serial and receiver decoder, foreground RF calls and countdown. PC8 edges, transceiver-ready and FIFO MISO bits, WFI release and exception entry/return are modeled. Flash-driver entry is observed and its high-voltage output stubbed. The burst presents separate edges after preceding IRQ acknowledgement, with zero foreground RF task calls between frames. The immediate burst delivers 33 frames, reentering IRQ23 immediately after the last return on frames 2\u201333. No RF air link, interrupt latency, overlapping FIFO arrivals, physical flash or board current measured.",
+  "tested_power_state": "Dark screen, peripheral startup and native RX arm executed. The retained-clock registers and detached inputs are modeled, and do not identify the physical MCU or prove measured residency."
+}

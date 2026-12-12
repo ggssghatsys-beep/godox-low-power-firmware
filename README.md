@@ -10,7 +10,7 @@
 
 | 文件夹 | 适用机型 | 固件 |
 | --- | --- | --- |
-| [iT32](iT32/) | 普通版 iT32 V1.18，修复 USB 充电时进入深睡和自动关机的问题，恢复 S1/S2 光控待机保护 | [正式发布](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-charge-standby) · [iT32_V1.18.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/iT32/iT32_V1.18.bin) · [源码与重建](iT32/source/charge-standby/) · [中文手册](iT32/iT32-使用说明.html) |
+| [iT32](iT32/) | 普通版 iT32 V1.18，优化无光控主控、无线从属和已挂接 X5 的机顶空闲开销，支持充电时自动熄屏 | [下载 BIN](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-mounted-idle/iT32_V1.18.bin) · [发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/it32-v1.18-mounted-idle) · [源码与重建](iT32/source/mounted-idle/) · [下载中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/it32-v1.18-mounted-idle/iT32-Manual.html) |
 | [V100](V100/) | V100 C（Canon） | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) |
 | [V100](V100/) | V100 N（Nikon） | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) |
 | [V100](V100/) | V100 S（Sony），含 M256-test1 半按快门改动 | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) |
@@ -37,7 +37,7 @@ iT32 的 TTL 发射选项为「Godox协议」和「精准线性协议」。在�
 <summary>固件 SHA-256</summary>
 
 ```text
-981d85a4af39dcb90b91acc4e663b84720a33191a8d8cb0e6c691d4b49286cbe  iT32/iT32_V1.18.bin
+97927a1d7dcffc2397424aa8a5855473ff88023262bd9841a874459215e1d2bb  iT32/iT32_V1.18.bin
 c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af  V100/V100C_V1.11.bin
 9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95  V100/V100N_V1.05.bin
 1d55e7d980da131e65b42d3dc88933e41c1072d6336fcafd9dbf65609917dd87  V100/V100S_V1.06.bin
