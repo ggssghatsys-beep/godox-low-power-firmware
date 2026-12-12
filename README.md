@@ -4,7 +4,7 @@
 
 ## 下载
 
-**V100 RC9 主控导航性能预览**。下表五个 V100 下载地址均指向此版。主控右滑打开聚合菜单，子页可短按实体开机键回主控，左下角变焦按钮可直接进入分组焦距页。本轮五个卡口均完成固件仿真，实机复测待完成。 [按卡口选固件](V100/experimental/rc9-navigation-preview/) · [固定版本与校验文件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc9-navigation-preview) · [源码、重建与回放](V100/source/rc9-navigation-preview/)
+**V100 RC9 实体 MENU 键修正版**。修复机顶、从属模式按键可能进不了菜单的问题。五个卡口的按键回调仿真通过，实机冷启动待复测。[按卡口选固件](V100/) · [发布附件与校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-menu-fix) · [修正源码与验证](V100/source/rc9-menu-fix/)
 
 [iT32](iT32/) · [V100](V100/) · [其他闪光灯固件看这里](https://github.com/shengmojiaogexing/godox-firmware-lab)
 

@@ -1,0 +1,5 @@
+C PASS on-camera / receiver open and return, changed bytes 0x77579
+F PASS on-camera / receiver open and return, changed bytes 0x7b590 0x7b591
+S PASS on-camera / receiver open and return, changed bytes 0xb4bd0 0xb4bd1
+O PASS on-camera / receiver open and return, changed bytes 0x7a848 0x7a849
+N PASS on-camera / receiver open and return, changed bytes 0x7bb40 0x7bb41

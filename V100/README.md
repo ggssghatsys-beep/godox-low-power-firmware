@@ -1,20 +1,22 @@
-# V100 五卡口 RC9 主控导航性能预览
+# V100 五卡口 RC9 实体 MENU 键修正版
 
-按灯体铭牌上的卡口字母选取 BIN。原有的五个直链已更新至本版，设备显示的版本号沿用原厂编号，请比对下表的 SHA-256 确认下载版本。[五口固件合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-five-mount-rc9-navigation-preview/V100-RC9-navigation-five-mount.zip) · [独立版本与资产](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc9-navigation-preview) · [SHA256SUMS.txt](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-five-mount-rc9-navigation-preview/SHA256SUMS.txt) · [源码与回放](source/rc9-navigation-preview/)
+按灯体铭牌上的卡口字母选取 BIN。原有的五个直链已更新至本版，设备显示的版本号沿用原厂编号，请比对下表的 SHA-256 确认下载版本。[五口固件合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-menu-fix/V100-RC9-Menu-Fix.zip) · [独立版本与资产](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-rc9-menu-fix) · [SHA256SUMS.txt](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-rc9-menu-fix/SHA256SUMS.txt) · [源码与验证](source/rc9-menu-fix/)
+
+本版修正机顶和从属模式的菜单请求地址。主控、触屏和热靴逻辑保持不变。五口按键回调仿真通过，实机冷启动待复测。
 
 | 卡口 | 固件下载 | SHA-256 |
 | --- | --- | --- |
-| C · Canon | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) | `c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af` |
-| N · Nikon | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) | `9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95` |
-| S · Sony | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) | `1d55e7d980da131e65b42d3dc88933e41c1072d6336fcafd9dbf65609917dd87` |
-| F · Fujifilm | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) | `c7ae6561106328ecc82dfbc145be172c997d38b033a64fdc38cf146726395f7f` |
-| O · OM SYSTEM／Panasonic | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) | `8b711a58aad9711b2068412cc5972551252e0da21a456a78f268eb32266e260d` |
+| C · Canon | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) | `8786adbb2636a81421e0d0a3e3fbe860e57e7dff50a65c56f461adf15e8f0b95` |
+| N · Nikon | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) | `962c7f826fbd198ab46064de14f00305941da2201db866158d34b3d5ca627da2` |
+| S · Sony | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) | `691665f0ff79f55aa045a1d2389452d75ab8ca8b7e265f61775cfba4e3b168a1` |
+| F · Fujifilm | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) | `c86cf8b479c0dd1b75eec12e2bc1a1dd5965ebf18b9ab70b05356f43df3a4f9d` |
+| O · OM SYSTEM／Panasonic | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) | `b28890960de20dae6dc384765aa8071c521350b3032479d1b64475f2057667cd` |
 
 ## 主控操作
 
 主控右滑打开聚合菜单。从焦距、联调、造型灯、设置等子页短按实体开机键返回主控。点主控左下角变焦按钮直接进入分组焦距控制，也可以从主控右边缘左滑进入、再右滑返回。五个卡口的 AUTO 已统一为居中的大号粗体。
 
-本轮五口均完成固件指令仿真和原生 LCD 回放，覆盖连续滑动、实体按键返回、输入解锁和回主控后的再操作。N 口以 10 或 17 ms 节拍回放时，从确认右滑到聚合菜单稳定由 250–306 ms 降至 40–68 ms。实机触感、射频与电池电流待复测。[各卡口性能与验证范围](experimental/rc9-navigation-preview/)
+上一版导航预览五口均完成固件指令仿真和原生 LCD 回放，覆盖连续滑动、实体按键返回、输入解锁和回主控后的再操作。N 口以 10 或 17 ms 节拍回放时，从确认右滑到聚合菜单稳定由 250–306 ms 降至 40–68 ms。实机触感、射频与电池电流待复测。[各卡口性能与验证范围](experimental/rc9-navigation-preview/)
 
 ## 无线 TTL
 

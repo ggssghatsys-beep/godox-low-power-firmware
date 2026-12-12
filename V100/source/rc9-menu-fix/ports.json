@@ -1,0 +1,47 @@
+{
+  "C": {
+    "file": "V100C_V1.11.bin",
+    "key": "0x8011da0",
+    "literal": "0x807f578",
+    "current": "0x200005eb",
+    "requested": "0x200003eb",
+    "input": "c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af",
+    "output": "8786adbb2636a81421e0d0a3e3fbe860e57e7dff50a65c56f461adf15e8f0b95"
+  },
+  "F": {
+    "file": "V100F_V1.03.bin",
+    "key": "0x8012b84",
+    "literal": "0x8083590",
+    "current": "0x2000059f",
+    "requested": "0x20000398",
+    "input": "c7ae6561106328ecc82dfbc145be172c997d38b033a64fdc38cf146726395f7f",
+    "output": "c86cf8b479c0dd1b75eec12e2bc1a1dd5965ebf18b9ab70b05356f43df3a4f9d"
+  },
+  "S": {
+    "file": "V100S_V1.06.bin",
+    "key": "0x8012914",
+    "literal": "0x80bcbd0",
+    "current": "0x200005ef",
+    "requested": "0x200003e8",
+    "input": "1d55e7d980da131e65b42d3dc88933e41c1072d6336fcafd9dbf65609917dd87",
+    "output": "691665f0ff79f55aa045a1d2389452d75ab8ca8b7e265f61775cfba4e3b168a1"
+  },
+  "O": {
+    "file": "V100O_V1.04.bin",
+    "key": "0x8011c80",
+    "literal": "0x8082848",
+    "current": "0x200005eb",
+    "requested": "0x200003e8",
+    "input": "8b711a58aad9711b2068412cc5972551252e0da21a456a78f268eb32266e260d",
+    "output": "b28890960de20dae6dc384765aa8071c521350b3032479d1b64475f2057667cd"
+  },
+  "N": {
+    "file": "V100N_V1.05.bin",
+    "key": "0x8011d2c",
+    "literal": "0x8083b40",
+    "current": "0x200005af",
+    "requested": "0x200003a8",
+    "input": "9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95",
+    "output": "962c7f826fbd198ab46064de14f00305941da2201db866158d34b3d5ca627da2"
+  }
+}
