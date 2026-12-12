@@ -1,20 +1,38 @@
-# V100 五卡口 TTL 联测固件
+# V100 五卡口 RC9 主控导航性能预览
 
-**RC9 五卡口阶段候选**　[按卡口下载并查看验证范围](experimental/rc9-preview/) · [源码与复建](source/rc9-preview/)
+按灯体铭牌上的卡口字母选取 BIN。原有的五个直链已更新至本版，设备显示的版本号沿用原厂编号，请比对下表的 SHA-256 确认下载版本。[五口固件合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-five-mount-rc9-navigation-preview/V100-RC9-navigation-five-mount.zip) · [独立版本与资产](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc9-navigation-preview) · [SHA256SUMS.txt](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-five-mount-rc9-navigation-preview/SHA256SUMS.txt) · [源码与回放](source/rc9-navigation-preview/)
 
-按灯体铭牌上的卡口字母下载。五个 BIN 均基于 RC2，索尼 S 口沿用 M256-test1。设备显示版本号沿用原厂，可用首页 SHA-256 区分此次更新。[五口下载与校验](../README.md#下载) · [历史 RC2 合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)
+| 卡口 | 固件下载 | SHA-256 |
+| --- | --- | --- |
+| C · Canon | [V100C_V1.11.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100C_V1.11.bin) | `c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af` |
+| N · Nikon | [V100N_V1.05.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100N_V1.05.bin) | `9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95` |
+| S · Sony | [V100S_V1.06.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100S_V1.06.bin) | `1d55e7d980da131e65b42d3dc88933e41c1072d6336fcafd9dbf65609917dd87` |
+| F · Fujifilm | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) | `c7ae6561106328ecc82dfbc145be172c997d38b033a64fdc38cf146726395f7f` |
+| O · OM SYSTEM／Panasonic | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) | `8b711a58aad9711b2068412cc5972551252e0da21a456a78f268eb32266e260d` |
 
-下拉菜单已修复造型灯按钮右上角的两条白线。五个卡口均已在机顶、主控和从属模式下通过固件仿真，点按按钮可切换本机造型灯状态。
+## 主控操作
 
-**无线 TTL 设置**　主控与从灯设为相同频道和无线 ID，从灯选择主控已启用的 TTL 组。主控在 TTL 设置选 **精准线性TTL**（英文 TTL TX Linear），从灯选 **TTL 接收 Auto**。主控默认选择 **神牛TTL**（英文 TTL TX OEM）发送原厂格式。从灯默认自动接收，也可选择 TTL 接收 OEM。定向 TTL 能量接收覆盖原生 A–E 组，扩展手动组另计。
+主控右滑打开聚合菜单。从焦距、联调、造型灯、设置等子页短按实体开机键返回主控。点主控左下角变焦按钮直接进入分组焦距控制，也可以从主控右边缘左滑进入、再右滑返回。五个卡口的 AUTO 已统一为居中的大号粗体。
 
-五个卡口都更新了机顶 TTL 功率换算。主控与从灯的普通同步和高速同步（HSS）通过固件指令仿真，包括 V100 互配、与 iT32 双向配对及旧格式功率回退。实机射频、曝光量、预闪测光及后帘时序仍待联测。[复建源码、用例及边界](source/ttl/)
+本轮五口均完成固件指令仿真和原生 LCD 回放，覆盖连续滑动、实体按键返回、输入解锁和回主控后的再操作。N 口以 10 或 17 ms 节拍回放时，从确认右滑到聚合菜单稳定由 250–306 ms 降至 40–68 ms。实机触感、射频与电池电流待复测。[各卡口性能与验证范围](experimental/rc9-navigation-preview/)
 
-左滑进入九宫格，下拉进入当前角色的原厂快捷面板。当前固件使用 P1–P8 预设操作页，五行双列预设界面仍在移植中。五卡口均已通过仿真，实机联测待完成。[RC2 功能、验证范围与复建资料](experimental/five-mount-rc2/)
+## 无线 TTL
 
-## 索尼 M256-test1 半按快门测试版
+主控与从灯设为相同频道和无线 ID，从灯选择主控已启用的 TTL 组。使用扩展无线 TTL 时，主控选「精准线性协议」（TTL TX Linear），从灯选「TTL 接收 Auto」。主控默认使用「Godox协议」（Godox）发送原厂格式。S 口保留 M256-test1 半按快门改动。[TTL 历史源码与收发验证](source/ttl/)
 
-针对机顶单灯 M 档设为 1/512 或 1/1024 时半按快门导致相机卡死的反馈，此版将发往热靴的手动功率限制在 1/256。灯体保留所选功率，并在收到 1/256 回传时继续使用该档位。已通过固件仿真，半按快门待实机验证。请使用首页的索尼 BIN 直链获取此版。
+## 历史版本
+
+原 RC9 阶段候选、RC2 联测固件均保留各自的版本号、哈希和验证记录。[原 RC9 阶段候选](experimental/rc9-preview/) · [RC2 五口联测](experimental/five-mount-rc2/)
+
+### RC2 联测记录
+
+RC2 在机顶、主控和从属模式下回放了下拉菜单的造型灯按钮操作，修复了按钮右上角的两条白线。该版使用 P1–P8 预设操作页，下拉可进入当前角色的原厂快捷面板。
+
+五口的机顶 TTL 功率换算，以及主控与从属的普通同步、高速同步（HSS），在该阶段完成了固件指令仿真，涵盖 V100 互配、与 iT32 双向配对及旧格式功率回退。定向 TTL 能量接收覆盖原生 A–E 组，扩展手动组另计。实机射频、曝光量、预闪测光及后帘时序待联测。[RC2 功能与验证范围](experimental/five-mount-rc2/) · [TTL 源码和用例](source/ttl/)
+
+### 索尼 M256-test1 半按快门测试版
+
+针对机顶单灯 M 档设为 1/512 或 1/1024 时半按快门导致相机卡死的反馈，此版将发往热靴的手动功率限制在 1/256。灯体保留所选功率，并在收到 1/256 回传时继续使用该档位。已通过固件仿真，半按快门待实机验证。这一改动沿用至本次 S 口导航预览。
 
 ## 历史版本 · R5 补丁复用测试版 10
 

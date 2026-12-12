@@ -1,0 +1,23 @@
+{
+  "capacity_before": 1568,
+  "packed_bytes": 475,
+  "decoder_bytes": 96,
+  "net_resource_saving": 997,
+  "hook_bytes": 4,
+  "input": "f5d359804d33d961952fd76bc95b7650d8fa5886661343e14ced3064b4795b09",
+  "sha256": "9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95",
+  "new_bank_payload": 408,
+  "net_reclaimed": 589,
+  "remaining_aligned_ranges": [
+    [
+      615632,
+      615788
+    ],
+    [
+      617724,
+      618152
+    ]
+  ],
+  "aligned_bytes_reclaimed": 584,
+  "largest_new_range": 428
+}

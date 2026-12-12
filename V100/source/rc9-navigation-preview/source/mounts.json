@@ -1,0 +1,221 @@
+{
+  "C": {
+    "file": "V100C_V1.11.bin",
+    "switch": 134738933,
+    "ui": 536872420,
+    "role": 536871820,
+    "zoom_tile": 536876964,
+    "gr_list": 536876544,
+    "gr_paint": 134739325,
+    "pictures": [
+      [
+        617060,
+        "a111f71061f740a421aa3d7044fa44f319615f8b7563816d4243f02692db05a8"
+      ],
+      [
+        619424,
+        "8b25e1ccf04bf76e5cda684f3047a1c58858bdf481a4b376efb594b5cb7d83d6"
+      ]
+    ],
+    "parent": "6e08a33a096bbc3e1419852e034fdf397ad99c97aba11e4d696ceb53cb01cae2",
+    "nav": 85660,
+    "navmark": 85672,
+    "fastpop": 86410,
+    "animated": 226872,
+    "active": 169476,
+    "menu_key": 40352,
+    "key_impl": 503326,
+    "previous": 477864,
+    "service": 239480,
+    "scanner": 33836,
+    "foreground": 239072,
+    "sched": 236788,
+    "references": [
+      34048,
+      34398
+    ],
+    "auto_tail": 488714,
+    "zoom_glyphs": 741280,
+    "font_callbacks": [
+      134439053,
+      134438817
+    ],
+    "display": 169332,
+    "gr_load": 86126,
+    "menu_load": 510054,
+    "delete_obj": 207456,
+    "child": 209960,
+    "animation_service": 111268,
+    "crop_face": 134610224,
+    "verified_sha256": "c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af"
+  },
+  "F": {
+    "file": "V100F_V1.03.bin",
+    "switch": 134739001,
+    "ui": 536872344,
+    "role": 536871740,
+    "zoom_tile": 536876888,
+    "gr_list": 536876468,
+    "gr_paint": 134739305,
+    "pictures": [
+      [
+        617040,
+        "a111f71061f740a421aa3d7044fa44f319615f8b7563816d4243f02692db05a8"
+      ],
+      [
+        619404,
+        "8b25e1ccf04bf76e5cda684f3047a1c58858bdf481a4b376efb594b5cb7d83d6"
+      ]
+    ],
+    "parent": "b84ae173e1d8b33d2c51988a2a876e0aab0e734e68ecb34145a729c9a5da5a05",
+    "nav": 86024,
+    "navmark": 86036,
+    "fastpop": 86774,
+    "animated": 227092,
+    "active": 169700,
+    "menu_key": 43908,
+    "key_impl": 503458,
+    "previous": 477932,
+    "service": 239700,
+    "scanner": 36760,
+    "foreground": 239292,
+    "sched": 237008,
+    "references": [
+      36972,
+      37322
+    ],
+    "auto_tail": 509688,
+    "zoom_glyphs": 741284,
+    "font_callbacks": [
+      134439277,
+      134439041
+    ],
+    "display": 169556,
+    "gr_load": 86490,
+    "menu_load": 510034,
+    "delete_obj": 207676,
+    "child": 210180,
+    "animation_service": 111612,
+    "crop_face": 134610204,
+    "verified_sha256": "c7ae6561106328ecc82dfbc145be172c997d38b033a64fdc38cf146726395f7f"
+  },
+  "S": {
+    "file": "V100S_V1.06.bin",
+    "switch": 134738889,
+    "ui": 536872424,
+    "role": 536871820,
+    "zoom_tile": 536876968,
+    "gr_list": 536876548,
+    "gr_paint": 134739193,
+    "pictures": [
+      [
+        616928,
+        "a111f71061f740a421aa3d7044fa44f319615f8b7563816d4243f02692db05a8"
+      ],
+      [
+        619292,
+        "8b25e1ccf04bf76e5cda684f3047a1c58858bdf481a4b376efb594b5cb7d83d6"
+      ]
+    ],
+    "parent": "016e80375d90c77c269478c9c51a1bf524557cf03799dbe07bef9d1b8cc780a5",
+    "nav": 86364,
+    "navmark": 86376,
+    "fastpop": 87114,
+    "animated": 227204,
+    "active": 169812,
+    "menu_key": 43284,
+    "key_impl": 503346,
+    "previous": 477820,
+    "service": 239812,
+    "scanner": 36752,
+    "foreground": 239404,
+    "sched": 237120,
+    "references": [
+      36964,
+      37314
+    ],
+    "auto_tail": 753568,
+    "zoom_glyphs": 741284,
+    "font_callbacks": [
+      134439389,
+      134439153
+    ],
+    "display": 169668,
+    "gr_load": 86830,
+    "menu_load": 509922,
+    "delete_obj": 207788,
+    "child": 210292,
+    "animation_service": 111740,
+    "crop_face": 134610092,
+    "verified_sha256": "1d55e7d980da131e65b42d3dc88933e41c1072d6336fcafd9dbf65609917dd87"
+  },
+  "O": {
+    "file": "V100O_V1.04.bin",
+    "switch": 134735641,
+    "ui": 536872420,
+    "role": 536871820,
+    "zoom_tile": 536876964,
+    "gr_list": 536876544,
+    "gr_paint": 134735909,
+    "pictures": [
+      [
+        613644,
+        "a111f71061f740a421aa3d7044fa44f319615f8b7563816d4243f02692db05a8"
+      ],
+      [
+        616008,
+        "8b25e1ccf04bf76e5cda684f3047a1c58858bdf481a4b376efb594b5cb7d83d6"
+      ]
+    ],
+    "parent": "ea4d861e115f4e580641e52c7587ca94b260e23500bd94e1060135b8f5dd1431",
+    "nav": 82876,
+    "navmark": 82888,
+    "fastpop": 83626,
+    "animated": 224280,
+    "active": 166888,
+    "menu_key": 40064,
+    "key_impl": 739534,
+    "previous": 474536,
+    "service": 236888,
+    "scanner": 33604,
+    "foreground": 236480,
+    "sched": 234196,
+    "references": [
+      33816,
+      34166
+    ],
+    "auto_tail": 506292,
+    "zoom_glyphs": 741284,
+    "font_callbacks": [
+      134436465,
+      134436229
+    ],
+    "display": 166744,
+    "gr_load": 83342,
+    "menu_load": 506638,
+    "delete_obj": 204864,
+    "child": 207368,
+    "animation_service": 108756,
+    "crop_face": 134606808,
+    "verified_sha256": "8b711a58aad9711b2068412cc5972551252e0da21a456a78f268eb32266e260d"
+  },
+  "N": {
+    "file": "V100N_V1.05.bin",
+    "switch": 134752573,
+    "ui": 536872360,
+    "role": 536871756,
+    "zoom_tile": 536876904,
+    "pictures": [
+      [
+        614236,
+        "a111f71061f740a421aa3d7044fa44f319615f8b7563816d4243f02692db05a8"
+      ],
+      [
+        616600,
+        "8b25e1ccf04bf76e5cda684f3047a1c58858bdf481a4b376efb594b5cb7d83d6"
+      ]
+    ],
+    "parent": "f5d359804d33d961952fd76bc95b7650d8fa5886661343e14ced3064b4795b09",
+    "verified_sha256": "9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95"
+  }
+}

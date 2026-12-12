@@ -1,5 +1,7 @@
 # V100 RC9 五卡口阶段候选
 
+**历史版本。** 下表的固件、校验值与实机记录对应原 RC9 阶段候选。当前五口下载已更新至主控导航性能预览。[当前固件与验证范围](../rc9-navigation-preview/) · [当前源码与回放](../../source/rc9-navigation-preview/)
+
 [GitHub Release](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc9-preview) · [五口固件合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-five-mount-rc9-preview/V100-RC9-preview-five-mount.zip) · [源码压缩包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/v100-five-mount-rc9-preview/V100-RC9-preview-source.zip) · [源码与复建](../../source/rc9-preview/) · [SHA-256](SHA256SUMS.txt)
 
 按灯体卡口选择 BIN，使用原厂 Godox G3。设备显示的版本号沿用原厂版本。

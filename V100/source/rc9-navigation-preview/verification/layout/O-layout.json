@@ -1,0 +1,36 @@
+{
+  "capacity_before": 1568,
+  "packed_bytes": 475,
+  "decoder_bytes": 96,
+  "net_resource_saving": 1361,
+  "hook_bytes": 4,
+  "font_saving": 364,
+  "input": "ea4d861e115f4e580641e52c7587ca94b260e23500bd94e1060135b8f5dd1431",
+  "sha256": "8b711a58aad9711b2068412cc5972551252e0da21a456a78f268eb32266e260d",
+  "new_bank_payload": 897,
+  "net_reclaimed": 464,
+  "remaining_aligned_ranges": [
+    [
+      615072,
+      615132
+    ],
+    [
+      615156,
+      615164
+    ],
+    [
+      615192,
+      615196
+    ],
+    [
+      617540,
+      617560
+    ],
+    [
+      355036,
+      355400
+    ]
+  ],
+  "aligned_bytes_reclaimed": 456,
+  "largest_new_range": 364
+}

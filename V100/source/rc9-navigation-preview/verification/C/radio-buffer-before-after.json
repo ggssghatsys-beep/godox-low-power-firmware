@@ -1,0 +1,81 @@
+{
+  "firmware_sha256": "b4e787436740452d0aff3fdb44ae7a256eb17b6335d911adfdac8d86fbc84c97",
+  "language": "en",
+  "sequence": [
+    "Drawer",
+    "Zoom",
+    "Link Pick",
+    "Link Value",
+    "Settings",
+    "Radio"
+  ],
+  "cold_radio_return_passed": true,
+  "failure": {
+    "time_after_navigate_ms": 40,
+    "requested_buffer_bytes": 952,
+    "used_bytes": 57064,
+    "free_bytes": 132,
+    "largest_free_bytes": 108,
+    "live_blocks": 1625,
+    "old_radio_widgets_left": 47,
+    "old_radio_widgets_started": 47,
+    "rom_fatal_branch_offset": "0x31b7e"
+  },
+  "diagnostic_variants": {
+    "f2": {
+      "modification": "foreground replay pre-releases outgoing Radio widget(s); image unchanged",
+      "home_probes_passed": 2,
+      "stable_heap": [
+        [
+          1442,
+          48456,
+          9460,
+          8496
+        ],
+        [
+          1442,
+          48492,
+          9424,
+          8508
+        ]
+      ]
+    },
+    "fall": {
+      "modification": "foreground replay pre-releases outgoing Radio widget(s); image unchanged",
+      "home_probes_passed": 2,
+      "stable_heap": [
+        [
+          1442,
+          48212,
+          9700,
+          8792
+        ],
+        [
+          1442,
+          48168,
+          9744,
+          8836
+        ]
+      ]
+    }
+  },
+  "verified_fix": {
+    "sha256": "c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af",
+    "firmware_unmodified_in_replay": true,
+    "release_to_gr_probes": 2,
+    "stable_heap": [
+      [
+        1442,
+        48456,
+        9460,
+        8496
+      ],
+      [
+        1442,
+        48492,
+        9424,
+        8508
+      ]
+    ]
+  }
+}

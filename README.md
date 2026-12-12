@@ -4,9 +4,7 @@
 
 ## 下载
 
-**V100 RC9 五卡口阶段候选已发布。** [选卡口和查看验证范围](V100/experimental/rc9-preview/) · [GitHub Release](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc9-preview) · [源码与复建](V100/source/rc9-preview/)
-
-V100 五个卡口的 TTL 联测固件使用下表原下载地址。[RC2 历史快照与合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc2)保留当时的版本。
+**V100 RC9 主控导航性能预览**。下表五个 V100 下载地址均指向此版。主控右滑打开聚合菜单，子页可短按实体开机键回主控，左下角变焦按钮可直接进入分组焦距页。本轮五个卡口均完成固件仿真，实机复测待完成。 [按卡口选固件](V100/experimental/rc9-navigation-preview/) · [固定版本与校验文件](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/v100-five-mount-rc9-navigation-preview) · [源码、重建与回放](V100/source/rc9-navigation-preview/)
 
 [iT32](iT32/) · [V100](V100/) · [其他闪光灯固件看这里](https://github.com/shengmojiaogexing/godox-firmware-lab)
 
@@ -19,7 +17,7 @@ V100 五个卡口的 TTL 联测固件使用下表原下载地址。[RC2 历史�
 | [V100](V100/) | V100 F（Fujifilm） | [V100F_V1.03.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100F_V1.03.bin) |
 | [V100](V100/) | V100 O（OM SYSTEM／Panasonic） | [V100O_V1.04.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/V100/V100O_V1.04.bin) |
 
-V100 五个卡口已修复下拉菜单中造型灯按钮右上角的两条白线。五口均已更新 TTL 功率换算。使用扩展无线 TTL 时，主控选择「精准线性TTL」，从灯选择「TTL 接收 Auto」。主控默认选项为「神牛TTL」。索尼版包含 M256-test1 半按快门改动。[版本说明与收发验证](V100/README.md)
+V100 五个卡口已修复下拉菜单中造型灯按钮右上角的两条白线。五口均已更新 TTL 功率换算。使用扩展无线 TTL 时，主控选择「精准线性协议」，从灯选择「TTL 接收 Auto」。主控默认选项为「Godox协议」。索尼版包含 M256-test1 半按快门改动。[版本说明与收发验证](V100/README.md)
 
 iT32 的 TTL 发射选项为「Godox协议」和「精准线性协议」。在机顶和从属模式下可从下拉菜单右上角进入「步长」。主控模式可从下拉快捷菜单进入「联调」，选择整体或选定组调光。联调数值页上滑回主控后，再下拉会直接回到数值页，保留组别和调整值。功率页从右侧边缘左滑进入逐组变焦页，反向滑动返回。AUTO 显示空条，24 mm 亮第一格。
 
@@ -40,11 +38,11 @@ iT32 的 TTL 发射选项为「Godox协议」和「精准线性协议」。在�
 
 ```text
 981d85a4af39dcb90b91acc4e663b84720a33191a8d8cb0e6c691d4b49286cbe  iT32/iT32_V1.18.bin
-25a317ee0fda505ad6da12c9caf8014d1f4e62da2341b0ec5939a3cda9c042a0  V100/V100C_V1.11.bin
-c02e676887248083bd2bd959368bc731310d3569482808fcf2ea9bf213b33b48  V100/V100N_V1.05.bin
-3c8abaa839739da410f03d8a3c6df6752c67aef9bd27aacda0a7ab4f9a832e8b  V100/V100S_V1.06.bin
-3af292ebb2b22bd85e4ec304f457a9dce7bb45a05bec62808040376b5c6dfc43  V100/V100F_V1.03.bin
-e603ba3af67c45783afc6a8baeceea96409b9bca15602dcf04326135f1ee2b69  V100/V100O_V1.04.bin
+c7614898eda15f497d515825cb98604d1e77ed13ff583606a5600468c10d06af  V100/V100C_V1.11.bin
+9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95  V100/V100N_V1.05.bin
+1d55e7d980da131e65b42d3dc88933e41c1072d6336fcafd9dbf65609917dd87  V100/V100S_V1.06.bin
+c7ae6561106328ecc82dfbc145be172c997d38b033a64fdc38cf146726395f7f  V100/V100F_V1.03.bin
+8b711a58aad9711b2068412cc5972551252e0da21a456a78f268eb32266e260d  V100/V100O_V1.04.bin
 ```
 
 </details>

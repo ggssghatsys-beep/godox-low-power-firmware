@@ -1,0 +1,929 @@
+{
+  "native_quick_panel_focus_nodes": {
+    "original_gr": 23,
+    "open": 6,
+    "closed": 19,
+    "closed_after_probe": 19
+  },
+  "native_quick_panel_controls_identical": true,
+  "sha256": "9e5a5a6d6096edb869695036f8dc8ede50264a396f14ce9836ba231722e5be95",
+  "scope": "Nikon V100 UI ROM peripheral replay",
+  "key_results": {
+    "Drawer": {
+      "first_complete_gr_lcd_ms": [
+        20,
+        80,
+        57
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90,
+        109,
+        96
+      ]
+    },
+    "Zoom": {
+      "first_complete_gr_lcd_ms": [
+        20,
+        20,
+        20
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        40,
+        40,
+        40
+      ]
+    },
+    "Link Pick": {
+      "first_complete_gr_lcd_ms": [
+        50,
+        80,
+        57
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90,
+        109,
+        96
+      ]
+    },
+    "Link Value": {
+      "first_complete_gr_lcd_ms": [
+        50,
+        80,
+        57
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90,
+        109,
+        96
+      ]
+    },
+    "Picker": {
+      "first_complete_gr_lcd_ms": [
+        20
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90
+      ]
+    },
+    "Preset": {
+      "first_complete_gr_lcd_ms": [
+        50
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90
+      ]
+    },
+    "Quick": {
+      "first_complete_gr_lcd_ms": [
+        50
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90
+      ]
+    },
+    "Power1": {
+      "first_complete_gr_lcd_ms": [
+        50
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90
+      ]
+    },
+    "Step": {
+      "first_complete_gr_lcd_ms": [
+        20
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90
+      ]
+    },
+    "Settings": {
+      "first_complete_gr_lcd_ms": [
+        50
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90
+      ]
+    },
+    "Power2": {
+      "first_complete_gr_lcd_ms": [
+        50
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        90
+      ]
+    },
+    "OEM quick panel": {
+      "first_complete_gr_lcd_ms": [
+        360
+      ],
+      "owns_lcd_and_unlocked_ms": [
+        110
+      ]
+    }
+  },
+  "direct_key_count": 20,
+  "storms": {
+    "storm": {
+      "rounds": 15,
+      "overlapped_inputs": 45,
+      "starting_swipes": 15,
+      "matched_prior_failure_in_round": 5,
+      "successful_home_probes": 15,
+      "settled_home": {
+        "samples": 15,
+        "blocks": [
+          1441,
+          1445
+        ],
+        "focus_nodes": [
+          19,
+          23
+        ],
+        "timer_counts": [
+          4
+        ],
+        "used_bytes_range": [
+          48772,
+          49312
+        ]
+      },
+      "prior_crash": {
+        "at": "0x23400",
+        "style": {
+          "table": "0x1000dffc",
+          "size": 88,
+          "widget": "0x1000df80",
+          "selector": "0x0"
+        },
+        "stage": "storm/5",
+        "cycle": 5,
+        "now_ms": 10604,
+        "navigations": [
+          {
+            "t": 51,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10005e5c",
+            "used": 48604
+          },
+          {
+            "t": 1556,
+            "scene": 5,
+            "nav": 0,
+            "busy": 0,
+            "requested": 1,
+            "mode": 126,
+            "from_pc": "0x7bbdc",
+            "active": "0x1000c4ec",
+            "used": 11036
+          },
+          {
+            "t": 2789,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10004634",
+            "used": 48596
+          },
+          {
+            "t": 3261,
+            "scene": 5,
+            "nav": 0,
+            "busy": 1,
+            "requested": 1,
+            "mode": 126,
+            "from_pc": "0x7bbdc",
+            "active": "0x1000b424",
+            "used": 11176
+          },
+          {
+            "t": 5088,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10004634",
+            "used": 48852
+          },
+          {
+            "t": 5460,
+            "scene": 5,
+            "nav": 0,
+            "busy": 1,
+            "requested": 1,
+            "mode": 126,
+            "from_pc": "0x7bbdc",
+            "active": "0x1000c6cc",
+            "used": 11144
+          },
+          {
+            "t": 7515,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10004634",
+            "used": 48968
+          },
+          {
+            "t": 7827,
+            "scene": 5,
+            "nav": 0,
+            "busy": 1,
+            "requested": 1,
+            "mode": 5,
+            "from_pc": "0x111e0",
+            "active": "0x10000cf0",
+            "used": 11432
+          },
+          {
+            "t": 9850,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10007ff8",
+            "used": 49000
+          },
+          {
+            "t": 10260,
+            "scene": 5,
+            "nav": 0,
+            "busy": 1,
+            "requested": 1,
+            "mode": 126,
+            "from_pc": "0x7bbdc",
+            "active": "0x1000902c",
+            "used": 11516
+          },
+          {
+            "t": 10604,
+            "scene": 5,
+            "nav": 0,
+            "busy": 0,
+            "requested": 1,
+            "mode": 5,
+            "from_pc": "0x39fb8",
+            "active": "0x10007ff8",
+            "used": 49024
+          }
+        ],
+        "heap": {
+          "blocks": 1613,
+          "used": 57224,
+          "free": 24,
+          "largest": 24
+        },
+        "last_actions": [
+          {
+            "action": "Gr focal tile accepts tap",
+            "expected": "Zoom",
+            "actual": "Zoom",
+            "ok": true,
+            "lock_clear_and_owns_ms": 32,
+            "first_final_lcd_ms": 32,
+            "natural_flushes": 4,
+            "lcd": "c179e195c4abd89c00b9da363864b2aacf509cf9a0b9e66838b6ba4be12bdaf1"
+          },
+          {
+            "action": "Zoom right swipe restores Gr",
+            "expected": "Gr",
+            "actual": "Gr",
+            "ok": true,
+            "lock_clear_and_owns_ms": 10,
+            "first_final_lcd_ms": 44,
+            "natural_flushes": 2,
+            "lcd": "f763282a6080b866e77814b8be1e7833007cf9e0ddb7cd79737e1f20b486bee4"
+          },
+          {
+            "action": "Gr focal tile accepts tap",
+            "expected": "Zoom",
+            "actual": "Zoom",
+            "ok": true,
+            "lock_clear_and_owns_ms": 32,
+            "first_final_lcd_ms": 52,
+            "natural_flushes": 7,
+            "lcd": "c179e195c4abd89c00b9da363864b2aacf509cf9a0b9e66838b6ba4be12bdaf1"
+          },
+          {
+            "action": "Zoom right swipe restores Gr",
+            "expected": "Gr",
+            "actual": "Gr",
+            "ok": true,
+            "lock_clear_and_owns_ms": 10,
+            "first_final_lcd_ms": 30,
+            "natural_flushes": 2,
+            "lcd": "f763282a6080b866e77814b8be1e7833007cf9e0ddb7cd79737e1f20b486bee4"
+          }
+        ],
+        "recent": [
+          [
+            10422,
+            10,
+            null,
+            1,
+            3
+          ],
+          [
+            10432,
+            10,
+            null,
+            1,
+            3
+          ],
+          [
+            10442,
+            10,
+            null,
+            1,
+            3
+          ],
+          [
+            10449,
+            7,
+            null,
+            1,
+            3
+          ],
+          [
+            10482,
+            33,
+            null,
+            1,
+            3
+          ],
+          [
+            10487,
+            5,
+            null,
+            1,
+            3
+          ],
+          [
+            10511,
+            24,
+            null,
+            1,
+            3
+          ],
+          [
+            10522,
+            11,
+            null,
+            1,
+            3
+          ],
+          [
+            10587,
+            65,
+            null,
+            1,
+            3
+          ],
+          [
+            10604,
+            17,
+            null,
+            1,
+            3
+          ]
+        ],
+        "scene": 1,
+        "status": "0101010100000101",
+        "stack_code": [
+          "0x3598c",
+          "0x35b6e",
+          "0x3d334",
+          "0xd09e",
+          "0xdec8",
+          "0x43d58",
+          "0x1445c",
+          "0x39fb8",
+          "0x151b4",
+          "0xb3bb2"
+        ]
+      }
+    },
+    "irq-storm": {
+      "rounds": 15,
+      "overlapped_inputs": 45,
+      "starting_swipes": 15,
+      "matched_prior_failure_in_round": 5,
+      "successful_home_probes": 15,
+      "settled_home": {
+        "samples": 15,
+        "blocks": [
+          1441,
+          1445
+        ],
+        "focus_nodes": [
+          19,
+          23
+        ],
+        "timer_counts": [
+          4
+        ],
+        "used_bytes_range": [
+          48772,
+          49312
+        ]
+      },
+      "prior_crash": {
+        "at": "0x345d4",
+        "style": {
+          "table": "0x1000fbe8",
+          "size": 32,
+          "widget": "0x1000fbc0",
+          "selector": "0x0"
+        },
+        "stage": "storm/5",
+        "cycle": 5,
+        "now_ms": 10511,
+        "navigations": [
+          {
+            "t": 51,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10005e5c",
+            "used": 48604
+          },
+          {
+            "t": 1556,
+            "scene": 5,
+            "nav": 0,
+            "busy": 0,
+            "requested": 1,
+            "mode": 126,
+            "from_pc": "0x7bbdc",
+            "active": "0x1000c4ec",
+            "used": 11036
+          },
+          {
+            "t": 2789,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10004634",
+            "used": 48596
+          },
+          {
+            "t": 3168,
+            "scene": 5,
+            "nav": 0,
+            "busy": 1,
+            "requested": 1,
+            "mode": 126,
+            "from_pc": "0x7bbdc",
+            "active": "0x1000b424",
+            "used": 11176
+          },
+          {
+            "t": 5088,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10004634",
+            "used": 48840
+          },
+          {
+            "t": 5460,
+            "scene": 5,
+            "nav": 0,
+            "busy": 1,
+            "requested": 1,
+            "mode": 126,
+            "from_pc": "0x7bbdc",
+            "active": "0x1000c6cc",
+            "used": 11112
+          },
+          {
+            "t": 7515,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10007dcc",
+            "used": 49024
+          },
+          {
+            "t": 7822,
+            "scene": 5,
+            "nav": 0,
+            "busy": 1,
+            "requested": 1,
+            "mode": 126,
+            "from_pc": "0x7bbdc",
+            "active": "0x1000a5cc",
+            "used": 11488
+          },
+          {
+            "t": 7827,
+            "scene": 1,
+            "nav": 1,
+            "busy": 1,
+            "requested": 1,
+            "mode": 5,
+            "from_pc": "0x111e0",
+            "active": "0x1000a5cc",
+            "used": 51392
+          },
+          {
+            "t": 9850,
+            "scene": 1,
+            "nav": 0,
+            "busy": 0,
+            "requested": 5,
+            "mode": 0,
+            "from_pc": "0x76aec",
+            "active": "0x10007e28",
+            "used": 49156
+          },
+          {
+            "t": 10260,
+            "scene": 5,
+            "nav": 0,
+            "busy": 1,
+            "requested": 1,
+            "mode": 126,
+            "from_pc": "0x7bbdc",
+            "active": "0x1000c8d4",
+            "used": 11616
+          },
+          {
+            "t": 10511,
+            "scene": 5,
+            "nav": 0,
+            "busy": 0,
+            "requested": 1,
+            "mode": 5,
+            "from_pc": "0x39fb8",
+            "active": "0x10007e28",
+            "used": 49196
+          }
+        ],
+        "heap": {
+          "blocks": 1609,
+          "used": 57208,
+          "free": 56,
+          "largest": 56
+        },
+        "last_actions": [
+          {
+            "action": "Gr focal tile accepts tap",
+            "expected": "Zoom",
+            "actual": "Zoom",
+            "ok": true,
+            "lock_clear_and_owns_ms": 32,
+            "first_final_lcd_ms": 32,
+            "natural_flushes": 4,
+            "lcd": "c179e195c4abd89c00b9da363864b2aacf509cf9a0b9e66838b6ba4be12bdaf1"
+          },
+          {
+            "action": "Zoom right swipe restores Gr",
+            "expected": "Gr",
+            "actual": "Gr",
+            "ok": true,
+            "lock_clear_and_owns_ms": 10,
+            "first_final_lcd_ms": 44,
+            "natural_flushes": 2,
+            "lcd": "f763282a6080b866e77814b8be1e7833007cf9e0ddb7cd79737e1f20b486bee4"
+          },
+          {
+            "action": "Gr focal tile accepts tap",
+            "expected": "Zoom",
+            "actual": "Zoom",
+            "ok": true,
+            "lock_clear_and_owns_ms": 32,
+            "first_final_lcd_ms": 52,
+            "natural_flushes": 7,
+            "lcd": "c179e195c4abd89c00b9da363864b2aacf509cf9a0b9e66838b6ba4be12bdaf1"
+          },
+          {
+            "action": "Zoom right swipe restores Gr",
+            "expected": "Gr",
+            "actual": "Gr",
+            "ok": true,
+            "lock_clear_and_owns_ms": 10,
+            "first_final_lcd_ms": 30,
+            "natural_flushes": 2,
+            "lcd": "f763282a6080b866e77814b8be1e7833007cf9e0ddb7cd79737e1f20b486bee4"
+          }
+        ],
+        "recent": [
+          [
+            10392,
+            10,
+            null,
+            1,
+            3
+          ],
+          [
+            10402,
+            10,
+            null,
+            1,
+            3
+          ],
+          [
+            10412,
+            10,
+            null,
+            1,
+            3
+          ],
+          [
+            10422,
+            10,
+            null,
+            1,
+            3
+          ],
+          [
+            10432,
+            10,
+            null,
+            1,
+            3
+          ],
+          [
+            10442,
+            10,
+            null,
+            1,
+            3
+          ],
+          [
+            10449,
+            7,
+            null,
+            1,
+            3
+          ],
+          [
+            10482,
+            33,
+            null,
+            1,
+            3
+          ],
+          [
+            10487,
+            5,
+            null,
+            1,
+            3
+          ],
+          [
+            10511,
+            24,
+            null,
+            5,
+            4
+          ]
+        ],
+        "scene": 1,
+        "status": "0101010100000101",
+        "stack_code": [
+          "0x320b8",
+          "0x37218",
+          "0x3d32a",
+          "0xd09e",
+          "0xdec8",
+          "0x43d58",
+          "0x1445c",
+          "0x39fb8",
+          "0xb3bb2"
+        ],
+        "access": 19,
+        "address": "0x22",
+        "size": 2
+      }
+    }
+  },
+  "touch_route_6_rounds": {
+    "samples": 6,
+    "blocks": [
+      1445
+    ],
+    "focus_nodes": [
+      23
+    ],
+    "timer_counts": [
+      4
+    ],
+    "used_bytes_range": [
+      48948,
+      49152
+    ]
+  },
+  "fragmented_heap_3_rounds": {
+    "background_payload_bytes": 1152,
+    "background_blocks": 8,
+    "samples": 3,
+    "blocks": [
+      1453
+    ],
+    "focus_nodes": [
+      23
+    ],
+    "timer_counts": [
+      4
+    ],
+    "used_bytes_range": [
+      49980,
+      50232
+    ]
+  },
+  "idle_per_screen_5s": {
+    "old": {
+      "Gr": {
+        "lcd_flushes": 6,
+        "distinct_images": 1,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 420
+      },
+      "Drawer": {
+        "lcd_flushes": 0,
+        "distinct_images": 0,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 0
+      },
+      "Zoom": {
+        "lcd_flushes": 6,
+        "distinct_images": 1,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 420
+      },
+      "Link Pick": {
+        "lcd_flushes": 0,
+        "distinct_images": 0,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 0
+      },
+      "Link Value": {
+        "lcd_flushes": 0,
+        "distinct_images": 0,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 0
+      }
+    },
+    "new": {
+      "Gr": {
+        "lcd_flushes": 6,
+        "distinct_images": 1,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 420
+      },
+      "Drawer": {
+        "lcd_flushes": 0,
+        "distinct_images": 0,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 0
+      },
+      "Zoom": {
+        "lcd_flushes": 6,
+        "distinct_images": 1,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 420
+      },
+      "Link Pick": {
+        "lcd_flushes": 0,
+        "distinct_images": 0,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 0
+      },
+      "Link Value": {
+        "lcd_flushes": 0,
+        "distinct_images": 0,
+        "timers": 4,
+        "touch_polls": 147,
+        "alloc_calls": 0
+      }
+    }
+  },
+  "paired_touch_rounds": {
+    "original": [
+      {
+        "round": 1,
+        "virtual_ms": 6604,
+        "lcd_flushes": 25,
+        "calls": {
+          "realloc": 10270,
+          "free": 7230,
+          "alloc": 4345
+        }
+      },
+      {
+        "round": 2,
+        "virtual_ms": 6598,
+        "lcd_flushes": 24,
+        "calls": {
+          "realloc": 10258,
+          "free": 7562,
+          "alloc": 4404
+        }
+      },
+      {
+        "round": 3,
+        "virtual_ms": 7086,
+        "lcd_flushes": 21,
+        "calls": {
+          "realloc": 10240,
+          "free": 7683,
+          "alloc": 4259
+        }
+      }
+    ],
+    "candidate": [
+      {
+        "round": 1,
+        "virtual_ms": 5164,
+        "lcd_flushes": 25,
+        "calls": {
+          "realloc": 10270,
+          "free": 7294,
+          "alloc": 4410
+        }
+      },
+      {
+        "round": 2,
+        "virtual_ms": 5108,
+        "lcd_flushes": 21,
+        "calls": {
+          "realloc": 10240,
+          "free": 7495,
+          "alloc": 4324
+        }
+      },
+      {
+        "round": 3,
+        "virtual_ms": 6390,
+        "lcd_flushes": 21,
+        "calls": {
+          "realloc": 10240,
+          "free": 7667,
+          "alloc": 4324
+        }
+      }
+    ]
+  },
+  "actions_with_page_and_lcd_check": 293,
+  "scheduled_lcd_flushes": 1065,
+  "observed_black_frames": 0,
+  "unexpected_allocation_failures": 0,
+  "handled_optional_image_refusals": {
+    "keys": 23,
+    "extra-1": 12,
+    "extra-2": 18,
+    "storm": 37,
+    "irq-storm": 37,
+    "soak-work": 50,
+    "heap": 26,
+    "idle": 17
+  },
+  "data_files": {
+    "keys": "60cd875b85adb34de3776657639444500ae8c3ca96a3756164e08272640bb267",
+    "extra-1": "8d313400670e2e6f2116833cb56428d187c1c64ccc91c64d6019eb1b63e3759f",
+    "extra-2": "69ba20e4df42df2edf1f8e5d3612e4add01989646a3eeab801f6a66089e3f8e9",
+    "storm": "334f0c4aacb3e6ae71993b2fef54fcbc065dfc24b98d1d7f83f7a8006e1a8b82",
+    "irq-storm": "7a3b6e426cb7b2bd74a38e9ba945986beea3141eebc49ec26a3e113034cc7126",
+    "soak-work": "e2a44fcc6c82b462d57f26ef29fe0bf4ace66c27db7106314178131e9e96dbc3",
+    "heap": "dd39b4f18a4289fb4b3ccf075d360b34180ab828a2adb2514df52051f2d338d6",
+    "idle": "ae911aa9578ea56ca470d860350e38c2823fc2e1620a9dbe075a520447fed3fe"
+  }
+}
