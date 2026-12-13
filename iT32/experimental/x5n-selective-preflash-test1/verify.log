@@ -1,0 +1,3 @@
+PASS 288 A/B pairs, Nikon preflash entry 0x080123fc, both clocks, width boundaries, role/page/M selection, modes, ready and not ready.
+PASS PA0 set suppressed only when excluded or OFF in active selection. Other peripheral writes and monitored RAM match. SysTick COUNTFLAG modeled.
+PASS X5 and trailer preserved, MD5 and rebuild match. RF, camera negotiation, real light and exposure not measured.
