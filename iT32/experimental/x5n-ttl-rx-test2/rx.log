@@ -1,0 +1,13 @@
+SHA256 9af10d91485edeb848d4ed5d282afddc0fc42f366e5b10985b91bc6a6dbbc0bf
+HSS 0 extra preflash False example stock/precise ((2, 120, 12, 10, 0, 0), 0, 125, 73) ((2, 120, 12, 10, 0, 0), 0, 125, 73)
+counts -1 shorter, 0 same, +1 longer: Counter({0: 256})
+HSS 0 extra preflash True example stock/precise ((2, 120, 30, 10, 0, 0), 0, 314, 88) ((2, 120, 30, 10, 0, 0), 0, 314, 88)
+counts -1 shorter, 0 same, +1 longer: Counter({0: 256})
+HSS 1 extra preflash False example stock/precise ((2, 8, 12, 26, 0, 100), 4, 77, 79) ((2, 8, 12, 26, 0, 100), 4, 77, 79)
+counts -1 shorter, 0 same, +1 longer: Counter({0: 256})
+HSS 1 extra preflash True example stock/precise ((2, 8, 30, 26, 0, 100), 4, 133, 94) ((2, 8, 30, 26, 0, 100), 4, 133, 94)
+counts -1 shorter, 0 same, +1 longer: Counter({0: 256})
+PASS 448 final inputs, missing header/E5 return to B9; E5-only inversion within one unit of normalized B9
+PASS wrong group, inconsistent, duplicate and missing initial C0 energy-only check
+PASS eight ordinary triggers alternating stock/direct without repeated C0, Nikon preflash and main
+PASS 5 non-Nikon receiver identities, direct and restore

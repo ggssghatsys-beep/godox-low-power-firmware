@@ -1,0 +1,9 @@
+SHA256 09cb7487d25f4d5f73cd3a72d78a2cac4f5ecd340586437c3a0d3c7ad52277b2
+HSS 0 extra preflash False example stock/precise ((2, 120, 12, 10, 0, 0), 0, 125, 73) ((1, 153, 12, 10, 1, 0), 0, 64, 58)
+counts -1 shorter, 0 same, +1 longer: Counter({0: 174, -1: 82})
+HSS 0 extra preflash True example stock/precise ((2, 120, 30, 10, 0, 0), 0, 314, 88) ((1, 153, 30, 10, 1, 0), 0, 64, 58)
+counts -1 shorter, 0 same, +1 longer: Counter({0: 174, -1: 82})
+HSS 1 extra preflash False example stock/precise ((2, 8, 12, 26, 0, 100), 4, 77, 79) ((1, 153, 12, 26, 1, 0), 0, 123, 92)
+counts -1 shorter, 0 same, +1 longer: Counter({0: 199, 1: 57})
+HSS 1 extra preflash True example stock/precise ((2, 8, 30, 26, 0, 100), 4, 133, 94) ((1, 153, 30, 26, 1, 0), 0, 123, 92)
+counts -1 shorter, 0 same, +1 longer: Counter({0: 215, -1: 41})
