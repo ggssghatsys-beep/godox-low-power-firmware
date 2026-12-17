@@ -21,7 +21,7 @@ int metric(void *font, uint16_t *d, unsigned ch, unsigned next) {
     d[3] = m[1];
     d[4] = m[2];
     d[5] = m[3] & 15;
-    d[6] = (26 - m[0]) / 2 + (m[3] >> 4);
+    d[6] = (24 - m[0]) / 2 + (m[3] >> 4);
     ((uint8_t *)d)[14] = 1;
     return 1;
 }
@@ -35,7 +35,7 @@ static const struct {
     void *metric, *bitmap;
     short line, base;
     unsigned attributes, data, fallback, user;
-} face = {metric, bitmap, 26, 0, 0x1fe00};
+} face = {metric, bitmap, 24, 0, 0x1fe00};
 void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void *hint) {
     // The left Gr badge is a one-character label. Preserve its color strip,
     // and leave OFF, the drawer and disabled picker cells untouched.
@@ -84,11 +84,11 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
                 } else if (en && !(t[0] == 'Z' && t[4] == 'A'))
                     break;
                 Rect box = *r;
-                int diff = ((const uint16_t *)s->font)[4] - 26;
+                int diff = ((const uint16_t *)s->font)[4] - 24;
                 z.font = &face;
                 z.align = 2;
                 box.y += diff / 2;
-                box.y2 = box.y + 27;
+                box.y2 = box.y + 25;
                 if (IS_R && RD(0x1000fcda) == 5 && (RD(0x20000afb) & 3) == 2 &&
                     RD(0x1000fb2a) == 1 && t[0] == 0xe9 && t[1] == 0x80 && t[2] == 0xa0)
                     z.color = 0x73ae;

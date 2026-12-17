@@ -212,6 +212,8 @@ static __attribute__((noinline)) void restore_row(void) {
     }
 }
 static __attribute__((noinline)) void abandon(void) {
+    if (!S->active && !S->page && !S->field && !S->menu && !S->down && !S->key && !TRAVEL->ring_init)
+        return;
     restore_row();
     back();
     S->page = S->field = S->down = S->key = S->active = S->menu = 0;
@@ -735,7 +737,7 @@ unsigned read_input(unsigned device, Data *d) {
     if (master() && !multi() && !in_zoom() && closed() && !U(SCREEN + 2) &&
         device == WORD(GROUP - 12)) {
         if (d->down && !S->owner) {
-            if (d->y >= 8 && d->y < 42 && d->x >= 58 && d->x < 392 &&
+            if (d->y >= 14 && d->y < 42 && d->x >= 58 && d->x < 392 &&
                 (d->x < 178 || d->x >= 267)) {
                 S->owner = d->x < 178 ? 6 : 7;
                 S->x = d->x;

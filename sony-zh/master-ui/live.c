@@ -544,6 +544,13 @@ int liveDraw(void *o, unsigned event, void *c) {
             if (card)
                 menu_frame(c, *(Area *)(card + 20));
         }
+#if IS_R
+        if (MEM8(0x1000fcda) == 5)
+#else
+        if (PTR(0x1000fa78))
+#endif
+            label_font(c, (Area){168, 3, 258, 27}, M10 ? "Multi" : "Gr", M10 ? TINT : 65535,
+                       0x806ffd0);
         if (FIELD && here())
             paint(c);
         else if (Q->quick && master_ready())
