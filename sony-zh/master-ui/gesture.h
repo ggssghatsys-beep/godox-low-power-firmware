@@ -107,16 +107,19 @@ static __attribute__((noinline)) int detail11(void *data, int x, int y, int down
             W->y = y;
             W->moved = 1;
         }
-    } else if (W->moved != 3 && magnitude(dy) >= 16 && W->y >= 40) {
-        change10(dy / 16, 0);
-        W->y = y;
-        W->moved = 1;
+    } else if (W->moved != 3) {
+        if (magnitude(dy) >= 16 && W->y >= 40) {
+            change10(dy / 16, 0);
+            W->y = y;
+            W->moved = 1;
+        } else if (!W->moved && W->x >= 48 && magnitude(dx) >= 16)
+            W->moved = 1;
     }
     if (!down) {
         W->press = 0;
         if (W->moved == 3)
             close11();
-        else if (!W->moved) {
+        else if (!W->moved && magnitude(dx) < 15 && magnitude(dy) < 15) {
             if (W->y < (zoom ? 30 : 40)) {
                 if (zoom ? (W->x >= 177 && W->x <= 223) : W->x > 251)
                     close11();

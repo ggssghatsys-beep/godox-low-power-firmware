@@ -472,6 +472,7 @@ def it(r, folder):
                 previous_rx=0x80AA005 if r else 0x808D875,
                 linear_rx=0x809C2E1 if r else 0x809692D,
                 pulseResume=drag + 97,
+                localPulseResume=(0x802AE68 - 20 * r) + 97,
                 returnY=0x804E618 if r else 0x804E690,
                 original=old["original"] | 1,
                 lv_tick_get=0x8053385 if r else 0x80533FD,
@@ -569,6 +570,13 @@ def it(r, folder):
         "Multi relative drag",
         bytes.fromhex("1cf80300"),
     )
+    loc_drag = 0x802AE68 - 20 * r
+    img.write(
+        loc_drag,
+        branch(loc_drag, syms["localPulseDrag"]),
+        "Local Multi relative drag",
+        bytes.fromhex("1cf80300"),
+    )
     bar = 0x80595EA - 124 * r
     for delta, before, after in [
         (-16, "4222", "5022"),
@@ -582,6 +590,38 @@ def it(r, folder):
             bar + delta,
             bytes.fromhex(after),
             "Multi RX power bar",
+            bytes.fromhex(before) if before else None,
+        )
+    lbar = 0x8059642 - 124 * r
+    for delta, before, after in [
+        (-14, "4222", "5022"),
+        (0, "c0f14601", "c0f16401"),
+        (4, None, "00bf" * 11),
+        (28, "491c", "00bf"),
+        (40, "0522", "5022"),
+        (54, "0528", "5028"),
+        (58, "0520", "5020"),
+    ]:
+        img.write(
+            lbar + delta,
+            bytes.fromhex(after),
+            "Local Multi power bar",
+            bytes.fromhex(before) if before else None,
+        )
+    lbar2 = 0x8059480 - 124 * r
+    for delta, before, after in [
+        (-16, "4222", "5022"),
+        (0, "c0f14600", "c0f16401"),
+        (4, None, "00bf" * 10),
+        (26, "491c", "00bf"),
+        (38, "0522", "5022"),
+        (50, "1028", "5028"),
+        (54, "1020", "5020"),
+    ]:
+        img.write(
+            lbar2 + delta,
+            bytes.fromhex(after),
+            "Local Multi scene-0 power bar",
             bytes.fromhex(before) if before else None,
         )
     img.write(

@@ -61,7 +61,7 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
             original(ctx, &title, &header, t, 0);
             return;
         }
-        const uint8_t *p = words;
+        const uint8_t *p = RD(0x2000152c + RD(0x200000d8)) == 1 ? (const uint8_t *)"" : words;
         while (*p) {
             const uint8_t *a = p, *b = t;
             while (*a && *a == *b) {

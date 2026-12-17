@@ -24,6 +24,15 @@ pulseDrag:
  bl pulse_slide
  mov r4,r0
  b.w pulseResume
+.section .text.localPulseDrag,"ax",%progbits
+.global localPulseDrag
+.thumb_func
+localPulseDrag:
+ add r0,ip,r3
+ ldrb r1,[r5,#21]
+ bl pulse_slide
+ mov r4,r0
+ b.w localPulseResume
 .section .text.direct_rx,"ax",%progbits
 .balign 4
 .global direct_rx

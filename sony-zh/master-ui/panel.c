@@ -145,7 +145,7 @@ enum { LINK_MARGIN = 18, LINK_HEIGHT = 68, LINK_HIT = LINK_MARGIN + LINK_HEIGHT 
 static void link_input(int x, int y) {
     if (E->pane == PICK) {
         if (y >= 251) {
-            if (x < 306)
+            if (x < 322)
                 E->pane = VALUE;
             else
                 back();
@@ -188,12 +188,6 @@ static void init(void) {
     unsigned p = clamp(U(POWER), 20, 100), h = clamp(U(HZ), 1, 100),
              n = clamp(U(COUNT), 1, max_count(p, h));
     for (int i = 0; i < 16; i++) {
-        if (i == LOCAL) {
-            U(POWER) = p;
-            U(COUNT) = n;
-            U(HZ) = h;
-            return;
-        }
         Pulse *r = S->row + i;
         r->p = p;
         r->n = n;
@@ -208,7 +202,16 @@ static void arm(void) {
     S->channel = ident();
     S->active = 1;
 }
+static void restore_row(void) {
+    if (S->down > 1) {
+        unsigned row = child(WORD(GR_LIST), S->down - 2);
+        if (row)
+            U(row + 28) |= 2;
+        S->down = 1;
+    }
+}
 static void abandon(void) {
+    restore_row();
     back();
     S->page = S->field = S->down = S->key = S->active = S->menu = 0;
     if (TRAVEL->ring_init) {
@@ -323,7 +326,7 @@ static void choose(int i) {
     i = (i % n + n) % n;
     S->sel = row_id(i);
     int dist = (i - (int)S->top + n) % n;
-    if (dist == n - 1) {
+    if (dist == n - 1 || (dist == 0 && S->offset)) {
         S->top = i;
         S->offset = 0;
     } else if (dist >= 3 || (dist == 2 && S->offset)) {
@@ -520,7 +523,7 @@ static void tap(int x, int y) {
         return;
     }
     int i = hit_row(y);
-    S->sel = i;
+    choose(ordinal(i));
     S->field = 0;
     if (x < 48 || (x >= 100 && x < 315)) {
         toggle();
@@ -737,7 +740,13 @@ unsigned read_input(unsigned device, Data *d) {
     if (multi() && S->owner >= 6)
         S->owner = 0;
     if (multi() && in_zoom()) {
+        restore_row();
         S->down = S->key = 0;
+        if (!closed()) {
+            if (device == WORD(GROUP - 12))
+                S->owner = 0;
+            return result;
+        }
         if (device == WORD(GROUP - 12)) {
             int pressed = d->down;
             if (!S->owner && d->down) {
@@ -771,6 +780,7 @@ unsigned read_input(unsigned device, Data *d) {
     }
     int g = multi() && grid();
     if (!g && S->menu) {
+        restore_row();
         S->menu = 0;
         back();
         S->down = S->key = S->owner = 0;
@@ -802,6 +812,7 @@ unsigned read_input(unsigned device, Data *d) {
         return result;
     }
     if (!g && (!visible() || U(SCREEN + 2))) {
+        restore_row();
         if (device == WORD(GROUP - 12) || multi())
             S->owner = 0;
         S->down = S->key = 0;
@@ -843,12 +854,7 @@ unsigned read_input(unsigned device, Data *d) {
         if (S->owner == 1) {
             int x = clamp(d->x, 0, 479), y = clamp(d->y, 0, 359);
             // Restore the row immediately after LVGL chose the scroll parent.
-            if (S->down > 1) {
-                unsigned row = child(WORD(GR_LIST), S->down - 2);
-                if (row)
-                    U(row + 28) |= 2;
-                S->down = 1;
-            }
+            restore_row();
             int first = !S->down;
             if (!S->page)
                 sync_ring(0);
@@ -899,6 +905,7 @@ unsigned read_input(unsigned device, Data *d) {
             S->owner = 0;
     }
     if (g && S->page != LINK) {
+        restore_row();
         int from_menu = S->menu;
         S->menu = S->owner = S->key = S->down = 0;
         if (from_menu) {
@@ -1019,6 +1026,8 @@ static void cn(int x, int y, int start, int len, int w, int c) {
         return;
     for (int k = 0; k < len; k++, x += w) {
         const uint8_t *p = unpack(sc_data + sc_idx[start + k]);
+        if (!p)
+            continue;
         uint16_t *d = S->lcd + 480 * y + x;
         int ct = S->page == LINK ? 0 : TRAVEL->clip_top;
         for (int j = 0; j < w; j++, d += 480) {
@@ -1214,8 +1223,8 @@ static void footer(void) {
     rect(0, top, zoom_width, h, FILL);
     rect(162, top, 318, h, FILL);
     Pulse r = get_row(S->sel);
-    int lo = S->field == 4 ? !r.z : (r.p == 255 || r.p >= 100);
-    int hi = S->field == 4 ? r.z >= 9 : r.p <= 20;
+    int lo = S->field == 4 ? !r.z : S->field ? (r.p == 255 || r.p >= 100) : 0;
+    int hi = S->field == 4 ? r.z >= 9 : S->field ? r.p <= 20 : 0;
     cn(28, 317, 10, 2, 18, DIM);
     zoom(zoom_width / 2 + 6, 342, r.z, S->field == 4 || (unsigned)hx < 160 ? ORANGE : GREY);
     rect(185, cy - 2, 26, 4, lo ? DIM : (unsigned)(hx - 160) < 106 ? ORANGE : WHITE);
@@ -1248,7 +1257,8 @@ static void bright_badge(int y) {
     int mid = clamp(y + 32, 42, 295);
     int low = (S->lcd[480 * mid + 4] >> 11) == 8 ? 8 : 10;
     int span = low == 8 ? 4 : 15;
-    for (int j = clamp(y + 10, 42, 296); j < clamp(y + 59, 42, 296); j++) {
+    int top = TRAVEL->clip_top > 42 ? TRAVEL->clip_top : 42;
+    for (int j = clamp(y + 10, top, 296); j < clamp(y + 59, top, 296); j++) {
         uint16_t *p = S->lcd + 480 * j;
         for (int x = 3; x < 46; x++) {
             unsigned c = p[x], v = c >> 11;
@@ -1463,8 +1473,10 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                     if (v > 7)
                         *pixel = v * 2113 + (v >= 16 ? 32 : 0);
                 }
-        } else if (visible() && !U(SCREEN + 2) && in_zoom()) {
+        } else if (master() && multi() && !U(SCREEN + 2) && drawer_y() < 0 && in_zoom()) {
             S->lcd = p;
+            int dy = drawer_y();
+            TRAVEL->clip_top = dy > -360 ? 360 + dy : 0;
             unsigned list_obj = WORD(GR_LIST);
             if (list_obj && WORD(list_obj + 8)) {
                 int scroll = *(volatile int16_t *)(WORD(list_obj + 8) + 18);
@@ -1472,7 +1484,8 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                     bright_badge(42 + scroll + 86 * i);
             }
             return_button();
-        } else if (g || (master() && multi() && !U(SCREEN + 2) && drawer_y() < 0)) {
+            TRAVEL->clip_top = 0;
+        } else if (g || (master() && multi() && !U(SCREEN + 2) && drawer_y() < 0 && !in_zoom())) {
             init();
             S->lcd = p;
             int dy = g ? -360 : drawer_y();

@@ -621,6 +621,8 @@ void liveTouch(void *data) {
                     refresh();
                 } else if (!W->moved && magnitude(dx) < 15 && magnitude(dy) < 15)
                     item(W->x, W->y);
+                else if ((E->pane == PICK && W->y >= 134) || (E->pane == VALUE && W->y >= 126))
+                    refresh();
             }
         }
         *level = 0;

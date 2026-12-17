@@ -257,7 +257,7 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
         text10(c, left + width + 2, 102, 39, suffix, col, 0x80651ac);
     }
     int hi = W->press && !W->moved && W->y >= 76 && W->y < 132;
-    unsigned mc = raw >= active_cap() ? 0x6b4d : hi && W->x >= 48 && W->x < 114 ? ACC10 : 65535;
+    unsigned mc = raw >= 100 ? 0x6b4d : hi && W->x >= 48 && W->x < 114 ? ACC10 : 65535;
     unsigned pc = raw <= 20 ? 0x6b4d : hi && W->x >= 269 ? ACC10 : 65535;
     text10(c, 64, 89, 43, "-", mc, 0x8078024);
     text10(c, 275, 89, 43, "+", pc, 0x8078024);
