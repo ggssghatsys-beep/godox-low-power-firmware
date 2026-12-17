@@ -394,6 +394,71 @@ void multi_test_fire(void) {
         return;
     NATIVE(void (*)(void), IS_R ? 0x8020f84 : 0x8020ef4)();
 }
+#define GR_SET_TICKS MEM8(0x1000f71a)
+#define GR_TAP_TIME  MEM8(0x1000f71b)
+#define GR_LAST_ROW  MEM8(0x1000f71c)
+static __attribute__((noinline)) int gr_mode_ready(void) {
+    unsigned role = MEM8(0x20000be3);
+    return !M10 && !STATE->page && !DRAWER && !PTR(0x1000fa78) && !PTR(0x1000ffbc) &&
+           !MEM8(0x20000bde) && !MEM8(0x20000bdd) &&
+           ((role == 0 && B10) || (role == 1 && gr_live()) || (role == 2 && MEM8(0x20000828) <= 2));
+}
+static __attribute__((noinline)) unsigned gr_row_at(int y) {
+    void *root = PTR(0x200019e8);
+    if (!root)
+        return 255;
+    uint8_t *attr = *(uint8_t **)((uint8_t *)root + 8);
+    if (!attr || *(unsigned *)(attr + 4) != 16 + B10)
+        return 255;
+    void **rows = *(void ***)attr;
+    unsigned n = 16 + B10;
+    for (unsigned i = 0; i < n; i++) {
+        uint8_t *row = rows[i];
+        if (!row)
+            continue;
+        Area *a = (Area *)(row + 20);
+        if (y >= a->y1 && y <= a->y2)
+            return i + 1 - B10;
+    }
+    return 255;
+}
+static __attribute__((noinline)) unsigned gr_focused_group(void) {
+    unsigned role = MEM8(0x20000be3);
+    if (role == 0)
+        return 0;
+    if (role == 2)
+        return MEM8(0x20000b18);
+    void *root = PTR(0x200019e8);
+    void *foc = drawer_focus();
+    if (root && foc) {
+        uint8_t *attr = *(uint8_t **)((uint8_t *)root + 8);
+        if (attr && *(unsigned *)(attr + 4) == 16 + B10) {
+            void **rows = *(void ***)attr;
+            for (unsigned i = 0; i < 16 + B10; i++)
+                if (rows[i] == foc)
+                    return i + 1 - B10;
+        }
+    }
+    return MEM8(0x20000b18);
+}
+static __attribute__((noinline)) void cycle_gr_mode(unsigned g) {
+    // 0 = TTL, 1 = M, 2 = OFF -> strict 3-state cycle: OFF -> TTL -> M -> OFF
+    if (g > 16 || (g == 0 && !B10))
+        return;
+    if (g <= 4) {
+        unsigned j = g + B10 - 1;
+        unsigned cur = MEM8(0x20000afa + j);
+        unsigned nxt = cur == 2 ? 0 : cur == 0 ? 1 : 2;
+        MEM8(0x20000afa + j) = MEM8(0x1000ffc0 + j * 6) = nxt;
+    } else {
+        unsigned cur = MEM8(0x1000ffa0 + 2 * (g - 5));
+        unsigned nxt = cur == 2 ? 0 : cur == 0 ? 1 : 2;
+        MEM8(0x1000ffa0 + 2 * (g - 5)) = nxt;
+        MEM16(0x1000ff90) |= 1u << (g - 5);
+    }
+    NATIVE(void (*)(void), 0x8059290)();
+    refresh();
+}
 void multi_set_next(void) {
     unsigned cur = MEM8(0x20000b1a);
     MEM8(0x20000b1a) = cur == 0 ? 4 : cur == 4 ? 3 : 0;
@@ -595,6 +660,36 @@ void liveTouch(void *data) {
             if (cell && Q->reservedTap == 1)
                 toggle_local_off();
             Q->reservedTap = 0;
+        }
+    }
+    if (gr_mode_ready() && !Q->quick && !FIELD) {
+        unsigned role = MEM8(0x20000be3);
+        if (role == 0 && B10 && x >= 68 && x < 252 && y >= 50 && y < 145) {
+            if (down && !STATE->pressed && !GR_LAST_ROW) {
+                GR_LAST_ROW = 250;
+                Q->gx = x; Q->gy = y;
+            } else if (GR_LAST_ROW == 250) {
+                if (magnitude(x - Q->gx) > 10 || magnitude(y - Q->gy) > 10)
+                    GR_LAST_ROW = 251;
+                if (!down) {
+                    if (GR_LAST_ROW == 250)
+                        cycle_gr_mode(0);
+                    GR_LAST_ROW = 0;
+                }
+            }
+        } else if (role == 1 && x >= 48 && y >= 30 && y < 160) {
+            if (!down && Q->grPress == 0 && magnitude(x - Q->gx) <= 10 && magnitude(y - Q->gy) <= 10) {
+                unsigned g = gr_row_at(y);
+                uint8_t now16 = (uint8_t)(lv_tick_get() >> 4);
+                if (g <= 16 && GR_TAP_TIME && GR_LAST_ROW == g && (uint8_t)(now16 - GR_TAP_TIME) <= 32) {
+                    GR_TAP_TIME = 0;
+                    GR_LAST_ROW = 255;
+                    cycle_gr_mode(g);
+                } else if (g <= 16) {
+                    GR_TAP_TIME = now16 ? now16 : 1;
+                    GR_LAST_ROW = g;
+                }
+            }
         }
     }
     if (down) {
@@ -829,6 +924,28 @@ void liveEncoder(void *d, void *data) {
             refresh();
         }
         DIAL_TAG = cur;
+    }
+    if (gr_mode_ready() && !Q->quick && !FIELD) {
+        uint8_t *key = (uint8_t *)data + 14;
+        if (*key) {
+            if (GR_SET_TICKS < 254) {
+                GR_SET_TICKS++;
+                if (GR_SET_TICKS == 15) {
+                    GR_SET_TICKS = 255;
+                    cycle_gr_mode(gr_focused_group());
+                    *key = 0;
+                }
+            } else {
+                *key = 0;
+            }
+        } else if (GR_SET_TICKS == 255) {
+            GR_SET_TICKS = 0;
+            *key = 0;
+        } else {
+            GR_SET_TICKS = 0;
+        }
+    } else {
+        GR_SET_TICKS = 0;
     }
     NATIVE(void (*)(void *, void *), IS_R ? 0x809f868 : 0x809647e)(d, data);
     if (lm) {
