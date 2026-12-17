@@ -6,7 +6,7 @@
 #define WORD(a) (*(volatile uint32_t *)(uintptr_t)(a))
 #define LEGACY 0x1000fe38u
 #define S ((Panel *)0x1000fbc0u)
-#define SCRATCH ((uint8_t *)0x1000fc80u)
+#define SCRATCH_END ((uint8_t *)0x1000fe14u)
 #define LINK 3
 #define PAIR 1
 
@@ -30,7 +30,7 @@ typedef struct {
     unsigned selected;
 } Panel;
 _Static_assert(offsetof(Panel, down) == 84 && offsetof(Panel, flags) == 100 &&
-                   offsetof(Panel, selected) == 104 && 0xfc80 + 404 <= 0xfe14,
+                   offsetof(Panel, selected) == 104 && 0xfc30 + 420 <= 0xfe14,
                "CCM reserve");
 extern void tx_native(int, unsigned, unsigned), delay(unsigned), legacy_poll(unsigned),
     invalid(unsigned);
@@ -122,7 +122,8 @@ _Static_assert(sizeof(Panel) + sizeof(LinkEdits) <= 0xbc, "link snapshot");
 typedef struct {
     int16_t fine, native_x;
 } Travel;
-#define TRAVEL ((Travel *)((uint8_t *)S + 0xbc))
+#define TRAVEL ((Travel *)((uint8_t *)S + sizeof(Panel)))
+_Static_assert(sizeof(Panel) + sizeof(Travel) <= 0x70 && 0xfbc0 + 0xbc <= 0xfc7cu, "scratch split");
 #define PICK_ROW(k) ((k) ? (k) - 1 : LOCAL)
 static void route_test(void) {
     S->dirty = 65535;
@@ -854,21 +855,23 @@ unsigned read_input(unsigned device, Data *d) {
         invalid(WORD(SCREEN + (g ? 0x8c : 0x68)));
     return result;
 }
-/* The original 32 px face still uses its own Unicode lookup and metrics. */
+/* The original 32 px face still uses its own Unicode lookup and metrics.
+ * Outside Multi Link, LinkEdits is idle so unpack can use 484 B (>= 420 B max 32 px glyph). */
 static const uint8_t *unpack(const uint8_t *p) {
     if (!p)
         return 0;
-    uint8_t *d = SCRATCH;
+    uint8_t *base = S->page == LINK ? (uint8_t *)0x1000fc7cu : (uint8_t *)0x1000fc30u;
+    uint8_t *d = base;
     while (*p) {
         unsigned k = *p++, n = k < 128 ? k : k - 125;
-        if (n > 404 - (d - SCRATCH))
+        if (n > (unsigned)(SCRATCH_END - d))
             return 0;
         if (k < 128)
             while (n--)
                 *d++ = *p++;
         else {
             int gap = *p++;
-            if (!gap || gap > d - SCRATCH)
+            if (!gap || gap > d - base)
                 return 0;
             while (n--) {
                 *d = *(d - gap);
@@ -876,9 +879,14 @@ static const uint8_t *unpack(const uint8_t *p) {
             }
         }
     }
-    return SCRATCH;
+    return base;
 }
 const uint8_t *decode(void *face, unsigned cp) { return unpack(bitmap(face, cp)); }
+extern void set_text_font(unsigned, unsigned, unsigned), center_obj(unsigned);
+void settings_back_lbl(unsigned lbl) {
+    set_text_font(lbl, BACK_FONT, 0);
+    center_obj(lbl);
+}
 #define WHITE 0xffff
 #define GREY 0xce59
 #define DIM 0x7bef

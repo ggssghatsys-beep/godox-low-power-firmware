@@ -753,7 +753,32 @@ def v100(m, folder):
     call = (nav["switch"] & ~1) + 56
     assert img.data[call-B:call-B+4] == branch(call, focus, True)
     defs["focus_row"] = focus | 1
-    defs.update(switch_zoom=nav["switch"], gr_get=0x80BCE49, gr_set=0x80BCDDF)
+    # Settings top-left '<' back button lacked its 1-glyph arrow font, rendering a missing-glyph box.
+    btn_pat = bytes.fromhex("2c210191262100910121")
+    assert img.data.count(btn_pat) == 1
+    back_bl = B + img.data.index(btn_pat) + 0x1e
+    assert img.data[back_bl - 2 - B : back_bl - B] == bytes.fromhex("2846")
+    def _bl_dst(pc):
+        h1, h2 = struct.unpack_from("<HH", img.data, pc - B)
+        S, i10, j1, j2, i11 = (h1 >> 10) & 1, h1 & 0x3ff, (h2 >> 13) & 1, (h2 >> 11) & 1, h2 & 0x7ff
+        imm = (S << 24) | ((1 ^ j1 ^ S) << 23) | ((1 ^ j2 ^ S) << 22) | (i10 << 12) | (i11 << 1)
+        return pc + 4 + (imm - (1 << 25) if S else imm)
+    center_fn = _bl_dst(back_bl)
+    stf_idx = img.data.rfind(bytes.fromhex("00220646"), 0, back_bl - B)
+    assert stf_idx > 0 and _bl_dst(B + stf_idx + 10) == center_fn
+    stf_fn = _bl_dst(B + stf_idx + 4)
+    cmap_pat = bytes.fromhex("3c00000001000100000000000000000000000200")
+    assert img.data.count(cmap_pat) == 1
+    back_font = B + img.data.index(cmap_pat) - 0x30
+    assert img.read(back_font) == img.read(B + font)
+    const["BACK_FONT"] = back_font
+    defs.update(
+        switch_zoom=nav["switch"],
+        gr_get=0x80BCE49,
+        gr_set=0x80BCDDF,
+        set_text_font=stf_fn | 1,
+        center_obj=center_fn | 1,
+    )
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
         (t / "cfg.h").write_text(
@@ -789,6 +814,8 @@ def v100(m, folder):
         )
     img.write(paint, branch(paint, syms["multi_child_draw"], True),
               "Multi list paint clip", branch(paint, native, True))
+    img.write(back_bl, branch(back_bl, syms["settings_back_lbl"], True),
+              "Settings back arrow font", branch(back_bl, center_fn, True))
     # Select the Gr content tree at construction, before the first refresh.
     # The later mode check still initializes native Multi count/rate state.
     anchor = bytes.fromhex("9c21daf8a401")
