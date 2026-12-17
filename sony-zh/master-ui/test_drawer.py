@@ -23,7 +23,7 @@ def check(b, k, name):
     found = []
     for i in range(10):
         x, y = 10 + 155 * (i % 2), y0 + 81 * (i // 2)
-        h = 54 if i >= 8 else 71
+        h = 81 if i >= 8 else 71
         if y < 0 or y + h > 172:
             continue
         if all(

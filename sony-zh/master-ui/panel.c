@@ -987,6 +987,11 @@ void settings_back_lbl(unsigned lbl) {
     set_text_font(lbl, BACK_FONT, 0);
     center_obj(lbl);
 }
+extern void native_set_size(unsigned, int, int), native_clear_flag(unsigned, unsigned);
+void proto_row_size(unsigned obj, int w, int h) {
+    native_set_size(obj, w, h);
+    native_clear_flag(obj, 0x10u); // Clear LV_OBJ_FLAG_SCROLLABLE so row scrolls with parent menu.
+}
 #define WHITE 0xffff
 #define GREY 0xce59
 #define DIM 0x7bef

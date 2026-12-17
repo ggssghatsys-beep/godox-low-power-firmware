@@ -527,7 +527,7 @@ int liveDraw(void *o, unsigned event, void *c) {
         if (menu6(&a)) {
             fill(c, a, 0x0841, 8);
             Area t = a;
-            t.y1 += 15;
+            t.y1 += 28;
             label_font(c, t, MEM8(0x1000ff84) == 165 ? "All-Shoot ON" : "All-Shoot OFF", 0x73ae,
                        0x806ffd0);
             a.x1 += 155;
@@ -535,7 +535,7 @@ int liveDraw(void *o, unsigned event, void *c) {
             fill(c, a, 0x18c3, 8);
             if (drawer_focus() == PTR(0x1000ff88) && !FIELD && !EXTRA)
                 menu_frame(c, a);
-            a.y1 += 15;
+            a.y1 += 28;
             label_font(c, a, "Step", 65535, 0x806ffd0);
         }
 #endif
@@ -649,10 +649,63 @@ static void open_step(void) {
     refresh();
 }
 #endif
+#if IS_R
+#define ML_PAGE    MEM8(0x20000be7)
+#define ML_LEVEL   MEM8(0x20000aeb)
+#define ML_UI      0x20001ef4u
+#define ML_BAR_SET 0x8041960u
+#define ML_LBL_FMT 0x804ab92u
+#else
+#define ML_PAGE    MEM8(0x20000be3)
+#define ML_LEVEL   MEM8(0x20000ae9)
+#define ML_UI      0x20001eb0u
+#define ML_BAR_SET 0x80419d8u
+#define ML_LBL_FMT 0x804ac0au
+#endif
+static __attribute__((noinline)) void ml_set_level(int v) {
+    v = bound(v, 0, 9);
+    ML_LEVEL = (uint8_t)v;
+    void *bar = PTR(ML_UI + 0x24);
+    void *lbl = PTR(ML_UI + 0x30);
+    if (bar)
+        NATIVE(void (*)(void *, int, int), ML_BAR_SET)(bar, v + 1, 1);
+    if (lbl)
+        NATIVE(void (*)(void *, const char *, int), ML_LBL_FMT)(lbl, "%d", v + 1);
+}
 void liveTouch(void *data) {
     uint8_t *level = (uint8_t *)data + 14;
     int x = bound(((int16_t *)data)[0], 0, 319), y = bound(((int16_t *)data)[1], 0, 171),
         down = !!*level;
+    if (ML_PAGE == 11) {
+        if (down && y >= 28 && !Q->reservedTap) {
+            Q->reservedTap = 3;
+            Q->gx = x;
+            Q->gy = y;
+        } else if (Q->reservedTap >= 3) {
+            if (down) {
+                int dx = x - Q->gx, dy = y - Q->gy;
+                if (Q->reservedTap == 3 && magnitude(dx) >= 12 && magnitude(dx) >= magnitude(dy))
+                    Q->reservedTap = 4;
+                if (Q->reservedTap == 4) {
+                    int step = dx / 18;
+                    if (step) {
+                        ml_set_level((int)ML_LEVEL + step);
+                        Q->gx += step * 18;
+                    }
+                    *level = 0;
+                    return;
+                }
+            } else {
+                int was_drag = Q->reservedTap == 4;
+                Q->reservedTap = 0;
+                if (was_drag) {
+                    *level = 0;
+                    return;
+                }
+            }
+        }
+    }
+    if (Q->reservedTap < 3) {
     // Observe the native slider gesture. Only a stationary release on the number toggles.
     uint8_t *cell = local_pulse();
     if (cell && down && !STATE->pressed && !Q->reservedTap && x >= 68 && x < 252 && y >= 83 && y < 142) {
@@ -668,6 +721,7 @@ void liveTouch(void *data) {
                 toggle_local_off();
             Q->reservedTap = 0;
         }
+    }
     }
     if (gr_mode_ready() && !Q->quick && !FIELD) {
         unsigned role = MEM8(0x20000be3);
@@ -873,6 +927,18 @@ static void drawer_move(void) {
     }
 }
 void liveEncoder(void *d, void *data) {
+    if (ML_PAGE == 11) {
+        volatile int *delta = (volatile int *)0x20000094;
+        int v = *delta;
+        if (v) {
+            ml_set_level((int)ML_LEVEL + bound(v, -3, 3));
+            *delta = 0;
+            ((int16_t *)data)[6] = 0;
+            uint8_t *k = (uint8_t *)data + 14;
+            if (!*k)
+                return;
+        }
+    }
     if (M10 || !master_ready())
         Q->root = 0;
     if (FIELD && !here())

@@ -582,6 +582,26 @@ def it(r, folder):
         bytes.fromhex("1abf042030703270"),
     )
     img.write(
+        0x80A0846,
+        bytes.fromhex("5120"),
+        "Drawer bottom Step/All-Shoot height +50% (54->81)",
+        bytes.fromhex("3620"),
+    )
+    if r:
+        img.write(
+            0x809A5F6,
+            bytes.fromhex("5120"),
+            "iT32R drawer bottom Step/All-Shoot height +50% (54->81)",
+            bytes.fromhex("3620"),
+        )
+    else:
+        img.write(
+            0x808DCCC,
+            bytes.fromhex("4ff05103"),
+            "iT32 role 0 drawer bottom Step/All-Shoot height +50% (54->81)",
+            bytes.fromhex("4ff03603"),
+        )
+    img.write(
         step,
         branch(step, syms["pulse_step"]),
         "Multi Gr step",
@@ -837,12 +857,31 @@ def v100(m, folder):
     back_font = B + img.data.index(cmap_pat) - 0x30
     assert img.read(back_font) == img.read(B + font)
     const["BACK_FONT"] = back_font
+    # Locate the protocol selector row's lv_obj_set_size call and clear LV_OBJ_FLAG_SCROLLABLE (0x10).
+    proto_pat = bytes.fromhex("4ff4e6714e220746")
+    assert img.data.count(proto_pat) == 1
+    proto_bl = B + img.data.index(proto_pat) + 8
+    proto_set_size = _bl_dst(proto_bl)
+    cf_pat = bytes.fromhex("70b584b00c460546")
+    cf_hits = []
+    pos = 0
+    while True:
+        j = img.data.find(cf_pat, pos)
+        if j < 0:
+            break
+        if b"\x14\xf0\x10\x0f" in img.data[j : j + 24]:
+            cf_hits.append(B + j)
+        pos = j + 2
+    assert len(cf_hits) == 1
+    proto_clear_flag = cf_hits[0]
     defs.update(
         switch_zoom=nav["switch"],
         gr_get=0x80BCE49,
         gr_set=0x80BCDDF,
         set_text_font=stf_fn | 1,
         center_obj=center_fn | 1,
+        native_set_size=proto_set_size | 1,
+        native_clear_flag=proto_clear_flag | 1,
     )
     with tempfile.TemporaryDirectory() as td:
         t = Path(td)
@@ -881,6 +920,8 @@ def v100(m, folder):
               "Multi list paint clip", branch(paint, native, True))
     img.write(back_bl, branch(back_bl, syms["settings_back_lbl"], True),
               "Settings back arrow font", branch(back_bl, center_fn, True))
+    img.write(proto_bl, branch(proto_bl, syms["proto_row_size"], True),
+              "Protocol row non-scrollable", branch(proto_bl, proto_set_size, True))
     # Select the Gr content tree at construction, before the first refresh.
     # The later mode check still initializes native Multi count/rate state.
     anchor = bytes.fromhex("9c21daf8a401")
