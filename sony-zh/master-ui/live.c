@@ -149,6 +149,16 @@ void *start_edit(void *p, unsigned n) {
     return NATIVE(void *(*)(void *, unsigned),
                   IS_R ? 0x80a8140 : 0x808e008)(p, n - 320 - 80 - (IS_R ? 96 : 0x348));
 }
+#if !IS_R
+// Fallback for 0x8086d10 LZSS icon decompression when LVGL heap momentarily
+// OOMs during rapid TX<->RX drawer switching. 0x2001d380 is the bottom 1280 B
+// of the 10 KB main stack (>7 KB below deepest observed SP 0x2001f680);
+// 0x8086e02 skips lv_mem_free() for pointers outside 0x10000000..0x1000fd0f.
+void *glyph_alloc_fb(unsigned n) {
+    void *p = NATIVE(void *(*)(unsigned), 0x804b18c)(n);
+    return p ? p : (n <= 1280 ? (void *)0x2001d380u : 0);
+}
+#endif
 #define PICK_ROW(k) (k)
 static void route_test(void) { W->dirty = 65535; }
 #include "picker.h"

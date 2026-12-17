@@ -36,10 +36,10 @@ extern void tx_native(int, unsigned, unsigned), delay(unsigned), legacy_poll(uns
     invalid(unsigned);
 extern unsigned legacy_gate(void), get_mask(void), set_mask(unsigned), now(void);
 extern const uint8_t *bitmap(void *, unsigned);
-static int clamp(int x, int a, int b) { return x < a ? a : x > b ? b : x; }
-static int abs1(int n) { return n < 0 ? -n : n; }
+static __attribute__((noinline)) int clamp(int x, int a, int b) { return x < a ? a : x > b ? b : x; }
+static __attribute__((noinline)) int abs1(int n) { return n < 0 ? -n : n; }
 static __attribute__((noinline)) int multi(void) { return U(ROLE) == 3 && (U(CTRL) & 3) == 2; }
-static unsigned ident(void) { return U(ROLE + 1) | (U(ROLE + 3) << 8); }
+static __attribute__((noinline)) unsigned ident(void) { return U(ROLE + 1) | (U(ROLE + 3) << 8); }
 extern unsigned child(unsigned, int);
 static __attribute__((noinline)) int grid(void) {
     unsigned g = WORD(SCREEN + 0x8c);
@@ -51,7 +51,7 @@ static __attribute__((noinline)) int grid(void) {
     return tile && WORD(tile + 20) == (169u | 128u << 16) && WORD(tile + 24) == (310u | 231u << 16);
 }
 int menu_tile_ok(int idx) { return (U(CTRL) & 3) != 2 || (idx != 5 && idx != 11); }
-static int master(void) { return U(ROLE) == 3 && U(SCREEN + 7) == 1 && WORD(SCREEN + 0x68); }
+static __attribute__((noinline)) int master(void) { return U(ROLE) == 3 && U(SCREEN + 7) == 1 && WORD(SCREEN + 0x68); }
 static __attribute__((noinline)) int drawer_y(void) {
     // The drawer's notification byte can stay latched after an upward swipe.
     unsigned obj = child(WORD(SCREEN + 0x68), -1), attr = obj ? WORD(obj + 8) : 0;
@@ -64,10 +64,10 @@ extern void navigate(int, int), event_send(unsigned, int, unsigned),
 // Gr owns the scroll position and inertia. A..9 retain the sixteen radio bits.
 #define LOCAL 16
 #define THIRD U(0x2000005a)
-static int row_id(int index) { return index < SHIFT ? LOCAL : index - SHIFT; }
-static int ordinal(int i) { return i == LOCAL ? 0 : i + SHIFT; }
-static int enabled(int i) { return i == LOCAL ? U(POWER) != 255 : (S->live >> i) & 1; }
-static unsigned max_count(unsigned, unsigned);
+static __attribute__((noinline)) int row_id(int index) { return index < SHIFT ? LOCAL : index - SHIFT; }
+static __attribute__((noinline)) int ordinal(int i) { return i == LOCAL ? 0 : i + SHIFT; }
+static __attribute__((noinline)) int enabled(int i) { return i == LOCAL ? U(POWER) != 255 : (S->live >> i) & 1; }
+static __attribute__((noinline)) unsigned max_count(unsigned, unsigned);
 static __attribute__((noinline)) Pulse get_row(int i) {
     if (i != LOCAL)
         return S->row[i];
@@ -82,7 +82,7 @@ static unsigned max_count(unsigned p, unsigned hz) {
         i++;
     return U(LIMIT + 13 * (clamp(p / 10, 2, 7) - 2) + i);
 }
-static void back(void);
+static __attribute__((noinline)) void back(void);
 #define LINK_ROWS 17
 #define E ((LinkEdits *)((uint8_t *)S + sizeof(Panel)))
 #define EDIT_FIELD S->field
@@ -94,9 +94,9 @@ static void back(void);
 #define CAP 100
 #define BOUND clamp
 #define LIMIT_N max_count
-static char *num(char *, unsigned);
+static __attribute__((noinline)) char *num(char *, unsigned);
 #define decimal num
-static void write_row(int i, int p, int n, int h, int z) {
+static __attribute__((noinline)) void write_row(int i, int p, int n, int h, int z) {
     if (i == LOCAL) {
         U(POWER) = p;
         U(COUNT) = n;
@@ -132,7 +132,7 @@ static void route_test(void) {
     U(LOCAL_TEST) = S->selected && !(S->selected & (1u << LOCAL)) ? 1 : S->saved_test;
 }
 #include "picker.h"
-static void open_link(void) {
+static __attribute__((noinline)) void open_link(void) {
     S->saved_test = U(LOCAL_TEST);
     zero_edits();
     S->page = LINK;
@@ -180,7 +180,7 @@ void zero_pulses(void) {
     for (unsigned i = 0; i < sizeof(Panel) + sizeof(Travel); i++)
         U(0x1000fbc0 + i) = 0;
 }
-static void init(void) {
+static __attribute__((noinline)) void init(void) {
     if (S->started)
         return;
     S->live = get_mask();
@@ -196,13 +196,13 @@ static void init(void) {
     }
     S->started = 1;
 }
-static void arm(void) {
+static __attribute__((noinline)) void arm(void) {
     S->dirty = 65535;
     S->mode = 1;
     S->channel = ident();
     S->active = 1;
 }
-static void restore_row(void) {
+static __attribute__((noinline)) void restore_row(void) {
     if (S->down > 1) {
         unsigned row = child(WORD(GR_LIST), S->down - 2);
         if (row)
@@ -210,7 +210,7 @@ static void restore_row(void) {
         S->down = 1;
     }
 }
-static void abandon(void) {
+static __attribute__((noinline)) void abandon(void) {
     restore_row();
     back();
     S->page = S->field = S->down = S->key = S->active = S->menu = 0;
@@ -237,8 +237,8 @@ void filter_old(int slot, unsigned cmd, unsigned val) {
         return;
     tx_native(slot, cmd, val);
 }
-static int eligible(void) { return multi() && ident() == S->channel && !(U(0x20000035) & 128); }
-static void drain(int budget) {
+static __attribute__((noinline)) int eligible(void) { return multi() && ident() == S->channel && !(U(0x20000035) & 128); }
+static __attribute__((noinline)) void drain(int budget) {
     if (S->lock)
         return;
     init();
@@ -324,7 +324,7 @@ static __attribute__((noinline)) void sync_ring(int recenter) {
         TRAVEL->last_sy = *sy_p;
     }
 }
-static void choose(int i) {
+static __attribute__((noinline)) void choose(int i) {
     int n = 16 + SHIFT;
     i = (i % n + n) % n;
     S->sel = row_id(i);
@@ -340,7 +340,7 @@ static void choose(int i) {
     if (TRAVEL->ring_init == 1 && l && WORD(l + 8))
         TRAVEL->last_sy = *(volatile int16_t *)(WORD(l + 8) + 18);
 }
-static void toggle(void) {
+static __attribute__((noinline)) void toggle(void) {
     if (S->sel == LOCAL) {
         if (enabled(LOCAL)) {
             S->saved_m = U(POWER);
@@ -354,7 +354,7 @@ static void toggle(void) {
     set_mask(S->live);
     S->rev++;
 }
-static void change(int d) {
+static __attribute__((noinline)) void change(int d) {
     if (S->page == LINK) {
         offset_edit(d);
         return;
@@ -393,7 +393,7 @@ static void back(void) {
     }
     S->page = S->field = 0;
 }
-static void confirm(void) {
+static __attribute__((noinline)) void confirm(void) {
     if (S->page == LINK && E->pane != VALUE)
         E->pane = VALUE;
     else if (S->page || S->field)
@@ -401,7 +401,7 @@ static void confirm(void) {
     else
         toggle();
 }
-static void long_key(void) {
+static __attribute__((noinline)) void long_key(void) {
     if (S->page == PAIR)
         S->field = 5 - S->field;
     else if (S->page == LINK)
@@ -460,7 +460,7 @@ int zoom_write(unsigned group, unsigned z) {
 }
 /* The OEM Gr list and the Multi controls share a parent. Only switch the
  * two content panes. The bottom controls are still provided by the master. */
-static int show_zoom(unsigned root, unsigned list, int enable) {
+static __attribute__((noinline)) int show_zoom(unsigned root, unsigned list, int enable) {
     unsigned body = child(root, 15);
     if (!body || child(root, 13) != list || WORD(body + 20) != (32u << 16) ||
         WORD(body + 24) != (479u | 303u << 16))
@@ -469,7 +469,7 @@ static int show_zoom(unsigned root, unsigned list, int enable) {
     U(body + 28) = (U(body + 28) & 254) | enable;
     return 1;
 }
-static void enter_zoom(void) {
+static __attribute__((noinline)) void enter_zoom(void) {
     unsigned root = WORD(SCREEN + 0x68), list = WORD(GR_LIST);
     if (!visible() || !root || WORD(root + 16) || !list || WORD(list + 4) != root)
         return;
@@ -933,7 +933,7 @@ unsigned read_input(unsigned device, Data *d) {
 }
 /* The original 32 px face still uses its own Unicode lookup and metrics.
  * Outside Multi Link, LinkEdits is idle so unpack can use 484 B (>= 420 B max 32 px glyph). */
-static const uint8_t *unpack(const uint8_t *p) {
+static __attribute__((noinline)) const uint8_t *unpack(const uint8_t *p) {
     if (!p)
         return 0;
     uint8_t *base = (S->page == LINK && (!grid() || S->menu)) ? (uint8_t *)0x1000fc7cu : (uint8_t *)0x1000fc38u;
@@ -1031,7 +1031,11 @@ static void caption(int x, int y, int index, int w, int h, int col) {
             }
     }
 }
-static void cn(int x, int y, int start, int len, int w, int c) {
+static __attribute__((noinline)) uint16_t blend565(unsigned bg, unsigned fg, unsigned a) {
+    unsigned rb = (((fg & 0xf81f) * a + (bg & 0xf81f) * (16 - a)) >> 4) & 0xf81f;
+    return rb | ((((fg & 2016) * a + (bg & 2016) * (16 - a)) >> 4) & 2016);
+}
+static __attribute__((noinline)) void cn(int x, int y, int start, int len, int w, int c) {
     int src_w = start >= 30 ? 36 : 30;
     x -= w * len / 2;
     y -= w / 2;
@@ -1054,9 +1058,7 @@ static void cn(int x, int y, int start, int len, int w, int c) {
                     d[i] = c;
                 else if (v) {
                     v *= 5;
-                    unsigned b = d[i],
-                             r = (((b & 0xf81f) * (16 - v) + (c & 0xf81f) * v) >> 4) & 0xf81f;
-                    d[i] = r | ((((b & 2016) * (16 - v) + (c & 2016) * v) >> 4) & 2016);
+                    d[i] = blend565(d[i], c, v);
                 }
             }
         }
@@ -1067,7 +1069,7 @@ typedef struct {
     uint8_t w, h;
     int8_t x, y;
 } Glyph;
-static int glyph(int x, int y, char ch, int sz, int c) {
+static __attribute__((noinline)) int glyph(int x, int y, char ch, int sz, int c) {
     int i = sz == 6                             ? (ch == '1' ? 7 : 5)
             : (sz == 2 || sz == 3) && ch == 'O' ? 15
             : (sz == 2 || sz == 3) && ch == 'F' ? 13
@@ -1127,9 +1129,7 @@ static int glyph(int x, int y, char ch, int sz, int c) {
                     if (v == 15)
                         d[k] = c;
                     else if (v) {
-                        unsigned bg = d[k], rb = ((c & 0xf81f) * v + (bg & 0xf81f) * (16 - v)) >> 4;
-                        d[k] = (rb & 0xf81f) |
-                               ((((c & 2016) * v + (bg & 2016) * (16 - v)) >> 4) & 2016);
+                        d[k] = blend565(d[k], c, v);
                     }
                 }
             }
@@ -1153,13 +1153,13 @@ static char *num(char *t, unsigned n) {
     *t = 0;
     return t;
 }
-static void number(int x, int y, int n, int s, int c) {
+static __attribute__((noinline)) void number(int x, int y, int n, int s, int c) {
     char t[6];
     num(t, n);
     center(x, y, t, s, c);
 }
 // Anchor the visible body alone. Glyph advances include asymmetric side bearings.
-static void power_body(int cx, int y, int v, int local, int c) {
+static __attribute__((noinline)) void power_body(int cx, int y, int v, int local, int c) {
     char digits[6], extra[] = "+0.0";
     int off = v < 0, stop = off ? 0 : (v + 9) / 10;
     int trim = off ? 0 : stop * 10 - v;
@@ -1191,7 +1191,7 @@ static void power_body(int cx, int y, int v, int local, int c) {
     }
 }
 static void local_power(int x, int y, int v) { power_body(x, y, v, 1, WHITE); }
-static void zoom(int x, int y, int z, int col) {
+static __attribute__((noinline)) void zoom(int x, int y, int z, int col) {
     if (!z)
         center(x, y, "AUTO", 0, col);
     else {
@@ -1204,11 +1204,11 @@ static void zoom(int x, int y, int z, int col) {
         center(x, y, t, 0, col);
     }
 }
-static void badge(int x, int y, int i, int c) {
+static __attribute__((noinline)) void badge(int x, int y, int i, int c) {
     char t[2] = {"ABCDEF0123456789M"[i], 0};
     center(x, y, t, 1, c);
 }
-static void title(void) {
+static __attribute__((noinline)) void title(void) {
     int hi = multi() && !S->page && S->down && !S->drag && S->y < 42;
     rect(58, 0, 329, 41, 0);
     if (!S->page)
@@ -1224,7 +1224,7 @@ static void title(void) {
         cn(332, 20, 2, 2, 22, lh ? ORANGE : WHITE);
     }
 }
-static void return_button(void) {
+static __attribute__((noinline)) void return_button(void) {
     int hi = S->down && !S->drag && S->y >= 302;
     rect(0, 302, 480, 58, 0);
     redge(6, 306, 468, 50, 4, hi ? ORANGE : FILL, FILL);
@@ -1266,7 +1266,7 @@ static void pair_value(int y, Pulse r, int sel) {
 }
 // Preserve the native glyph mask and colored underline. Gr uses a muted
 // foreground even for active rows. Lift just the grey text ramp to white.
-static void bright_badge(int y) {
+static __attribute__((noinline)) void bright_badge(int y) {
     // Disabled Gr badges use a darker native grey ramp (8..13).
     int mid = clamp(y + 32, 42, 295);
     int low = (S->lcd[480 * mid + 4] >> 11) == 8 ? 8 : 10;
@@ -1343,8 +1343,8 @@ static void detail(void) {
             }
     }
 }
-static void field_name(int x, int y, int f, int c) { cn(x, y, 30 + 2 * f, 2, 28, c); }
-static void back_icon(int cx, int cy, int col) {
+static __attribute__((noinline)) void field_name(int x, int y, int f, int c) { cn(x, y, 30 + 2 * f, 2, 28, c); }
+static __attribute__((noinline)) void back_icon(int cx, int cy, int col) {
     rect(cx - 11, cy - 8, 18, 3, col);
     rect(cx - 11, cy + 7, 18, 3, col);
     rect(cx + 7, cy - 6, 3, 14, col);

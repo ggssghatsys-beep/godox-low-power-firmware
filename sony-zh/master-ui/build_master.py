@@ -526,6 +526,12 @@ def it(r, folder):
     if not r:
         for a, k in RADIO.items():
             img.write(a, branch(a, syms[k], k in ("multi_rearm", "shoot6")), k)
+        img.write(
+            0x8086D6A,
+            branch(0x8086D6A, syms["glyph_alloc_fb"], True),
+            "glyph_alloc_fb",
+            branch(0x8086D6A, 0x804B18C, True),
+        )
     else:
         img.write(0x809AD00, branch(0x809AD00, syms["clearR"], True), "clearR", bytes.fromhex("08f094f9"))
     # Both original and alias fonts (including the restored RX badge) must follow their readers.
