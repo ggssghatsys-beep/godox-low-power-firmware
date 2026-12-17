@@ -222,12 +222,12 @@ static void abandon(void) {
                 scroll_by(l, 0, -sy, 0);
                 invalid(l);
             }
-            unsigned p = WORD(GROUP - 12);
-            if (p)
-                *(volatile uint32_t *)(p + 0x20) = *(volatile uint32_t *)(p + 0x24) = *(volatile uint32_t *)(p + 0x30) = 0;
             TRAVEL->ring_init = 0;
         }
     }
+    unsigned p = WORD(GROUP - 12);
+    if (p)
+        *(volatile uint32_t *)(p + 0x20) = *(volatile uint32_t *)(p + 0x24) = *(volatile uint32_t *)(p + 0x30) = 0;
     TRAVEL->clip_top = 0;
 }
 /* Suppress OEM shared power/count/rate and group zoom only during sender Multi.
@@ -936,7 +936,7 @@ unsigned read_input(unsigned device, Data *d) {
 static const uint8_t *unpack(const uint8_t *p) {
     if (!p)
         return 0;
-    uint8_t *base = S->page == LINK ? (uint8_t *)0x1000fc7cu : (uint8_t *)0x1000fc38u;
+    uint8_t *base = (S->page == LINK && (!grid() || S->menu)) ? (uint8_t *)0x1000fc7cu : (uint8_t *)0x1000fc38u;
     uint8_t *d = base;
     while (*p) {
         unsigned k = *p++, n = k < 128 ? k : k - 125;
@@ -1479,6 +1479,11 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
             }
         }
         if (g && !S->menu) {
+            if (S->page || S->field) {
+                restore_row();
+                back();
+                S->down = S->key = 0;
+            }
             // Recover the original antialiased caption from the disabled foreground ramp.
             for (int y = 156; y < 204; y++)
                 for (int x = 190; x < 290; x++) {

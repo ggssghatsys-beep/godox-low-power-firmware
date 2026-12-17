@@ -80,10 +80,10 @@ static void offset_edit(int d){
  for(unsigned i=0;i<LINK_ROWS;i++)if((ELIGIBLE>>i&1)&&shifted(E->scope,i)){
   LinkRow a=read_row(i),q=project(a,step,i);
   if(EDIT_FIELD==1||EDIT_FIELD==3){
-   int lim=(int)LIMIT_N(q.power,q.hz);
+   int old_lim=(int)LIMIT_N(a.power,a.hz), lim=(int)LIMIT_N(q.power,q.hz);
    int c=BOUND(E->base[i].count+E->delta[0][1],1,lim);
    if(shifted(1,i))c=BOUND(c+E->delta[1][1],1,lim);
-   q.count=BOUND(a.count>c?a.count:c,1,lim);
+   q.count=(a.count==old_lim&&lim>old_lim)?BOUND(c,a.count,lim):BOUND(a.count,1,lim);
   }
   if(((uint8_t*)&a)[EDIT_FIELD-1]!=((uint8_t*)&q)[EDIT_FIELD-1])moved=1;
   store_row(i,q);
