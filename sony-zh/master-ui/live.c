@@ -73,7 +73,8 @@ _Static_assert(offsetof(Wheel, origin_cap) == 72, "Wheel ABI");
 #define DRAWER MEM8(0x20000db4)
 static int here(void) {
     return M10 && B10 <= 1 && DRAWER && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 &&
-           !STATE->page && !PTR(0x1000fa78) && !PTR(0x1000ffbc) && !MEM8(0x20000bde);
+           !STATE->page && !PTR(0x1000fa78) && !PTR(0x1000ffbc) && !MEM8(0x20000bdd) &&
+           !MEM8(0x20000bde) && !MEM8(0x20000b86) && !MEM8(0x20000b70) && !MEM8(0x20000ab7);
 }
 static unsigned enabled(void) {
     unsigned m = 0;
@@ -206,7 +207,7 @@ static __attribute__((noinline)) void keybox(void *c, int x, int y, int w, int h
     a.y1 = y + (h - *(const uint16_t *)(font + 8)) / 2;
     label_font(c, a, t, on < 0 ? 0x94b2 : on == 1 ? LIT : 65535, font);
 }
-static const char *const fields[] = {"Power", "Count", "Freq", "焦距"};
+static const char *const fields[] = {"Power", "Count", "Freq", "Zoom"};
 static __attribute__((noinline)) void button(void *c, int x, int y, int w, int h, const char *t, int on) {
     keybox(c, x, y, w, h, t, on, 0x806ffd0);
 }

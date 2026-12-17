@@ -35,9 +35,11 @@ static void redraw_rows(void){
 static void commit_scope(void){
  unsigned s=E->scope;
  if(!pending(s))return;
+ int other=pending(!s);
  for(unsigned i=0;i<LINK_ROWS;i++)if((ELIGIBLE>>i&1)&&shifted(s,i))
-  E->base[i]=pending(!s)?project(E->base[i],E->delta[s],i):read_row(i);
+  E->base[i]=other?project(E->base[i],E->delta[s],i):read_row(i);
  for(int j=0;j<4;j++)E->delta[s][j]=0;
+ if(other)redraw_rows();
 }
 static void undo_edits(void){
  if(!pending(0)&&!pending(1))return;
@@ -68,8 +70,10 @@ static void offset_edit(int d){
  for(unsigned i=0;i<LINK_ROWS;i++)if((ELIGIBLE>>i&1)&&shifted(E->scope,i)){
   LinkRow a=read_row(i),q=project(a,step,i);
   if(EDIT_FIELD==1||EDIT_FIELD==3){
-   int c=E->base[i].count+E->delta[0][1]+(shifted(1,i)?E->delta[1][1]:0);
-   q.count=BOUND(c,1,(int)LIMIT_N(q.power,q.hz));
+   int lim=(int)LIMIT_N(q.power,q.hz);
+   int c=BOUND(E->base[i].count+E->delta[0][1],1,lim);
+   if(shifted(1,i))c=BOUND(c+E->delta[1][1],1,lim);
+   q.count=c;
   }
   if(((uint8_t*)&a)[EDIT_FIELD-1]!=((uint8_t*)&q)[EDIT_FIELD-1])moved=1;
   store_row(i,q);

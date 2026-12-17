@@ -9,7 +9,7 @@ baseline_labels={
  'Godox协议':'神牛协议','Godox':'神牛','Save failed':'保存失败','联调':'联调','Link':'联调','Power':'功率',
  'Groups':'选组','Group':'组别','Count':'次数','Times':'次数','Freq':'频率','Channel':'频道',
  'Level':'亮度','Reset':'复位','次数':'次数','频率':'频率','Sync':'同步','Inter':'间隔','Model':'造型灯','Language':'语言','English':'英文',
- 'Transmit':'发射','Receive':'接收','Stock only':'仅原厂','Direct EV':'精准线性','TTL Protocol':'闪光协议',
+ 'Transmit':'发射','Receive':'接收','Stock only':'仅原厂','Direct EV':'精准线性','TTL Protocol':'闪光协议','Zoom':'焦距',
 }
 
 # Keep the original table and glyph indices for pinned images and stock-X5.

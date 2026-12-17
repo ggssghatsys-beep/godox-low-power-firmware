@@ -61,7 +61,8 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
             original(ctx, &title, &header, t, 0);
             return;
         }
-        const uint8_t *p = RD(0x2000152c + RD(0x200000d8)) == 1 ? (const uint8_t *)"" : words;
+        int en = RD(0x2000152c + 0x44 * IS_R + RD(0x200000d8)) == 1;
+        const uint8_t *p = words;
         while (*p) {
             const uint8_t *a = p, *b = t;
             while (*a && *a == *b) {
@@ -70,19 +71,24 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
             }
             if (!*a && !*b) {
                 Style z = *s;
-                Rect box = *r;
-                int diff = ((const uint16_t *)s->font)[4] - 26;
-                z.font = &face;
-                z.align = 2;
-                box.y += diff / 2;
-                box.y2 = box.y + 27;
                 if (p < words + GROUP_END) {
                     int brand = RD(0x200000bc);
                     int active = brand >= 1 && brand <= 7 && brand != 6 &&
                                  RD(0x20000be3 + 4 * IS_R) == 1 &&
                                  (RD(0x20000af9 + 2 * IS_R) & 3) != 2;
                     z.color = !active ? 0x73ae : RD(0x1000ff84) == 165 ? 0xfea0 : 0xffff;
-                }
+                    if (en) {
+                        original(ctx, &z, r, t, hint);
+                        return;
+                    }
+                } else if (en)
+                    break;
+                Rect box = *r;
+                int diff = ((const uint16_t *)s->font)[4] - 26;
+                z.font = &face;
+                z.align = 2;
+                box.y += diff / 2;
+                box.y2 = box.y + 27;
                 if (IS_R && RD(0x1000fcda) == 5 && (RD(0x20000afb) & 3) == 2 &&
                     RD(0x1000fb2a) == 1 && t[0] == 0xe9 && t[1] == 0x80 && t[2] == 0xa0)
                     z.color = 0x73ae;

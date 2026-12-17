@@ -329,7 +329,7 @@ static void choose(int i) {
     if (dist == n - 1 || (dist == 0 && S->offset)) {
         S->top = i;
         S->offset = 0;
-    } else if (dist >= 3 || (dist == 2 && S->offset)) {
+    } else if (dist >= 3) {
         S->top = (i - 2 + n) % n;
         S->offset = 0;
     }
@@ -605,9 +605,12 @@ static void touch(int x, int y, int down) {
         else if (S->x < 36 && dx >= 18 && dx >= 2 * abs1(dy))
             S->drag = 6;
         else if (S->x >= 48 && S->x < 372 && abs1(dx) >= 6 && abs1(dx) >= abs1(dy)) {
-            S->sel = hit_row(S->y);
-            S->field = 1;
-            S->drag = 2;
+            int i = hit_row(S->y);
+            if (enabled(i)) {
+                choose(ordinal(i));
+                S->field = 1;
+                S->drag = 2;
+            }
         }
     }
     if (S->drag == 1) {
@@ -742,7 +745,7 @@ unsigned read_input(unsigned device, Data *d) {
     if (multi() && in_zoom()) {
         restore_row();
         S->down = S->key = 0;
-        if (!closed()) {
+        if (!closed() || U(SCREEN + 2)) {
             if (device == WORD(GROUP - 12))
                 S->owner = 0;
             return result;
@@ -750,7 +753,7 @@ unsigned read_input(unsigned device, Data *d) {
         if (device == WORD(GROUP - 12)) {
             int pressed = d->down;
             if (!S->owner && d->down) {
-                S->owner = d->y >= 302 ? 4 : d->x < 40 ? 3 : 2;
+                S->owner = d->y < 10 ? 2 : d->y >= 302 ? 4 : d->x < 40 ? 3 : 2;
                 S->x = d->x;
                 S->y = d->y;
             }
@@ -1223,8 +1226,9 @@ static void footer(void) {
     rect(0, top, zoom_width, h, FILL);
     rect(162, top, 318, h, FILL);
     Pulse r = get_row(S->sel);
-    int lo = S->field == 4 ? !r.z : S->field ? (r.p == 255 || r.p >= 100) : 0;
-    int hi = S->field == 4 ? r.z >= 9 : S->field ? r.p <= 20 : 0;
+    int on = enabled(S->sel);
+    int lo = S->field == 4 ? !r.z : S->field ? (!on || r.p >= 100) : 0;
+    int hi = S->field == 4 ? r.z >= 9 : S->field ? (!on || r.p <= 20) : 0;
     cn(28, 317, 10, 2, 18, DIM);
     zoom(zoom_width / 2 + 6, 342, r.z, S->field == 4 || (unsigned)hx < 160 ? ORANGE : GREY);
     rect(185, cy - 2, 26, 4, lo ? DIM : (unsigned)(hx - 160) < 106 ? ORANGE : WHITE);

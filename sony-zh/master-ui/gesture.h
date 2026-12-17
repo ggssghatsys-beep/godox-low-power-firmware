@@ -141,7 +141,8 @@ static __attribute__((noinline)) int detail11(void *data, int x, int y, int down
                     refresh();
             } else if (W->y < 81 || W->y > 131)
                 change10(W->y < 81 ? 1 : -1, 0);
-        }
+        } else
+            refresh();
     }
     return 1;
 }
