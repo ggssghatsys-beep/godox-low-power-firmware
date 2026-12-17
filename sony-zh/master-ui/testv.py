@@ -34,12 +34,19 @@ def last_groups(m):
         return memoryview(b.frames[-1]).cast('H')
 
     shot('first-list')
-    for _ in range(6):
-        gesture([(198, y) for y in (275, 200, 114, 46)])
-        px = shot('last-list')
-        if b.u.mem_read(S + 73, 1)[0] == 13 + c['shift']:
+    # Circular M <-> 9 roller: swipe down past M/A directly into 7/8/9, then align with wheel.
+    target = 13 + c['shift']
+    gesture([(198, 80), (198, 160), (198, 250), (198, 250)])
+    for _ in range(30):
+        feed(198, 250, 0)
+    b.settle()
+    assert b.u.mem_read(S + 73, 1)[0] >= 10, (m, b.u.mem_read(S + 73, 1)[0])
+    for _ in range(24):
+        if b.u.mem_read(S + 73, 1)[0] == target and b.u.mem_read(S + 80, 1)[0] == 0:
             break
-    assert b.u.mem_read(S + 73, 1)[0] == 13 + c['shift']
+        b.feed('wheel', diff=1)
+    px = shot('last-list')
+    assert b.u.mem_read(S + 73, 1)[0] == target and b.u.mem_read(S + 80, 1)[0] == 0
     for top in (42, 128, 214):
         assert sum(px[y*480+x] == 65535 for y in range(top+10, top+56)
                    for x in range(6, 43)) > 70, (m, top)
@@ -228,9 +235,26 @@ def run(m):
     b.settle()
     print(m, "scroll", trace)
     shot("settled")
-    # Return to the first row using the Gr list before editing A zoom.
+    assert b.rd(root + 16) == 0, (m, hex(b.rd(root + 16)))
+    # Return to top = 0, then verify circular wrap-around (M <-> 9) in both directions.
+    for _ in range(8):
+        if byte(73) == 0:
+            break
+        drag([(230, 120), (230, 180), (230, 230)])
+        b.settle()
+    assert byte(73) == 0, (m, byte(73))
     drag([(230, 65), (230, 164), (230, 268), (230, 332)])
     b.settle()
+    assert byte(73) >= 10, (m, "circular wrap down failed", byte(73))
+    for _ in range(12):
+        if byte(73) == 0:
+            break
+        drag([(230, 220), (230, 200), (230, 180), (230, 160), (230, 160), (230, 160)])
+        for _ in range(40):
+            feed(230, 160, 0)
+        b.settle()
+    assert byte(73) == 0, (m, "circular wrap back to top failed", byte(73))
+    assert b.rd(root + 16) == 0, (m, hex(b.rd(root + 16)))
     shot("top")
     tap(84, 328)
     shot("zoom")

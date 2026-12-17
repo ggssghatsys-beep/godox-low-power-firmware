@@ -30,7 +30,7 @@ typedef struct {
     unsigned selected;
 } Panel;
 _Static_assert(offsetof(Panel, down) == 84 && offsetof(Panel, flags) == 100 &&
-                   offsetof(Panel, selected) == 104 && 0xfc30 + 420 <= 0xfe14,
+                   offsetof(Panel, selected) == 104 && 0xfc38 + 420 <= 0xfe14,
                "CCM reserve");
 extern void tx_native(int, unsigned, unsigned), delay(unsigned), legacy_poll(unsigned),
     invalid(unsigned);
@@ -52,12 +52,12 @@ static __attribute__((noinline)) int grid(void) {
 }
 int menu_tile_ok(int idx) { return (U(CTRL) & 3) != 2 || (idx != 5 && idx != 11); }
 static int master(void) { return U(ROLE) == 3 && U(SCREEN + 7) == 1 && WORD(SCREEN + 0x68); }
-static __attribute__((noinline)) int closed(void) {
-
+static __attribute__((noinline)) int drawer_y(void) {
     // The drawer's notification byte can stay latched after an upward swipe.
     unsigned obj = child(WORD(SCREEN + 0x68), -1), attr = obj ? WORD(obj + 8) : 0;
-    return attr && *(volatile int16_t *)(attr + 18) == -360;
+    return attr ? *(volatile int16_t *)(attr + 18) : 0;
 }
+static __attribute__((noinline)) int closed(void) { return drawer_y() == -360; }
 static __attribute__((noinline)) int visible(void) { return master() && multi() && closed(); }
 extern void navigate(int, int), event_send(unsigned, int, unsigned),
     scroll_by(unsigned, int, int, int);
@@ -120,10 +120,11 @@ static void write_row(int i, int p, int n, int h, int z) {
 _Static_assert(sizeof(Panel) + sizeof(LinkEdits) <= 0xbc, "link snapshot");
 // Main sliders and the link editor are mutually exclusive. open_link resets the snapshot.
 typedef struct {
-    int16_t fine, native_x;
+    int16_t fine, native_x, last_sy, clip_top;
+    uint8_t ring_init, _pad;
 } Travel;
 #define TRAVEL ((Travel *)((uint8_t *)S + sizeof(Panel)))
-_Static_assert(sizeof(Panel) + sizeof(Travel) <= 0x70 && 0xfbc0 + 0xbc <= 0xfc7cu, "scratch split");
+_Static_assert(sizeof(Panel) + sizeof(Travel) <= 0x78 && 0xfbc0 + 0xbc <= 0xfc7cu, "scratch split");
 #define PICK_ROW(k) ((k) ? (k) - 1 : LOCAL)
 static void route_test(void) {
     S->dirty = 65535;
@@ -176,7 +177,7 @@ unsigned local_step(unsigned dimmer, unsigned raw) {
 }
 void zero_pulses(void) {
     U(0x1000fe14u) = 0;
-    for (unsigned i = 0; i < sizeof(Panel); i++)
+    for (unsigned i = 0; i < sizeof(Panel) + sizeof(Travel); i++)
         U(0x1000fbc0 + i) = 0;
 }
 static void init(void) {
@@ -210,6 +211,18 @@ static void arm(void) {
 static void abandon(void) {
     back();
     S->page = S->field = S->down = S->key = S->active = S->menu = 0;
+    if (TRAVEL->ring_init) {
+        unsigned l = WORD(GR_LIST);
+        if (l && WORD(l + 4) == WORD(SCREEN + 0x68) && WORD(l + 8)) {
+            int sy = *(volatile int16_t *)(WORD(l + 8) + 18);
+            if (sy) {
+                scroll_by(l, 0, -sy, 0);
+                invalid(l);
+            }
+            TRAVEL->ring_init = 0;
+        }
+    }
+    TRAVEL->clip_top = 0;
 }
 /* Suppress OEM shared power/count/rate and group zoom only during sender Multi.
    Our native adapter enters the original A9 writer at the busy test. */
@@ -278,12 +291,48 @@ unsigned gate(void) {
     drain(16);
     return eligible() && id == ident() && !S->lock && !S->mode && !S->dirty;
 }
+static __attribute__((noinline)) void sync_ring(int recenter) {
+    unsigned l = WORD(GR_LIST);
+    if (!l || WORD(l + 4) != WORD(SCREEN + 0x68) || !WORD(l + 8))
+        return;
+    int n = 16 + SHIFT, span = n * 86, mid = -((n - 3) / 2) * 86;
+    volatile int16_t *sy_p = (volatile int16_t *)(WORD(l + 8) + 18);
+    int sy = *sy_p;
+    if (TRAVEL->ring_init != 1) {
+        scroll_by(l, 0, mid - sy, 0);
+        TRAVEL->last_sy = *sy_p;
+        TRAVEL->ring_init = 1;
+        return;
+    }
+    int delta = TRAVEL->last_sy - sy;
+    if (delta) {
+        int pos = ((int)S->top * 86 + S->offset + delta) % span;
+        if (pos < 0)
+            pos += span;
+        S->top = pos / 86;
+        S->offset = pos % 86;
+        TRAVEL->last_sy = sy;
+    }
+    if (recenter && (sy > -2 * 86 || sy < -(n - 5) * 86)) {
+        scroll_by(l, 0, mid - sy, 0);
+        TRAVEL->last_sy = *sy_p;
+    }
+}
 static void choose(int i) {
-    int count = 16 + SHIFT;
-    i = (i % count + count) % count;
+    int n = 16 + SHIFT;
+    i = (i % n + n) % n;
     S->sel = row_id(i);
-    int pos = 86 * S->top + S->offset;
-    scroll_by(WORD(GR_LIST), 0, pos - clamp(pos, (i - 2) * 86, i * 86), 0);
+    int dist = (i - (int)S->top + n) % n;
+    if (dist == n - 1) {
+        S->top = i;
+        S->offset = 0;
+    } else if (dist >= 3 || (dist == 2 && S->offset)) {
+        S->top = (i - 2 + n) % n;
+        S->offset = 0;
+    }
+    unsigned l = WORD(GR_LIST);
+    if (TRAVEL->ring_init == 1 && l && WORD(l + 8))
+        TRAVEL->last_sy = *(volatile int16_t *)(WORD(l + 8) + 18);
 }
 static void toggle(void) {
     if (S->sel == LOCAL) {
@@ -332,6 +381,9 @@ static void back(void) {
         undo_edits();
         S->selected = 0;
         route_test();
+        if (TRAVEL->ring_init)
+            TRAVEL->ring_init = 2;
+        TRAVEL->clip_top = 0;
     }
     S->page = S->field = 0;
 }
@@ -368,21 +420,15 @@ static __attribute__((noinline)) int in_zoom(void) {
 // the list's paint pass, without changing its size, visibility or input flags.
 extern void native_child_draw(void *, unsigned);
 void multi_child_draw(void *ctx, unsigned obj) {
-    if (obj && obj == WORD(GR_LIST) && multi() && !in_zoom() && visible() &&
-        WORD(obj + 4) == WORD(SCREEN + 0x68)) {
-        if (S->page == PAIR || S->page == LINK)
-            return;
-        const int16_t **clip = (const int16_t **)((uint8_t *)ctx + 8);
-        const int16_t *old = *clip;
-        if (old && old[2] >= 46) {
-            if (old[0] >= 46)
-                return;
-            int16_t badge[4] = {old[0], old[1], 45, old[3]};
-            *clip = badge;
-            native_child_draw(ctx, obj);
-            *clip = old;
-            return;
+    if (obj && obj == WORD(GR_LIST) && WORD(obj + 4) == WORD(SCREEN + 0x68)) {
+        if (!multi() && TRAVEL->ring_init) {
+            int sy = WORD(obj + 8) ? *(volatile int16_t *)(WORD(obj + 8) + 18) : 0;
+            if (sy)
+                scroll_by(obj, 0, -sy, 0);
+            TRAVEL->ring_init = 0;
         }
+        if (multi() && !in_zoom() && !U(SCREEN + 2) && master() && drawer_y() < 0)
+            return;
     }
     native_child_draw(ctx, obj);
 }
@@ -428,14 +474,19 @@ static void enter_zoom(void) {
     S->zoom_owned = 1;
     int selected = ordinal(S->sel);
     switch_zoom(root, 1);
+    TRAVEL->ring_init = 0;
+    int ztop = clamp(selected > 2 ? selected - 2 : 0, 0, 13 + SHIFT);
+    scroll_by(list, 0, -86 * ztop - *(volatile int16_t *)(spec + 18), 0);
     unsigned row = child(list, selected);
     if (row)
         focus_row(row);
-    scroll_by(list, 0, -86 * S->top - *(volatile int16_t *)(spec + 18), 0);
+    scroll_by(list, 0, -86 * ztop - *(volatile int16_t *)(spec + 18), 0);
     invalid(root);
 }
 static __attribute__((noinline)) int hit_row(int y) {
-    return row_id(clamp(S->top + (y - 42 + S->offset) / 86, 0, 15 + SHIFT));
+    int n = 16 + SHIFT;
+    int raw = ((int)S->top * 86 + S->offset + clamp(y - 42, 0, 253)) / 86;
+    return row_id(raw % n);
 }
 static void tap(int x, int y) {
     if (S->page == LINK) {
@@ -546,9 +597,9 @@ static void touch(int x, int y, int down) {
         } else if (abs1(dy) >= 6 && abs1(dy) > abs1(dx)) {
             S->drag = 1;
             S->field = 0;
-        } else if (S->x >= 398 && dx <= -12 && -dx > abs1(dy))
+        } else if (S->x >= 420 && dx <= -18 && -dx >= 2 * abs1(dy))
             S->drag = 5;
-        else if (S->x < 48 && dx >= 12 && dx > abs1(dy))
+        else if (S->x < 36 && dx >= 18 && dx >= 2 * abs1(dy))
             S->drag = 6;
         else if (S->x >= 48 && S->x < 372 && abs1(dx) >= 6 && abs1(dx) >= abs1(dy)) {
             S->sel = hit_row(S->y);
@@ -569,9 +620,9 @@ static void touch(int x, int y, int down) {
         }
     }
     if (!down) {
-        if (S->drag == 5 && dx <= -28 && -dx > abs1(dy))
+        if (S->drag == 5 && dx <= -40 && -dx >= 2 * abs1(dy))
             enter_zoom();
-        else if (S->drag == 6 && dx >= 28 && dx > abs1(dy))
+        else if (S->drag == 6 && dx >= 40 && dx >= 2 * abs1(dy))
             navigate(5, 1);
         if (S->page == LINK && S->drag != 2) {
             if (abs1(dy) > 48 && abs1(dy) > abs1(dx)) {
@@ -799,12 +850,15 @@ unsigned read_input(unsigned device, Data *d) {
                 S->down = 1;
             }
             int first = !S->down;
+            if (!S->page)
+                sync_ring(0);
             int body = !S->page && (S->drag == 1 && !first ||
                                     ((first ? y : S->y) >= 42 && (first ? y : S->y) < 296));
 
             int prev_field = S->field, prev_page = S->page, prev_sel = S->sel;
-            int prev_pane = E->pane, prev_scope = E->scope;
-            int prev_d = S->field ? E->delta[E->scope][S->field - 1] : 0;
+            int prev_pane = S->page == LINK ? E->pane : 0;
+            int prev_scope = S->page == LINK ? E->scope : 0;
+            int prev_d = S->page == LINK && S->field ? E->delta[E->scope][S->field - 1] : 0;
             unsigned prev_chosen = S->selected;
             Pulse before = get_row(S->sel);
             touch(x, y, d->down);
@@ -812,29 +866,31 @@ unsigned read_input(unsigned device, Data *d) {
             dirty = !d->down || prev_page != S->page || prev_field != S->field ||
                     prev_sel != S->sel || (first && (y < 42 || y >= 302 || S->page == LINK)) ||
                     before.p != after.p || before.n != after.n || before.h != after.h ||
-                    before.z != after.z || prev_pane != E->pane || prev_scope != E->scope ||
-                    prev_chosen != S->selected ||
-                    (S->field && prev_d != E->delta[E->scope][S->field - 1]);
+                    before.z != after.z || prev_chosen != S->selected ||
+                    (S->page == LINK &&
+                     (prev_pane != E->pane || prev_scope != E->scope ||
+                      (S->field && prev_d != E->delta[E->scope][S->field - 1])));
             if (body && d->down && (first || !S->drag || S->drag == 1)) {
                 unsigned list = WORD(GR_LIST);
-
-                // At x=1 only the row itself could consume the contact. Pass
-                // vertical samples straight to the native Gr list instead.
-                d->x = 1;
+                sync_ring(first);
+                // x=34 is inside the badge column (<46) and >=32 so it never arms
+                // the parent left-edge swipe-to-menu detector at 0x808458a.
+                d->x = 34;
                 if (first) {
-                    // Keep Gr inertia but stop elastic overscroll from exposing a black strip.
                     U(list + 28) &= ~32u;
-                    unsigned row = child(list, ordinal(hit_row(y)));
+                    int sy = WORD(list + 8) ? *(volatile int16_t *)(WORD(list + 8) + 18) : 0;
+                    int phys = clamp((-sy + y - 42) / 86, 0, 15 + SHIFT);
+                    unsigned row = child(list, phys);
                     if (row && (U(row + 28) & 2)) {
                         U(row + 28) &= ~2;
-                        S->down = 2 + ordinal(hit_row(y));
+                        S->down = 2 + phys;
                     }
                 }
                 if (!S->drag)
                     d->y = S->y;
             } else {
                 if (body)
-                    d->x = 1;
+                    d->x = 34;
                 d->down = 0;
             }
             if (!S->down)
@@ -860,7 +916,7 @@ unsigned read_input(unsigned device, Data *d) {
 static const uint8_t *unpack(const uint8_t *p) {
     if (!p)
         return 0;
-    uint8_t *base = S->page == LINK ? (uint8_t *)0x1000fc7cu : (uint8_t *)0x1000fc30u;
+    uint8_t *base = S->page == LINK ? (uint8_t *)0x1000fc7cu : (uint8_t *)0x1000fc38u;
     uint8_t *d = base;
     while (*p) {
         unsigned k = *p++, n = k < 128 ? k : k - 125;
@@ -894,9 +950,11 @@ void settings_back_lbl(unsigned lbl) {
 #define FILL 0x2945
 #define TILE 0x528a
 static __attribute__((noinline)) void rect(int x, int y, int w, int h, unsigned c) {
-    if (S->clip) {
-        int end = clamp(y + h, 42, 296);
-        y = clamp(y, 42, 296);
+    int ct = S->page == LINK ? 0 : TRAVEL->clip_top;
+    if (S->clip || ct) {
+        int lo = S->clip ? (ct > 42 ? ct : 42) : ct, hi = S->clip ? 296 : 360;
+        int end = clamp(y + h, lo, hi);
+        y = clamp(y, lo, hi);
         h = end - y;
     }
     if (x < 0 || y < 0 || x + w > 480 || y + h > 360 || w <= 0 || h <= 0)
@@ -962,7 +1020,10 @@ static void cn(int x, int y, int start, int len, int w, int c) {
     for (int k = 0; k < len; k++, x += w) {
         const uint8_t *p = unpack(sc_data + sc_idx[start + k]);
         uint16_t *d = S->lcd + 480 * y + x;
+        int ct = S->page == LINK ? 0 : TRAVEL->clip_top;
         for (int j = 0; j < w; j++, d += 480) {
+            if (y + j < ct)
+                continue;
             int sy = w == src_w ? j : (j * src_w + w / 2) / w;
             for (int i = 0; i < w; i++) {
                 int sx = w == src_w ? i : (i * src_w + w / 2) / w;
@@ -1025,11 +1086,12 @@ static int glyph(int x, int y, char ch, int sz, int c) {
               g->h - g->y) *
              scale / 60;
         if (x >= 0 && x + w <= 480) {
-            int lo = S->clip ? 42 : 0, hi = S->clip ? 296 : 360;
+            int ct = S->page == LINK ? 0 : TRAVEL->clip_top;
+            int lo = S->clip ? (ct > 42 ? ct : 42) : ct, hi = S->clip ? 296 : 360;
             int start = clamp(lo - y, 0, h), end = clamp(hi - y, 0, h);
             if (start >= end)
                 return aw;
-            if (!sz) {
+            if (sz <= 1) {
                 p = unpack(p);
                 if (!p)
                     return 0;
@@ -1198,10 +1260,14 @@ static void bright_badge(int y) {
     }
 }
 static void list(void) {
-    int offset = S->offset;
+    static const uint16_t bcol[17] = {
+        0xf800, 0x07e0, 0x001f, 0x07ff, 0xf81f, 0xffe0, 0xfb20, 0x060e, 0x801f,
+        0xf80e, 0xddbf, 0x07f9, 0x04df, 0xcff5, 0xfc10, 0xfdcf, 0xbdd7};
+    int offset = S->offset, n = 16 + SHIFT;
     S->clip = 1;
-    for (int j = 0; j < 4 && S->top + j < 16 + SHIFT; j++) {
-        int y = 42 + j * 86 - offset, i = row_id(S->top + j), on = enabled(i), sel = i == S->sel;
+    for (int j = 0; j < 4; j++) {
+        int y = 42 + j * 86 - offset, i = row_id(((int)S->top + j) % n), on = enabled(i),
+            sel = i == S->sel;
         Pulse r = get_row(i);
         if (y >= 296 || y + 86 <= 42)
             continue;
@@ -1209,9 +1275,12 @@ static void list(void) {
         rect(0, y, 480, 2, 0);
         rect(0, y + 80, 480, 6, 0);
         rect(0, y, 2, 82, 0);
+        rect(2, y + 2, 44, 78, TILE);
         rect(46, y + 2, 322, 78, FILL);
         rect(372, y + 2, 108, 78, FILL);
-        bright_badge(y);
+        badge(24, y + 36, i, WHITE);
+        badge(25, y + 36, i, WHITE);
+        rect(18, y + 62, 14, 4, bcol[i]);
         if (on) {
             rect(65, y + 38, 26, 6, WHITE);
             rect(323, y + 38, 26, 6, WHITE);
@@ -1403,12 +1472,14 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                     bright_badge(42 + scroll + 86 * i);
             }
             return_button();
-        } else if (g || (visible() && !U(SCREEN + 2))) {
+        } else if (g || (master() && multi() && !U(SCREEN + 2) && drawer_y() < 0)) {
             init();
             S->lcd = p;
+            int dy = g ? -360 : drawer_y();
             if (S->page == LINK)
                 link_grid();
             else {
+                TRAVEL->clip_top = dy > -360 ? 360 + dy : 0;
                 rect(0, 41, 480, 1, 0);
                 rect(0, 302, 480, 2, 0);
                 rect(156, 304, 6, 56, 0);
@@ -1419,15 +1490,11 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                     return_button();
                 if (!S->page) {
                     rect(0, 296, 480, 6, 0);
-                    unsigned l = WORD(GR_LIST);
-                    if (l && WORD(l + 4) == WORD(SCREEN + 0x68) && WORD(l + 8)) {
-                        int pos =
-                            clamp(-*(volatile int16_t *)(WORD(l + 8) + 18), 0, (13 + SHIFT) * 86);
-                        S->top = pos / 86;
-                        S->offset = pos % 86;
-                        int k = (pos + 43) / 86;
-                        S->sel = row_id(clamp(ordinal(S->sel), k, k + 2));
-                    }
+                    sync_ring(!S->down);
+                    int n = 16 + SHIFT, k = ((int)S->top + (S->offset >= 43)) % n;
+                    int rel = (ordinal(S->sel) - k + n) % n;
+                    if (rel >= 3)
+                        S->sel = row_id(rel > n / 2 ? k : (k + 2) % n);
                     list();
                 } else {
                     rect(0, 42, 480, 88, 0);
@@ -1437,6 +1504,7 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                     rect(478, 130, 2, 82, 0);
                     detail();
                 }
+                TRAVEL->clip_top = 0;
             }
         }
     }

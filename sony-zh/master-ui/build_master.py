@@ -659,6 +659,8 @@ def v100(m, folder):
     img.space(B + left, B + right)
     font, _, _, n = c["fonts"][1]
     img.compress(font + B, n, B + c["glyph"])
+    med, _, _, med_n = c["fonts"][2]
+    img.compress(med + B, med_n, B + c["glyph"])
     extra = 0x8061364 + c["fonts"][1][2] - 0x4B868
     img.compress(extra, 32, B + c["glyph"])
     const = {
@@ -845,6 +847,9 @@ def v100(m, folder):
     # helpers[0] is Gr list paint and helpers[2] is Gr Link callback; unlock the Preset/Modeling/Select helpers.
     for h in [helpers[1], *helpers[3:]]:
         img.write(h, bytes.fromhex("0120704700bf00bf"), "Allow Preset/Modeling/Select in Multi", helper_pat)
+    img.write(
+        med + B + 4, word(syms["decode"] | 1), "MED font decoder", word(B + c["glyph"] + 1)
+    )
     img.write(
         extra + 4, word(syms["decode"] | 1), "Gr font decoder", word(B + c["glyph"] + 1)
     )
