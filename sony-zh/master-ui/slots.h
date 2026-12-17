@@ -87,24 +87,7 @@ static int decode6(unsigned i, int apply) {
             return 0;
     }
     if (apply) {
-        for (int j = 0; j < 17; j++)
-            W->p[j] = t[j];
-        if (r[33] & 2) {
-            STATE->managed = 0;
-            for (int j = 0; j < 16; j++) {
-                unsigned z = r[25 + j / 2] >> (4 * (j & 1)) & 15;
-                STATE->zoom[j] = z == 15 ? 0 : z;
-                STATE->sent[j] = 0;
-                if (z != 15)
-                    STATE->managed |= 1u << j;
-            }
-        }
-        W->sel = W->ready = 1;
-        W->dirty = 65535;
-        W->panel = W->focus = 0;
-        MEM8(0x20000af9) = (MEM8(0x20000af9) & ~3) | 2;
-        hide_groups(hide);
-        EX10(7) = 0;
+        multi_apply_state(t, r + 25, r[33] & 2, hide);
         invalidate(top_layer());
     }
     return r[33] & 3;
@@ -121,13 +104,7 @@ unsigned apply6(unsigned i) {
         return 1;
     if (is6(i))
         return !decode6(i, 1);
-    U prev = MEM8(0x20000af9);
-    if (M10)
-        MEM8(0x20000af9) &= ~3;
-    unsigned result = gr_native(i, 1);
-    if (result)
-        MEM8(0x20000af9) = prev;
-    return result;
+    return apply_gr_fallback(i);
 }
 unsigned save6(unsigned i, unsigned mask) {
     if (!M10)
@@ -168,18 +145,7 @@ unsigned clear6(void) {
         return CALL(0x809506c)();
     if (MEM8(0x20000be3) != 1 || MEM8(0x20000828) != 3 || B10 > 1)
         return 1;
-    start10();
-    for (int j = 0; j < 17; j++)
-        W->p[j].power |= 128;
-    STATE->managed = 0;
-    for (int j = 0; j < 16; j++) {
-        STATE->zoom[j] = 0;
-        STATE->sent[j] = 0;
-    }
-    W->ready = 1;
-    W->dirty = 65535;
-    W->panel = W->focus = W->press = W->key = 0;
-    EX10(7) = 0;
+    multi_clear_state();
     invalidate(top_layer());
     return 0;
 }

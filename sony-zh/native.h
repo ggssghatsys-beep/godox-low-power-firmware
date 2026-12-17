@@ -38,7 +38,7 @@ static const struct {
 };
 #undef FOCAL_STEP
 static const char min_power[4][8] = {"1/128", "1/256", "1/512", "1/1024"};
-static int bound(int x, int lo, int hi) {
+static __attribute__((noinline)) int bound(int x, int lo, int hi) {
     if (x < lo) return lo;
     return x > hi ? hi : x;
 }
@@ -59,11 +59,11 @@ static int third_to_deci(int idx) {
     int rem = idx % 3;
     return (idx / 3) * 10 + (rem == 2 ? 7 : rem == 1 ? 3 : 0);
 }
-static void *top_layer(void) {
+static __attribute__((noinline)) void *top_layer(void) {
     void *display = NATIVE(void *(*)(void), 0x08042f54)();
     return display ? *(void **)((uint8_t *)display + 0x20) : NULL;
 }
-static unsigned zoom_choice(unsigned group) {
+static __attribute__((noinline)) unsigned zoom_choice(unsigned group) {
     return STATE->zoom[group] & 15U;
 }
 static void fill_opa(void *ctx, Area area, uint16_t color, unsigned radius, uint8_t opacity) {

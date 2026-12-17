@@ -1,7 +1,7 @@
 #include "native.h"
 #define TINT 0xfea0
 #define DIM 0x73ae
-static void invalidate(void *p) {
+static __attribute__((noinline)) void invalidate(void *p) {
     if (p)
         NATIVE(void (*)(void *), 0x804e398)(p);
 }
@@ -24,7 +24,7 @@ static __attribute__((noinline)) void refresh(void) {
 #define DIAL_TAG MEM8(0x1000f714)
 // Only consecutive single detents in the same numeric editor can accelerate.
 // A batched hardware sample already represents multiple detents.
-static int dial_delta(int d, unsigned field, unsigned linked) {
+static __attribute__((noinline)) int dial_delta(int d, unsigned field, unsigned linked) {
     if (field < 1 || field > 3 || (d != 1 && d != -1)) {
         DIAL_TAG = 0;
         return d;
@@ -46,6 +46,13 @@ static __attribute__((noinline)) void draw_u_arrow(void *c, Area a, int unused) 
     label_font(c, a, "\xee\x9a\x92", 65535, 0x8087910);
 }
 #define SEL (*(volatile unsigned *)0x1000f70c)
+static __attribute__((noinline)) char *decimal(char *t, unsigned n) {
+    if (n >= 10)
+        t = decimal(t, n / 10);
+    *t++ = '0' + n % 10;
+    *t = 0;
+    return t;
+}
 #include "wheel.h"
 #include "presets.h"
 #if IS_R
@@ -53,7 +60,7 @@ static __attribute__((noinline)) void draw_u_arrow(void *c, Area a, int unused) 
 #else
 #include "slots.h"
 extern void native_encoder(void *, void *);
-static int menu6(Area *a) {
+static __attribute__((noinline)) int menu6(Area *a) {
     void *o = PTR(0x1000ff88);
     if (!M10 || MEM8(0x20000be3) != 1 || !MEM8(0x20000db4) || !o || PTR(0x1000fa78) ||
         STATE->page || !NATIVE(int (*)(void *), 0x804e4b4)(o))
@@ -71,12 +78,12 @@ _Static_assert(offsetof(Wheel, origin_cap) == 72, "Wheel ABI");
 #define ARM MEM8(0x1000f70a)
 
 #define DRAWER MEM8(0x20000db4)
-static int here(void) {
+static __attribute__((noinline)) int here(void) {
     return M10 && B10 <= 1 && DRAWER && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 &&
            !STATE->page && !PTR(0x1000fa78) && !PTR(0x1000ffbc) && !MEM8(0x20000bdd) &&
            !MEM8(0x20000bde) && !MEM8(0x20000b86) && !MEM8(0x20000b70) && !MEM8(0x20000ab7);
 }
-static unsigned enabled(void) {
+static __attribute__((noinline)) unsigned enabled(void) {
     unsigned m = 0;
     for (int i = 1 - B10; i < 17; i++)
         if (!(W->p[i].power & 128))
@@ -94,13 +101,6 @@ static int tile(int x, int y) {
     if (IS_R && x < 155)
         return y >= top + 81 && y <= top + 151 ? 3 : 0;
     return x >= 165 && y >= top && y <= top + 70;
-}
-static char *decimal(char *t, unsigned n) {
-    if (n >= 10)
-        t = decimal(t, n / 10);
-    *t++ = '0' + n % 10;
-    *t = 0;
-    return t;
 }
 #define LINK_ROWS 17
 #define E ((LinkEdits *)0x1000f670)
@@ -121,7 +121,7 @@ static int ceiling(int p, int h) {
 }
 #define LIMIT_N ceiling
 #define store_row(i, a) write_row(i, (a).power, (a).count, (a).hz, (a).zoom)
-static void write_row(int i, int p, int n, int h, int z) {
+static __attribute__((noinline)) void write_row(int i, int p, int n, int h, int z) {
     Pulse *r = W->p + i;
     if (r->power == p && r->count == n && r->hz == h && (!i || STATE->zoom[i - 1] == z))
         return;
@@ -152,7 +152,7 @@ void *start_edit(void *p, unsigned n) {
 #define PICK_ROW(k) (k)
 static void route_test(void) { W->dirty = 65535; }
 #include "picker.h"
-static void sync_edit(void) {
+static __attribute__((noinline)) void sync_edit(void) {
     mirror10();
     refresh();
 }
@@ -322,7 +322,7 @@ static void draw_quick(void *c) {
 #define EXTRA MEM8(0x1000f71e)
 #define MENU_KEY MEM8(0x1000f71d)
 static void *drawer_focus(void);
-static uint8_t *menu_child(int i) {
+static __attribute__((noinline)) uint8_t *menu_child(int i) {
     static const uint8_t order[] = {0, 6, 2, 7, 4, 1, 5, 3, 8, 9};
     void *grid = PTR(0x20000c88);
     return grid ? NATIVE(void *(*)(void *, int), 0x804cbc0)(grid, order[i]) : 0;
@@ -330,7 +330,7 @@ static uint8_t *menu_child(int i) {
 static int extra_card(int i) { return i == 5 || (IS_R && i == 6); }
 // Same 56-byte draw descriptor as fill_opa. The native card uses radius 8,
 // a two-pixel border and all four sides. Keep background opacity zero.
-static void menu_frame(void *c, Area a) {
+static __attribute__((noinline)) void menu_frame(void *c, Area a) {
     union {
         uint32_t align;
         uint16_t words[28];
@@ -685,7 +685,7 @@ void liveTouch(void *data) {
 }
 // Gr uses one native object for the last two positions. Multi on R registers
 // Step before the preceding row. Navigate by screen order, never by heap order.
-static void *drawer_focus(void) {
+static __attribute__((noinline)) void *drawer_focus(void) {
     void *g = PTR(0x20001058);
     return g ? NATIVE(void *(*)(void *), 0x804854c)(g) : 0;
 }

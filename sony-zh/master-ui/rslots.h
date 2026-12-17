@@ -40,15 +40,8 @@ unsigned applyR(unsigned i) {
     if (i >= 8 || !mountedR())
         return 1;
     uint8_t *r = (uint8_t *)(0x1000fde0 + 40 * i);
-    if (r[38] != 0xba) {
-        unsigned prev = MEM8(0x20000af9);
-        if (M10)
-            MEM8(0x20000af9) = prev & ~3;
-        unsigned rc = gr_native(i, 1);
-        if (rc)
-            MEM8(0x20000af9) = prev;
-        return rc;
-    }
+    if (r[38] != 0xba)
+        return apply_gr_fallback(i);
     if (!(MEM8(0x1000fdc6) >> i & 1) || r[39] != 0xa5 || r[37] != 0x39 || (r[36] & 253) != 0x85 ||
         (r[35] != 0x71 && r[35] != 0x72))
         return 1;
@@ -73,24 +66,7 @@ unsigned applyR(unsigned i) {
                 return 1;
         }
     }
-    for (int j = 0; j < 17; j++)
-        W->p[j] = t[j];
-    if (r[36] & 2) {
-        STATE->managed = 0;
-        for (int j = 0; j < 16; j++) {
-            unsigned z = r[27 + j / 2] >> ((j & 1) * 4) & 15;
-            STATE->sent[j] = 0;
-            STATE->zoom[j] = z == 15 ? 0 : z;
-            if (z != 15)
-                STATE->managed |= 1u << j;
-        }
-    }
-    W->ready = W->sel = 1;
-    W->press = W->key = W->focus = W->panel = 0;
-    W->dirty = 65535;
-    EX10(7) = 0;
-    MEM8(0x20000af9) = (MEM8(0x20000af9) & ~3) | 2;
-    hide_groups(hide);
+    multi_apply_state(t, r + 27, r[36] & 2, hide);
     refresh();
     return 0;
 }
@@ -99,18 +75,7 @@ unsigned clearR(void) {
         return NATIVE(unsigned (*)(void), 0x80a302c)();
     if (!mountedR())
         return 1;
-    start10();
-    for (int j = 0; j < 17; j++)
-        W->p[j].power |= 128;
-    STATE->managed = 0;
-    for (int j = 0; j < 16; j++) {
-        STATE->zoom[j] = 0;
-        STATE->sent[j] = 0;
-    }
-    W->ready = 1;
-    W->dirty = 65535;
-    W->panel = W->focus = W->press = W->key = 0;
-    EX10(7) = 0;
+    multi_clear_state();
     refresh();
     return 0;
 }

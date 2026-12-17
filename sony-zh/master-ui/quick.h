@@ -13,13 +13,13 @@ typedef struct {
 _Static_assert(__builtin_offsetof(Quick, directRx) == 4, "Direct EV state");
 #define Q ((Quick *)0x1000f530)
 _Static_assert(sizeof(Quick) <= 32, "selection state");
-static unsigned available(void) {
+static __attribute__((noinline)) unsigned available(void) {
     return 0x1fffeu | (B10 == 1);
 }
-static unsigned visible_mask(void) {
+static __attribute__((noinline)) unsigned visible_mask(void) {
     return available() & ~Q->hidden;
 }
-static unsigned next_group(int g, int step, unsigned mask) {
+static __attribute__((noinline)) unsigned next_group(int g, int step, unsigned mask) {
     if (!mask)
         return 1;
     int d = step < 0 ? -1 : 1;
@@ -32,10 +32,10 @@ static unsigned next_group(int g, int step, unsigned mask) {
     }
     return g;
 }
-static unsigned first_group(unsigned mask) {
+static __attribute__((noinline)) unsigned first_group(unsigned mask) {
     return mask ? __builtin_ctz(mask) : 1;
 }
-static unsigned count_bits(unsigned m) {
+static __attribute__((noinline)) unsigned count_bits(unsigned m) {
     unsigned n = 0;
     while (m) {
         m &= m - 1;
@@ -43,7 +43,7 @@ static unsigned count_bits(unsigned m) {
     }
     return n;
 }
-static int master_ready(void) {
+static __attribute__((noinline)) int master_ready(void) {
     return B10 <= 1 && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 && !MEM8(0x20000db4) &&
            !MEM8(0x20000bdd) && !MEM8(0x20000bde) && !MEM8(0x20000b86) && !MEM8(0x20000b70) &&
            !MEM8(0x20000ab7) && !PTR(0x1000ffbc) && !PTR(0x1000fa78);
@@ -51,7 +51,7 @@ static int master_ready(void) {
 static int wheel_live(void) {
     return M10 && !STATE->page && master_ready();
 }
-static int gr_live(void) {
+static __attribute__((noinline)) int gr_live(void) {
     return !M10 && STATE->page <= 1 && master_ready();
 }
 static int selected_row(void *root, void *row, int *total) {
@@ -220,7 +220,7 @@ static void hide_groups(unsigned hidden) {
     refresh();
 }
 enum { ALL_GROUPS = 17, CANCEL = 18, ACCEPT = 19 };
-static void open_quick(void) {
+static __attribute__((noinline)) void open_quick(void) {
     STATE->pressed = STATE->lock = 0;
     Q->draft = visible_mask();
     Q->quick = 1;
@@ -228,7 +228,7 @@ static void open_quick(void) {
     W->key = W->press = 0;
     refresh();
 }
-static void zoom_window(void);
+static __attribute__((noinline)) void zoom_window(void);
 static void pick_group(int i) {
     if (i == ACCEPT || i == CANCEL) {
         Q->quick = W->key = W->press = 0;

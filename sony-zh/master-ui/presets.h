@@ -80,3 +80,47 @@ static unsigned gr_native(unsigned i, int apply) {
         hide_groups(hide);
     return rc;
 }
+static __attribute__((noinline)) void multi_apply_state(const Pulse *t, const uint8_t *zpack,
+                                                        int has_zoom, unsigned hide) {
+    for (int j = 0; j < 17; j++)
+        W->p[j] = t[j];
+    if (has_zoom) {
+        STATE->managed = 0;
+        for (int j = 0; j < 16; j++) {
+            unsigned z = zpack[j / 2] >> (4 * (j & 1)) & 15;
+            STATE->zoom[j] = z == 15 ? 0 : z;
+            STATE->sent[j] = 0;
+            if (z != 15)
+                STATE->managed |= 1u << j;
+        }
+    }
+    W->ready = W->sel = 1;
+    W->press = W->key = W->focus = W->panel = 0;
+    W->dirty = 65535;
+    EX10(7) = 0;
+    MEM8(0x20000af9) = (MEM8(0x20000af9) & ~3) | 2;
+    hide_groups(hide);
+}
+static __attribute__((noinline)) void multi_clear_state(void) {
+    start10();
+    for (int j = 0; j < 17; j++)
+        W->p[j].power |= 128;
+    STATE->managed = 0;
+    for (int j = 0; j < 16; j++) {
+        STATE->zoom[j] = 0;
+        STATE->sent[j] = 0;
+    }
+    W->ready = 1;
+    W->dirty = 65535;
+    W->panel = W->focus = W->press = W->key = 0;
+    EX10(7) = 0;
+}
+static __attribute__((noinline)) unsigned apply_gr_fallback(unsigned i) {
+    uint8_t prev = MEM8(0x20000af9);
+    if (M10)
+        MEM8(0x20000af9) = prev & ~3;
+    unsigned rc = gr_native(i, 1);
+    if (rc)
+        MEM8(0x20000af9) = prev;
+    return rc;
+}

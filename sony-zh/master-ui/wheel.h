@@ -16,7 +16,7 @@ _Static_assert(sizeof(Wheel) <= 96, "wheel CCM");
 #define ACC10 0xfd00
 static void mirror10(void);
 #include "quick.h"
-static void limit10(Pulse *p) {
+static __attribute__((noinline)) void limit10(Pulse *p) {
     static const uint8_t bins[] = {1, 2, 3, 4, 5, 7, 9, 10, 11, 14, 19, 59, 100};
     unsigned i = 0;
     while (i < 12 && p->hz > bins[i])
@@ -55,11 +55,11 @@ static __attribute__((noinline)) void start10(void) {
     }
     W->sel = next_group(W->sel, 0, visible_mask());
 }
-static int included(unsigned row) {
+static __attribute__((noinline)) int included(unsigned row) {
     unsigned mask = SEL;
     return !mask || (mask >> row & 1);
 }
-static void mirror10(void) {
+static __attribute__((noinline)) void mirror10(void) {
     unsigned mask = 0;
     for (unsigned i = 0; i < 4; i++) {
         unsigned on = included(i + 1 - B10) && !(W->p[i + 1 - B10].power & 128);
@@ -72,9 +72,9 @@ static void mirror10(void) {
     MEM8(0x20000ae0) = p->count;
     MEM8(0x20000ae2) = p->hz;
 }
-static int units12(int v) { return MEM8(0x20000115) ? (v * 3 + 5) / 10 : v; }
+static __attribute__((noinline)) int units12(int v) { return MEM8(0x20000115) ? (v * 3 + 5) / 10 : v; }
 static int raw12(int v) { return MEM8(0x20000115) ? third_to_deci(v) : v; }
-static void clamp12(void) {
+static __attribute__((noinline)) void clamp12(void) {
     if (!W->ready)
         return;
     for (unsigned i = 0; i < 17; i++)
@@ -83,7 +83,7 @@ static void clamp12(void) {
     if (M10 && MEM8(0x20000828) == 3)
         mirror10();
 }
-static void change10(int d, int toggle) {
+static __attribute__((noinline)) void change10(int d, int toggle) {
     int s = W->sel, f = W->focus;
     Pulse *p = W->p + s;
     if (!(visible_mask() >> s & 1))
@@ -128,17 +128,7 @@ static __attribute__((noinline)) void text10(void *c, int x, int y, int width, c
     if (font != GRDIGITS && font != 0x8078da4)
         label_font(c, (Area){x + 1, y, x + width, y + 49}, t, color, font);
 }
-static char *num10(char *b, int v) {
-    if (v >= 1000)
-        *b++ = '1';
-    if (v >= 100)
-        *b++ = '0' + v / 100 % 10;
-    if (v >= 10)
-        *b++ = '0' + v / 10 % 10;
-    *b++ = '0' + v % 10;
-    *b = 0;
-    return b;
-}
+#define num10(b, v) decimal((b), (unsigned)(v))
 static const char groups11[] = "MABCDEF0123456789";
 static const char *mm11(unsigned s, char *buf) {
     if (!s)
@@ -268,7 +258,7 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
 #define SEND10 NATIVE(void (*)(unsigned, unsigned, unsigned), 0x8022dbc)
 #define WAIT10 NATIVE(void (*)(unsigned), 0x8036c28)
 #define EX10(i) MEM8(0x1000f710 + (i))
-static int tx10(void) { return MEM8(0x20000828) == 3 && !(MEM8(0x200000a5) & 128) && B10 <= 1; }
+static __attribute__((noinline)) int tx10(void) { return MEM8(0x20000828) == 3 && !(MEM8(0x200000a5) & 128) && B10 <= 1; }
 void multi_rf(unsigned force) {
     if (!tx10() || !M10)
         return;
