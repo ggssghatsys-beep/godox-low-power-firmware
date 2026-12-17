@@ -281,7 +281,10 @@ static __attribute__((noinline)) void paint(void *c) {
         fill(c, (Area){x, 83, x + 16, 87}, ok ? 65535 : DIM, 0);
         if (*t == '+')
             fill(c, (Area){x + 6, 77, x + 10, 93}, 65535, 0);
-        label_font(c, (Area){x + 7, 68, x + 38 + w, 104}, t + 1, ok ? 65535 : DIM, 0x807bee4);
+        if (ok)
+            label_font(c, (Area){x + 7, 68, x + 38 + w, 104}, t + 1, 65535, 0x807bee4);
+        else
+            fill(c, (Area){x + 24, 83, x + 40, 87}, DIM, 0);
         if (*nav)
             menu_frame(c, actions[*nav - 1]);
     }

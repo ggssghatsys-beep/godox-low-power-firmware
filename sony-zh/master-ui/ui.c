@@ -81,7 +81,7 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
                         original(ctx, &z, r, t, hint);
                         return;
                     }
-                } else if (en)
+                } else if (en && !(t[0] == 'Z' && t[4] == 'A'))
                     break;
                 Rect box = *r;
                 int diff = ((const uint16_t *)s->font)[4] - 26;
@@ -101,6 +101,22 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
             }
             p = a;
         }
+    }
+    if (t && s->font && RD(0x2000152c + 0x44 * IS_R + RD(0x200000d8)) == 1 &&
+        (((uintptr_t)(*(const void *const *)s->font) & ~1u) == ((uintptr_t)metric & ~1u))) {
+        Style z = *s;
+        z.font = (const void *)(IS_R ? 0x806fd58 : 0x806ffd0);
+        if (t[0] == 0xe5 && t[1] == 0x8a)
+            t = (const uint8_t *)"Power";
+        else if (t[0] == 0xe7 && t[1] == 0x84)
+            t = (const uint8_t *)"Zoom";
+        else if (t[0] == 0xe9 && t[1] == 0x80 && t[2] == 0xa0) {
+            t = (const uint8_t *)"Model";
+            if (IS_R && RD(0x1000fcda) == 5 && (RD(0x20000afb) & 3) == 2 && RD(0x1000fb2a) == 1)
+                z.color = 0x73ae;
+        }
+        original(ctx, &z, r, t, hint);
+        return;
     }
     original(ctx, s, r, t, hint);
 }

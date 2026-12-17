@@ -424,7 +424,7 @@ static __attribute__((noinline)) int in_zoom(void) {
 extern void native_child_draw(void *, unsigned);
 void multi_child_draw(void *ctx, unsigned obj) {
     if (obj && obj == WORD(GR_LIST) && WORD(obj + 4) == WORD(SCREEN + 0x68)) {
-        if (!multi() && TRAVEL->ring_init) {
+        if (!multi() && S->page != LINK && TRAVEL->ring_init) {
             int sy = WORD(obj + 8) ? *(volatile int16_t *)(WORD(obj + 8) + 18) : 0;
             if (sy)
                 scroll_by(obj, 0, -sy, 0);
@@ -722,8 +722,10 @@ unsigned read_input(unsigned device, Data *d) {
         S->gr_shortcut = 0;
     if (master() && !multi() && !in_zoom() && closed() && !U(SCREEN + 2) &&
         device == WORD(GROUP - 12)) {
-        if (d->down && d->y >= 8 && d->y < 42 && d->x >= 58 && d->x < 392 && !S->owner)
-            S->owner = d->x < 178 ? 6 : d->x >= 267 ? 7 : 2;
+        if (d->down && !S->owner)
+            S->owner = d->y >= 8 && d->y < 42 && d->x >= 58 && d->x < 392
+                           ? (d->x < 178 ? 6 : d->x >= 267 ? 7 : 2)
+                           : 2;
         if (S->owner >= 6) {
             if (!d->down && d->y < 42 &&
                 (S->owner == 6 ? d->x >= 58 && d->x < 178 : d->x >= 267 && d->x < 392)) {
@@ -816,7 +818,7 @@ unsigned read_input(unsigned device, Data *d) {
     }
     if (!g && (!visible() || U(SCREEN + 2))) {
         restore_row();
-        if (device == WORD(GROUP - 12) || multi())
+        if ((device == WORD(GROUP - 12) && !d->down) || multi())
             S->owner = 0;
         S->down = S->key = 0;
         if (!multi())
@@ -1510,8 +1512,10 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                     sync_ring(!S->down);
                     int n = 16 + SHIFT, k = ((int)S->top + (S->offset >= 43)) % n;
                     int rel = (ordinal(S->sel) - k + n) % n;
-                    if (rel >= 3)
+                    if (rel >= 3) {
                         S->sel = row_id(rel > n / 2 ? k : (k + 2) % n);
+                        S->field = 0;
+                    }
                     list();
                 } else {
                     rect(0, 42, 480, 88, 0);

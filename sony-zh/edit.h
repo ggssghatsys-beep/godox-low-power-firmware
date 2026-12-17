@@ -36,8 +36,18 @@ static void commit_scope(void){
  unsigned s=E->scope;
  if(!pending(s))return;
  int other=pending(!s);
- for(unsigned i=0;i<LINK_ROWS;i++)if((ELIGIBLE>>i&1)&&shifted(s,i))
-  E->base[i]=other?project(E->base[i],E->delta[s],i):read_row(i);
+ for(unsigned i=0;i<LINK_ROWS;i++)if((ELIGIBLE>>i&1)&&shifted(s,i)){
+  LinkRow live=read_row(i);
+  if(!other||!shifted(!s,i))E->base[i]=live;
+  else{
+   LinkRow q=project(E->base[i],E->delta[s],i);
+   if(!E->delta[!s][0])q.power=live.power;
+   if(!E->delta[!s][2])q.hz=live.hz;
+   if(!E->delta[!s][3])q.zoom=live.zoom;
+   if(!E->delta[!s][1]&&!E->delta[!s][0]&&!E->delta[!s][2])q.count=live.count;
+   E->base[i]=q;
+  }
+ }
  for(int j=0;j<4;j++)E->delta[s][j]=0;
  if(other)redraw_rows();
 }
