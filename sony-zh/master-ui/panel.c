@@ -1110,10 +1110,12 @@ static __attribute__((noinline)) int glyph(int x, int y, char ch, int sz, int c)
             : ch == '-'                         ? 4
             : ch == '+'                         ? 3
                                                 : 1;
-    // 4: 56px denominator. 6: the native numerator and slash.
-    int scale = sz == 4 ? 56 : sz == 2 && (ch == 'O' || ch == 'F') ? 65 : 60;
+    // 4: 56px denominator. 6: the native numerator and slash. 7: Gr-height (29px) vertical badge.
+    int scale = sz == 4 ? 56 : sz == 7 ? 87 : sz == 2 && (ch == 'O' || ch == 'F') ? 65 : 60;
     if (sz == 4)
         sz = 3;
+    else if (sz == 7)
+        sz = 1;
     const Glyph *g = (const Glyph *)(sz == 6   ? FRACTION
                                      : sz == 3 ? BIG
                                      : sz == 2 ? LARGE
@@ -1233,9 +1235,12 @@ static __attribute__((noinline)) void zoom(int x, int y, int z, int col) {
         center(x, y, t, 0, col);
     }
 }
-static __attribute__((noinline)) void badge(int x, int y, int i, int c) {
+static __attribute__((noinline)) void badge_sz(int x, int y, int i, int sz, int c) {
     char t[2] = {"ABCDEF0123456789M"[i], 0};
-    center(x, y, t, 1, c);
+    center(x, y, t, sz, c);
+}
+static __attribute__((noinline)) void badge(int x, int y, int i, int c) {
+    badge_sz(x, y, i, 1, c);
 }
 static __attribute__((noinline)) void title(void) {
     int hi = multi() && !S->page && S->down && !S->drag && S->y < 42;
@@ -1332,7 +1337,7 @@ static void list(void) {
         rect(2, y + 2, 44, 78, TILE);
         rect(46, y + 2, 322, 78, FILL);
         rect(372, y + 2, 108, 78, FILL);
-        badge(24, y + 36, i, WHITE);
+        badge_sz(24, y + 36, i, 7, WHITE);
         rect(18, y + 62, 14, 4, bcol[i]);
         if (on) {
             rect(65, y + 38, 26, 6, WHITE);

@@ -888,6 +888,20 @@ def v100(m, folder):
     site = img.data.index(anchor) - 84
     assert img.data[site - 6 : site] == bytes.fromhex("02294ff00101")
     img.write(B + site, b"\x00\xbf", "Multi uses Gr list", b"\x39\xd0")
+    # Unify Modeling Lamp fast-select group button font (M/A vs B..9): the 33px overlay font
+    # holds undersized M/A glyphs while B..9 fall through to the 29px font (0x80be31c / 0x80be2d8).
+    # Copy the 29px fallback lv_font_t directly into the 33px header so every letter uses one font
+    # without altering Power's separate 0x80bb91c arrow font.
+    ml_font33 = dict(C=0x80BB9B8, F=0x80BB9A4, N=0x8084DB0, O=0x80BAC60, S=0x80BB934)[m]
+    ml_fb = struct.unpack_from("<I", img.data, ml_font33 - B + 20)[0]
+    assert struct.unpack_from("<HH", img.data, ml_font33 - B + 8) == (33, 7)
+    assert struct.unpack_from("<HH", img.data, ml_fb - B + 8) == (29, 3)
+    img.write(
+        ml_font33,
+        img.data[ml_fb - B : ml_fb - B + 24],
+        "Uniform Modeling Lamp group font (29px fallback)",
+        img.data[ml_font33 - B : ml_font33 - B + 24],
+    )
     # Enable Preset(6), Modeling(8), and Select(10) in Multi menu while keeping Shoot(5) disabled and Link(11) panel-owned.
     menu_pat = bytes.fromhex("b8f1010f05d199f8000000f003000228")
     assert img.data.count(menu_pat) == 1
