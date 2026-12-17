@@ -222,6 +222,9 @@ static void abandon(void) {
                 scroll_by(l, 0, -sy, 0);
                 invalid(l);
             }
+            unsigned p = WORD(GROUP - 12);
+            if (p)
+                *(volatile uint32_t *)(p + 0x20) = *(volatile uint32_t *)(p + 0x24) = *(volatile uint32_t *)(p + 0x30) = 0;
             TRAVEL->ring_init = 0;
         }
     }
@@ -791,6 +794,11 @@ unsigned read_input(unsigned device, Data *d) {
         S->down = S->key = S->owner = 0;
     }
     if (g && !S->menu) {
+        if (S->page || S->field) {
+            restore_row();
+            back();
+            S->down = S->key = 0;
+        }
         if (device == WORD(GROUP - 12)) {
             if (!S->owner && d->down) {
                 S->x = d->x;

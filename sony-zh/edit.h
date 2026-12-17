@@ -83,7 +83,7 @@ static void offset_edit(int d){
    int lim=(int)LIMIT_N(q.power,q.hz);
    int c=BOUND(E->base[i].count+E->delta[0][1],1,lim);
    if(shifted(1,i))c=BOUND(c+E->delta[1][1],1,lim);
-   q.count=c;
+   q.count=BOUND(a.count>c?a.count:c,1,lim);
   }
   if(((uint8_t*)&a)[EDIT_FIELD-1]!=((uint8_t*)&q)[EDIT_FIELD-1])moved=1;
   store_row(i,q);

@@ -94,3 +94,23 @@ unsigned applyR(unsigned i) {
     refresh();
     return 0;
 }
+unsigned clearR(void) {
+    if (!M10)
+        return NATIVE(unsigned (*)(void), 0x80a302c)();
+    if (!mountedR())
+        return 1;
+    start10();
+    for (int j = 0; j < 17; j++)
+        W->p[j].power |= 128;
+    STATE->managed = 0;
+    for (int j = 0; j < 16; j++) {
+        STATE->zoom[j] = 0;
+        STATE->sent[j] = 0;
+    }
+    W->ready = 1;
+    W->dirty = 65535;
+    W->panel = W->focus = W->press = W->key = 0;
+    EX10(7) = 0;
+    refresh();
+    return 0;
+}

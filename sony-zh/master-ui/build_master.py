@@ -331,6 +331,7 @@ RADIO = {
     0x8094000: "fields6",
     0x8094004: "save6",
     0x8094008: "apply6",
+    0x8094010: "clear6",
     0x809498C: "aux6",
     0x8090BCC: "action6",
     0x8090972: "savemask6",
@@ -525,6 +526,8 @@ def it(r, folder):
     if not r:
         for a, k in RADIO.items():
             img.write(a, branch(a, syms[k], k in ("multi_rearm", "shoot6")), k)
+    else:
+        img.write(0x809AD00, branch(0x809AD00, syms["clearR"], True), "clearR", bytes.fromhex("08f094f9"))
     # Both original and alias fonts (including the restored RX badge) must follow their readers.
     for k, addr in [
         ("glyph_read", old["glyph_read"] if r else 0x8086A84),

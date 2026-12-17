@@ -163,3 +163,23 @@ unsigned save6(unsigned i, unsigned mask) {
         return 1;
     return CALL(0x8094832)(i, r, x + 24);
 }
+unsigned clear6(void) {
+    if (!M10)
+        return CALL(0x809506c)();
+    if (MEM8(0x20000be3) != 1 || MEM8(0x20000828) != 3 || B10 > 1)
+        return 1;
+    start10();
+    for (int j = 0; j < 17; j++)
+        W->p[j].power |= 128;
+    STATE->managed = 0;
+    for (int j = 0; j < 16; j++) {
+        STATE->zoom[j] = 0;
+        STATE->sent[j] = 0;
+    }
+    W->ready = 1;
+    W->dirty = 65535;
+    W->panel = W->focus = W->press = W->key = 0;
+    EX10(7) = 0;
+    invalidate(top_layer());
+    return 0;
+}

@@ -76,16 +76,6 @@ aux6:
 .global action6
 .thumb_func
 action6:
- ldr r2,=0x20000af9
- ldrb r2,[r2]
- and r2,r2,#3
- cmp r2,#2
- bne old_action
- cmp r0,#3
- bne old_action
- movs r0,#0
- bx lr
-old_action:
  cmp r0,#2
  bne nondelete
  ldr pc,=0x8090bd1
