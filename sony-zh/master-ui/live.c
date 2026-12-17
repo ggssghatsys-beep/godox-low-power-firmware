@@ -5,8 +5,6 @@ static void invalidate(void *p) {
     if (p)
         NATIVE(void (*)(void *), 0x804e398)(p);
 }
-#define ANIM_T (*(volatile uint16_t *)0x1000f71a)
-#define ANIM_DIR (*(volatile int8_t *)0x1000f71c)
 static __attribute__((noinline)) void refresh_area(int x1, int y1, int x2, int y2) {
     uint8_t *display = NATIVE(void *(*)(void), 0x8042f54)();
     if (display && PTR(display + 16)) {
@@ -382,37 +380,10 @@ int liveDraw(void *o, unsigned event, void *c) {
     // Screen post-draw precedes the native drawer, including partial scroll frames.
     if (o == PTR(display + 16) && M10 && !STATE->page && B10 <= 1 &&
         MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3) {
-        int dir = ANIM_DIR;
-        unsigned dt = dir ? (uint16_t)((uint16_t)lv_tick_get() - ANIM_T) : 128;
-        if (dir && dt < 128 && !W->press && !DRAWER && (visible_mask() & ~1u)) {
-            int split = (dt * 5) >> 1;
-            if (dir > 0)
-                split = 320 - split;
-            const Area **clip = (const Area **)((uint8_t *)c + 8), *saved = *clip;
-            Area a = *saved;
-            if (a.x2 >= split)
-                a.x2 = split - 1;
-            if (a.x1 <= a.x2) {
-                *clip = &a;
-                wheel_draw(c);
-            }
-            a = *saved;
-            if (a.x1 < split)
-                a.x1 = split;
-            if (a.x1 <= a.x2) {
-                *clip = &a;
-                zoom_list(c, 1);
-            }
-            *clip = saved;
-            if (split >= 1 && split < 319)
-                fill(c, (Area){split - 1, 30, split, 171}, 0x6b4d, 0);
-        } else {
-            ANIM_DIR = 0;
-            if (W->panel == 2)
-                zoom_list(c, M10);
-            else
-                wheel_draw(c);
-        }
+        if (W->panel == 2)
+            zoom_list(c, M10);
+        else
+            wheel_draw(c);
     }
     if (o == PTR(display + 16) && power_header()) {
         fill(c, (Area){132, 2, 180, 26}, 0x18c3, 8);
@@ -770,11 +741,6 @@ static void drawer_move(void) {
     }
 }
 void liveEncoder(void *d, void *data) {
-    if (ANIM_DIR) {
-        if (W->press || DRAWER || (uint16_t)((uint16_t)lv_tick_get() - ANIM_T) >= 128)
-            ANIM_DIR = 0;
-        refresh_area(0, 30, 319, 171);
-    }
     if (M10 || !master_ready())
         Q->root = 0;
     if (FIELD && !here())

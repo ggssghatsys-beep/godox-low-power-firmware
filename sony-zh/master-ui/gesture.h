@@ -114,13 +114,8 @@ static __attribute__((noinline)) int detail11(void *data, int x, int y, int down
     }
     if (!down) {
         W->press = 0;
-        if (W->moved == 3) {
-            if (zoom) {
-                ANIM_DIR = -1;
-                ANIM_T = (uint16_t)lv_tick_get();
-            }
+        if (W->moved == 3)
             close11();
-        }
         else if (!W->moved) {
             if (W->y < (zoom ? 30 : 40)) {
                 if (zoom ? (W->x >= 177 && W->x <= 223) : W->x > 251)
@@ -210,11 +205,8 @@ static int wheel_touch(void *data, int x, int y, int down) {
         power_drag(x);
     if (!down) {
         W->press = 0;
-        if (W->moved == 3 && edge_ok(-dx, dy)) {
-            ANIM_DIR = 1;
-            ANIM_T = (uint16_t)lv_tick_get();
+        if (W->moved == 3 && edge_ok(-dx, dy))
             open_zoom();
-        }
         else if (W->moved && W->y >= 76 && W->y < 132 && W->x >= 48 && (W->x < 114 || W->x >= 269))
             refresh_area(62, 76, 319, 132);
         if (!W->moved) {

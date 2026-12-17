@@ -22,6 +22,7 @@ pulseDrag:
  add r0,ip,r3
  ldrb r1,[r5,#23]
  bl pulse_slide
+ mov r4,r0
  b.w pulseResume
 .section .text.direct_rx,"ax",%progbits
 .balign 4

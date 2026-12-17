@@ -796,6 +796,28 @@ def v100(m, folder):
     site = img.data.index(anchor) - 84
     assert img.data[site - 6 : site] == bytes.fromhex("02294ff00101")
     img.write(B + site, b"\x00\xbf", "Multi uses Gr list", b"\x39\xd0")
+    # Enable Preset(6), Modeling(8), and Select(10) in Multi menu while keeping Shoot(5) disabled and Link(11) panel-owned.
+    menu_pat = bytes.fromhex("b8f1010f05d199f8000000f003000228")
+    assert img.data.count(menu_pat) == 1
+    msite = B + img.data.index(menu_pat) + 6
+    img.write(
+        msite,
+        bytes.fromhex("2846") + branch(msite + 2, syms["menu_tile_ok"], True) + bytes.fromhex("002800bf"),
+        "Multi menu enables Preset/Modeling/Select",
+        menu_pat[6:],
+    )
+    helper_pat = bytes.fromhex("023818bf01207047")
+    helpers, pos = [], 0
+    while True:
+        idx = img.data.find(helper_pat, pos)
+        if idx < 0:
+            break
+        helpers.append(B + idx)
+        pos = idx + 2
+    assert len(helpers) >= 8
+    # helpers[0] is Gr list paint and helpers[2] is Gr Link callback; unlock the Preset/Modeling/Select helpers.
+    for h in [helpers[1], *helpers[3:]]:
+        img.write(h, bytes.fromhex("0120704700bf00bf"), "Allow Preset/Modeling/Select in Multi", helper_pat)
     img.write(
         extra + 4, word(syms["decode"] | 1), "Gr font decoder", word(B + c["glyph"] + 1)
     )

@@ -38,23 +38,27 @@ extern unsigned legacy_gate(void), get_mask(void), set_mask(unsigned), now(void)
 extern const uint8_t *bitmap(void *, unsigned);
 static int clamp(int x, int a, int b) { return x < a ? a : x > b ? b : x; }
 static int abs1(int n) { return n < 0 ? -n : n; }
-static int multi(void) { return U(ROLE) == 3 && (U(CTRL) & 3) == 2; }
+static __attribute__((noinline)) int multi(void) { return U(ROLE) == 3 && (U(CTRL) & 3) == 2; }
 static unsigned ident(void) { return U(ROLE + 1) | (U(ROLE + 3) << 8); }
 extern unsigned child(unsigned, int);
-static int grid(void) {
-    if (U(ROLE) != 3 || U(SCREEN + 7) != 5 || U(SCREEN + 2) || !WORD(SCREEN + 0x8c))
+static __attribute__((noinline)) int grid(void) {
+    unsigned g = WORD(SCREEN + 0x8c);
+    if (U(ROLE) != 3 || U(SCREEN + 7) != 5 || U(SCREEN + 2) || !g || (U(g + 28) & 1))
         return 0;
-    unsigned tile = child(WORD(SCREEN + 0x8c), 11);
+    if (WORD(SCREEN + 0x64) && child(WORD(SCREEN + 0x64), -1) != g)
+        return 0;
+    unsigned tile = child(g, 11);
     return tile && WORD(tile + 20) == (169u | 128u << 16) && WORD(tile + 24) == (310u | 231u << 16);
 }
+int menu_tile_ok(int idx) { return (U(CTRL) & 3) != 2 || (idx != 5 && idx != 11); }
 static int master(void) { return U(ROLE) == 3 && U(SCREEN + 7) == 1 && WORD(SCREEN + 0x68); }
-static int closed(void) {
+static __attribute__((noinline)) int closed(void) {
 
     // The drawer's notification byte can stay latched after an upward swipe.
     unsigned obj = child(WORD(SCREEN + 0x68), -1), attr = obj ? WORD(obj + 8) : 0;
     return attr && *(volatile int16_t *)(attr + 18) == -360;
 }
-static int visible(void) { return master() && multi() && closed(); }
+static __attribute__((noinline)) int visible(void) { return master() && multi() && closed(); }
 extern void navigate(int, int), event_send(unsigned, int, unsigned),
     scroll_by(unsigned, int, int, int);
 // Gr owns the scroll position and inertia. A..9 retain the sixteen radio bits.
@@ -355,7 +359,7 @@ static void long_key(void) {
  * release from another screen, or enter a list during a transition. */
 extern void switch_zoom(unsigned, unsigned), focus_row(unsigned);
 extern int gr_set(unsigned, unsigned), gr_get(unsigned);
-static int in_zoom(void) {
+static __attribute__((noinline)) int in_zoom(void) {
     unsigned root = WORD(SCREEN + 0x68);
     return U(SCREEN + 7) == 1 && root && (WORD(root + 16) & 0xfe000000u) == 0x5a000000u;
 }
@@ -543,6 +547,8 @@ static void touch(int x, int y, int down) {
             S->field = 0;
         } else if (S->x >= 398 && dx <= -12 && -dx > abs1(dy))
             S->drag = 5;
+        else if (S->x < 48 && dx >= 12 && dx > abs1(dy))
+            S->drag = 6;
         else if (S->x >= 48 && S->x < 372 && abs1(dx) >= 6 && abs1(dx) >= abs1(dy)) {
             S->sel = hit_row(S->y);
             S->field = 1;
@@ -562,8 +568,10 @@ static void touch(int x, int y, int down) {
         }
     }
     if (!down) {
-        if (S->drag == 5 && dx <= -36 && -dx > abs1(dy))
+        if (S->drag == 5 && dx <= -28 && -dx > abs1(dy))
             enter_zoom();
+        else if (S->drag == 6 && dx >= 28 && dx > abs1(dy))
+            navigate(5, 1);
         if (S->page == LINK && S->drag != 2) {
             if (abs1(dy) > 48 && abs1(dy) > abs1(dx)) {
                 if (E->pane == PICK && dy > 0)
@@ -1378,7 +1386,7 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                     if (v > 7)
                         *pixel = v * 2113 + (v >= 16 ? 32 : 0);
                 }
-        } else if (visible() && in_zoom()) {
+        } else if (visible() && !U(SCREEN + 2) && in_zoom()) {
             S->lcd = p;
             unsigned list_obj = WORD(GR_LIST);
             if (list_obj && WORD(list_obj + 8)) {
@@ -1387,7 +1395,7 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                     bright_badge(42 + scroll + 86 * i);
             }
             return_button();
-        } else if (g || visible()) {
+        } else if (g || (visible() && !U(SCREEN + 2))) {
             init();
             S->lcd = p;
             if (S->page == LINK)
