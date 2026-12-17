@@ -121,7 +121,8 @@ _Static_assert(sizeof(Panel) + sizeof(LinkEdits) <= 0xbc, "link snapshot");
 // Main sliders and the link editor are mutually exclusive. open_link resets the snapshot.
 typedef struct {
     int16_t fine, native_x, last_sy, clip_top;
-    uint8_t ring_init, _pad;
+    uint8_t ring_init;
+    int8_t slide_anim;
 } Travel;
 #define TRAVEL ((Travel *)((uint8_t *)S + sizeof(Panel)))
 _Static_assert(sizeof(Panel) + sizeof(Travel) <= 0x78 && 0xfbc0 + 0xbc <= 0xfc7cu, "scratch split");
@@ -426,14 +427,17 @@ static __attribute__((noinline)) int in_zoom(void) {
 // the list's paint pass, without changing its size, visibility or input flags.
 extern void native_child_draw(void *, unsigned);
 void multi_child_draw(void *ctx, unsigned obj) {
-    if (obj && obj == WORD(GR_LIST) && WORD(obj + 4) == WORD(SCREEN + 0x68)) {
-        if (!multi() && S->page != LINK && TRAVEL->ring_init) {
+    unsigned root = WORD(SCREEN + 0x68);
+    if (obj && root && WORD(obj + 4) == root) {
+        if (obj == WORD(GR_LIST) && !multi() && S->page != LINK && TRAVEL->ring_init) {
             int sy = WORD(obj + 8) ? *(volatile int16_t *)(WORD(obj + 8) + 18) : 0;
             if (sy)
                 scroll_by(obj, 0, -sy, 0);
             TRAVEL->ring_init = 0;
         }
-        if (multi() && !in_zoom() && !U(SCREEN + 2) && master() && drawer_y() < 0)
+        if (multi() && !in_zoom() && !U(SCREEN + 2) && master() && drawer_y() < 0 &&
+            (obj == WORD(GR_LIST) || obj == child(root, 14) || obj == child(root, 16) ||
+             obj == child(root, 17) || obj == child(root, 19)))
             return;
     }
     native_child_draw(ctx, obj);
@@ -481,6 +485,7 @@ static __attribute__((noinline)) void enter_zoom(void) {
     int selected = ordinal(S->sel);
     switch_zoom(root, 1);
     TRAVEL->ring_init = 0;
+    TRAVEL->slide_anim = 3;
     int ztop = clamp(selected > 2 ? selected - 2 : 0, 0, 13 + SHIFT);
     scroll_by(list, 0, -86 * ztop - *(volatile int16_t *)(spec + 18), 0);
     unsigned row = child(list, selected);
@@ -603,9 +608,9 @@ static void touch(int x, int y, int down) {
         } else if (abs1(dy) >= 6 && abs1(dy) > abs1(dx)) {
             S->drag = 1;
             S->field = 0;
-        } else if (S->x >= 420 && dx <= -18 && -dx >= 2 * abs1(dy))
+        } else if (S->x >= 372 && dx <= -14 && -dx >= 2 * abs1(dy))
             S->drag = 5;
-        else if (S->x < 36 && dx >= 18 && dx >= 2 * abs1(dy))
+        else if (S->x < 44 && dx >= 14 && dx >= 2 * abs1(dy))
             S->drag = 6;
         else if (S->x >= 48 && S->x < 372 && abs1(dx) >= 6 && abs1(dx) >= abs1(dy)) {
             int i = hit_row(S->y);
@@ -629,9 +634,9 @@ static void touch(int x, int y, int down) {
         }
     }
     if (!down) {
-        if (S->drag == 5 && dx <= -40 && -dx >= 2 * abs1(dy))
+        if (S->drag == 5 && dx <= -28 && -dx >= 2 * abs1(dy))
             enter_zoom();
-        else if (S->drag == 6 && dx >= 40 && dx >= 2 * abs1(dy))
+        else if (S->drag == 6 && dx >= 28 && dx >= 2 * abs1(dy))
             navigate(5, 1);
         if (S->page == LINK && S->drag != 2) {
             if (abs1(dy) > 48 && abs1(dy) > abs1(dx)) {
@@ -664,6 +669,10 @@ typedef struct {
 extern unsigned old_read(unsigned, Data *);
 unsigned read_input(unsigned device, Data *d) {
     unsigned result = old_read(device, d);
+    if (TRAVEL->slide_anim && master() && multi() && !U(SCREEN + 2)) {
+        unsigned r = WORD(SCREEN + 0x68);
+        if (r) invalid(r);
+    }
     if (!multi() && !S->page && device == WORD(GROUP - 12) && !U(SCREEN + 2)) {
         // Keep the native slider as the writer. Accumulate motion from the
         // first sample, including slow travel when a swipe accelerates.
@@ -695,7 +704,7 @@ unsigned read_input(unsigned device, Data *d) {
             return result;
         }
         if (!S->owner && d->down && d->x >= 120 && d->x < 402 && d->y >= 42 &&
-            ((gr && d->y < 296) || (local && d->y < 125))) {
+            (local && d->y < 125)) {
             S->owner = 8;
             S->drag = 0;
             S->tick = now();
@@ -725,24 +734,36 @@ unsigned read_input(unsigned device, Data *d) {
         S->gr_shortcut = 0;
     if (master() && !multi() && !in_zoom() && closed() && !U(SCREEN + 2) &&
         device == WORD(GROUP - 12)) {
-        if (d->down && !S->owner)
-            S->owner = d->y >= 8 && d->y < 42 && d->x >= 58 && d->x < 392
-                           ? (d->x < 178 ? 6 : d->x >= 267 ? 7 : 2)
-                           : 2;
-        if (S->owner >= 6) {
-            if (!d->down && d->y < 42 &&
-                (S->owner == 6 ? d->x >= 58 && d->x < 178 : d->x >= 267 && d->x < 392)) {
-                if (S->owner == 6) {
-                    THIRD ^= 1;
-                    invalid(WORD(SCREEN + 0x68));
-                } else {
-                    navigate(5, 1);
-                    S->shortcut = 1;
-                }
+        if (d->down && !S->owner) {
+            if (d->y >= 8 && d->y < 42 && d->x >= 58 && d->x < 392 &&
+                (d->x < 178 || d->x >= 267)) {
+                S->owner = d->x < 178 ? 6 : 7;
+                S->x = d->x;
+                S->y = d->y;
+            } else {
+                S->owner = 2;
             }
-            S->owner = d->down ? S->owner : 0;
-            d->down = 0;
-            return result;
+        }
+        if (S->owner >= 6) {
+            int dy = abs1(d->y - S->y), dx = abs1(d->x - S->x);
+            // Release to native drawer immediately on pull-down or swipe.
+            if (dy >= 8 || dx >= 16) {
+                S->owner = 2;
+            } else {
+                if (!d->down && d->y < 42 &&
+                    (S->owner == 6 ? d->x >= 58 && d->x < 178 : d->x >= 267 && d->x < 392)) {
+                    if (S->owner == 6) {
+                        THIRD ^= 1;
+                        invalid(WORD(SCREEN + 0x68));
+                    } else {
+                        navigate(5, 1);
+                        S->shortcut = 1;
+                    }
+                }
+                S->owner = d->down ? S->owner : 0;
+                d->down = 0;
+                return result;
+            }
         }
     }
     if (multi() && S->owner >= 6)
@@ -758,20 +779,21 @@ unsigned read_input(unsigned device, Data *d) {
         if (device == WORD(GROUP - 12)) {
             int pressed = d->down;
             if (!S->owner && d->down) {
-                S->owner = d->y < 10 ? 2 : d->y >= 302 ? 4 : d->x < 40 ? 3 : 2;
+                S->owner = d->y < 10 ? 2 : d->y >= 302 ? 4 : (d->x < 40 || (d->x < 120 && d->y < 200)) ? 3 : 2;
                 S->x = d->x;
                 S->y = d->y;
             }
             if (S->owner >= 3) {
                 int dx = d->x - S->x, dy = abs1(d->y - S->y);
                 if (!d->down &&
-                    (S->owner == 4 ? (abs1(dx) < 18 && dy < 18) : (dx > 36 && dx * 2 > dy * 3))) {
+                    (S->owner == 4 ? (abs1(dx) < 18 && dy < 18) : (dx > 28 && dx * 2 > dy * 3))) {
                     unsigned root = WORD(SCREEN + 0x68);
                     // Return the native group to the same default used by switch_zoom.
                     focus_row(child(WORD(GR_LIST), 0));
                     switch_zoom(root, 0);
                     show_zoom(root, WORD(GR_LIST), 1);
                     S->zoom_owned = 0;
+                    TRAVEL->slide_anim = -3;
                     invalid(root);
                 }
                 d->down = 0;
@@ -1001,10 +1023,15 @@ static void edge(int x, int y, int w, int h, unsigned c) {
 }
 static __attribute__((noinline)) void rrect(int x, int y, int w, int h, int r, unsigned c) {
     static const uint8_t cut[6] = {4, 2, 1, 1, 0, 0};
-    for (int j = 0; j < h; j++) {
-        int d = j < r ? cut[j] : j >= h - r ? cut[h - 1 - j] : 0;
+    if (r > h / 2)
+        r = h / 2;
+    for (int j = 0; j < r; j++) {
+        int d = cut[j];
         rect(x + d, y + j, w - 2 * d, 1, c);
+        rect(x + d, y + h - 1 - j, w - 2 * d, 1, c);
     }
+    if (h > 2 * r)
+        rect(x, y + r, w, h - 2 * r, c);
 }
 static __attribute__((noinline)) void redge(int x, int y, int w, int h, int r, unsigned c, unsigned bg) {
     rrect(x, y, w, h, r, c);
@@ -1240,7 +1267,8 @@ static void footer(void) {
     int lo = S->field == 4 ? !r.z : S->field ? (!on || r.p >= 100) : 0;
     int hi = S->field == 4 ? r.z >= 9 : S->field ? (!on || r.p <= 20) : 0;
     cn(28, 317, 10, 2, 18, DIM);
-    zoom(zoom_width / 2 + 6, 342, r.z, S->field == 4 || (unsigned)hx < 160 ? ORANGE : GREY);
+    int fz = r.z ? r.z : (S->head ? S->head : 0);
+    zoom(zoom_width / 2 + 6, 342, fz, S->field == 4 || (unsigned)hx < 160 ? ORANGE : GREY);
     rect(185, cy - 2, 26, 4, lo ? DIM : (unsigned)(hx - 160) < 106 ? ORANGE : WHITE);
     rect(311, cy - 10, 20, 20, (unsigned)(hx - 266) < 108 ? ORANGE : WHITE);
     unsigned pc = hi ? DIM : hx >= 374 ? ORANGE : WHITE;
@@ -1289,7 +1317,7 @@ static void list(void) {
         0xf80e, 0xddbf, 0x07f9, 0x04df, 0xcff5, 0xfc10, 0xfdcf, 0xbdd7};
     int offset = S->offset, n = 16 + SHIFT;
     S->clip = 1;
-    for (int j = 0; j < 4; j++) {
+    for (int j = 0; j < 5; j++) {
         int y = 42 + j * 86 - offset, i = row_id(((int)S->top + j) % n), on = enabled(i),
             sel = i == S->sel;
         Pulse r = get_row(i);
@@ -1303,7 +1331,6 @@ static void list(void) {
         rect(46, y + 2, 322, 78, FILL);
         rect(372, y + 2, 108, 78, FILL);
         badge(24, y + 36, i, WHITE);
-        badge(25, y + 36, i, WHITE);
         rect(18, y + 62, 14, 4, bcol[i]);
         if (on) {
             rect(65, y + 38, 26, 6, WHITE);
@@ -1521,7 +1548,6 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                 else
                     return_button();
                 if (!S->page) {
-                    rect(0, 296, 480, 6, 0);
                     sync_ring(!S->down);
                     int n = 16 + SHIFT, k = ((int)S->top + (S->offset >= 43)) % n;
                     int rel = (ordinal(S->sel) - k + n) % n;
@@ -1530,6 +1556,7 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                         S->field = 0;
                     }
                     list();
+                    rect(0, 296, 480, 6, 0);
                 } else {
                     rect(0, 42, 480, 88, 0);
                     rect(0, 212, 480, 90, 0);
@@ -1541,6 +1568,38 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                 TRAVEL->clip_top = 0;
             }
         }
+    }
+    if (TRAVEL->slide_anim && master() && multi() && !U(SCREEN + 2) && drawer_y() < 0) {
+        static const uint8_t step_px[4] = {0, 0, 24, 72};
+        int sa = TRAVEL->slide_anim;
+        int mag = sa < 0 ? -sa : sa;
+        if (mag > 3) mag = 3;
+        int sh = step_px[mag];
+        if (sa > 0) {
+            if (sh) {
+                for (int y = 42; y < 302; y++) {
+                    uint16_t *row = p + y * 480;
+                    for (int x = 479; x >= sh; x--)
+                        row[x] = row[x - sh];
+                    for (int x = 0; x < sh; x++)
+                        row[x] = 0;
+                }
+            }
+            TRAVEL->slide_anim = sa - 1;
+        } else {
+            if (sh) {
+                for (int y = 42; y < 302; y++) {
+                    uint16_t *row = p + y * 480;
+                    for (int x = 0; x < 480 - sh; x++)
+                        row[x] = row[x + sh];
+                    for (int x = 480 - sh; x < 480; x++)
+                        row[x] = 0;
+                }
+            }
+            TRAVEL->slide_anim = sa + 1;
+        }
+        flush(driver, a, p);
+        return;
     }
     flush(driver, a, p);
 }

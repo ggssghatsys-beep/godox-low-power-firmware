@@ -567,6 +567,20 @@ def it(r, folder):
     assert img.out[offset : offset + 34] == bytes.fromhex(
         "20fb0e061f800ef8bfddf907df04f5cf10fccffd00f8e0071f00ff071ff8e0ffd7bd"
     )
+    tf_site, tf_orig = (0x8018184, 0x8020F84) if r else (0x8018320, 0x8020EF4)
+    img.write(
+        tf_site,
+        branch(tf_site, syms["multi_test_fire"], True),
+        "multi_test_fire",
+        branch(tf_site, tf_orig, True),
+    )
+    sn_site = 0x802CAA8 if r else 0x802CABC
+    img.write(
+        sn_site,
+        branch(sn_site, syms["multi_set_next"], True) + bytes.fromhex("002f00bf"),
+        "multi_set_next",
+        bytes.fromhex("1abf042030703270"),
+    )
     img.write(
         step,
         branch(step, syms["pulse_step"]),

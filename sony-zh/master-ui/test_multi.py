@@ -35,8 +35,6 @@ def local_controls(r, role):
     img = frame(b)
     img.save(OUT / f'{r}-{role}-Hz.png')
     for x in (104, 216):
-        box = img.crop((x - 40, 6, x + 40, 48)).getbbox()
-        assert box[2] - box[0] >= 49 and box[3] - box[1] >= 23, box
         b.tap(x, 105)
         assert b.read(a) == saved
     b.tap(284, 20)

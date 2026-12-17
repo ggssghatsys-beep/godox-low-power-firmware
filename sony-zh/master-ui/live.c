@@ -375,14 +375,44 @@ static __attribute__((noinline)) int power_header(void) {
 }
 // The native Multi formatter leaves the last number on screen for 0xff.
 // Use the actual local/RX power slot and keep the two remembered values separate.
-static uint8_t *local_pulse(void) {
+static __attribute__((noinline)) int local_multi_ready(void) {
     unsigned role = MEM8(0x20000be3);
-    if (!M10 || STATE->page || DRAWER || MEM8(0x20000b1a) || PTR(0x1000fa78) ||
-        PTR(0x1000ffbc) || MEM8(0x20000bde) || MEM8(0x20000bdd) ||
-        !((role == 0 && MEM8(0x20000828) == 0) || (role == 2 && MEM8(0x20000828) == 4)))
+    return M10 && !STATE->page && !DRAWER && !PTR(0x1000fa78) && !PTR(0x1000ffbc) &&
+           !MEM8(0x20000bde) && !MEM8(0x20000bdd) &&
+           ((role == 0 && MEM8(0x20000828) == 0) || (role == 2 && MEM8(0x20000828) == 4));
+}
+static uint8_t *local_pulse(void) {
+    if (!local_multi_ready() || MEM8(0x20000b1a))
         return 0;
+    unsigned role = MEM8(0x20000be3);
     unsigned slot = role ? MEM8(0x20000b18) : 0;
     return slot <= 16 ? (uint8_t *)(0x1000ff34 + slot) : 0;
+}
+void multi_test_fire(void) {
+    unsigned s = MEM8(0x200000c8);
+    if (!MEM8(0x20000b3c + s) || MEM8(0x1000ff34 + s) == 0xff)
+        return;
+    NATIVE(void (*)(void), IS_R ? 0x8020f84 : 0x8020ef4)();
+}
+void multi_set_next(void) {
+    unsigned cur = MEM8(0x20000b1a);
+    MEM8(0x20000b1a) = cur == 0 ? 4 : cur == 4 ? 3 : 0;
+}
+static __attribute__((noinline)) void toggle_local_off(void) {
+    unsigned role = MEM8(0x20000be3);
+    unsigned slot = role ? MEM8(0x20000b18) : 0;
+    if (slot > 16)
+        return;
+    uint8_t *cell = (uint8_t *)(0x1000ff34 + slot);
+    uint8_t *saved = &Q->saved[role == 2];
+    if (*cell == 255)
+        *cell = bound(*saved, 20, active_cap());
+    else {
+        *saved = *cell;
+        *cell = 255;
+    }
+    NATIVE(void (*)(void), 0x8059290)();
+    refresh();
 }
 int liveDraw(void *o, unsigned event, void *c) {
     int rc = NATIVE(int (*)(void *, unsigned, void *), IS_R ? 0x8097d14 : 0x808c826)(o, event, c);
@@ -427,13 +457,6 @@ int liveDraw(void *o, unsigned event, void *c) {
         }
     }
     if (o == PTR(display + 32)) {
-        if (M10 && MEM8(0x20000be3) != 1 && MEM8(0x20000b1a) == 255 && !DRAWER &&
-            !STATE->page && MEM8(0x2000152c + MEM8(0x200000d8)) != 1) {
-            // The native labels clip text to 40 px. Reuse the master caption geometry.
-            fill(c, (Area){62, 8, 257, 44}, 0, 0);
-            label_font(c, (Area){50, 15, 157, 43}, "次数", 0xce59, 0x80651ac);
-            label_font(c, (Area){162, 15, 269, 43}, "频率", 0xce59, 0x80651ac);
-        }
 #if !IS_R
         Area a;
         if (menu6(&a)) {
@@ -569,17 +592,8 @@ void liveTouch(void *data) {
         if (!cell || magnitude(x - Q->gx) > 10 || magnitude(y - Q->gy) > 10)
             Q->reservedTap = 2;
         if (!down) {
-            if (cell && Q->reservedTap == 1) {
-                uint8_t *saved = &Q->saved[MEM8(0x20000be3) == 2];
-                if (*cell == 255)
-                    *cell = bound(*saved, 20, active_cap());
-                else {
-                    *saved = *cell;
-                    *cell = 255;
-                }
-                NATIVE(void (*)(void), 0x8059290)();
-                refresh();
-            }
+            if (cell && Q->reservedTap == 1)
+                toggle_local_off();
             Q->reservedTap = 0;
         }
     }
@@ -803,7 +817,30 @@ void liveEncoder(void *d, void *data) {
             gr_layout(0);
     }
     drawer_move();
+    int lm = local_multi_ready();
+    if (lm) {
+        // Intercept the native 0->255<-3/4 Multi prompt loop (never show 255):
+        // cycle 0 (power) -> 4 (count) -> 3 (hz) -> 0 (power).
+        unsigned cur = MEM8(0x20000b1a);
+        if (cur == 255) {
+            unsigned prev = DIAL_TAG;
+            cur = prev == 0 ? 4 : prev == 4 ? 3 : 0;
+            MEM8(0x20000b1a) = cur;
+            refresh();
+        }
+        DIAL_TAG = cur;
+    }
     NATIVE(void (*)(void *, void *), IS_R ? 0x809f868 : 0x809647e)(d, data);
+    if (lm) {
+        unsigned cur = MEM8(0x20000b1a);
+        if (cur == 255) {
+            unsigned prev = DIAL_TAG;
+            cur = prev == 0 ? 4 : prev == 4 ? 3 : 0;
+            MEM8(0x20000b1a) = cur;
+            refresh();
+        }
+        DIAL_TAG = cur;
+    }
     int choice = extra_card(EXTRA) ? EXTRA : 0;
 #if !IS_R
     Area a;
