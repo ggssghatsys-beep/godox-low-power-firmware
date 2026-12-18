@@ -1,12 +1,18 @@
 # 普通 iT32 V1.18 · Multi 主控与从属
 
-**iT32 V1.18 · Multi R11 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/iT32_V1.18.bin)
+**iT32 V1.18 · Multi R35 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r35-20261218/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r35-20261218/iT32_V1.18.bin)
 
 仅适用于普通 iT32。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
 [本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json) · [完整中文说明书](../docs/iT32-使用说明书.md)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r11-20261216) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r35-20261218) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+
+## Multi R35 更新
+
+- **TX Multi 无线造型灯完全解锁与零残发**：Multi 下下拉进入与 Gr 一致的无线多组造型灯页，开关/同步/亮度拖动均发出与 Gr 逐字节一致的控制帧，离开造型灯页自动清空待发队列（0 残帧）。
+- **Gr 试闪 `M = OFF` 零预闪**：修复本机 `M = OFF` 按试闪仍触发 TTL 预闪测光的问题。
+- **手势分离与 UI 精修**：Gr 左边缘右滑恢复父固件“选灯闪光”（0px 差异），Multi 左边缘右滑进“选灯试闪”（Link PICK），点击左侧组标均稳定呼出“分组显示”；统一中英文 Multi 预设保存页“造型灯 / Model”置灰与顶栏 `Multi / Gr` 角标防碰撞；统一抽屉 `Step` 居中与 `群拍` 卡片底色；屏蔽 TX Multi 灰色同步卡误切 HSS。（以上均经 Unicorn 仿真验证，实机出光与空口仍需真机确认。）
 
 ## Multi R11 更新
 

@@ -1,12 +1,18 @@
 # iT32R V1.02 · X5 联动版 · Multi 主控与从属
 
-**iT32R V1.02 · Multi R11 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r11-20261216/iT32R_V1.02.bin)
+**iT32R V1.02 · Multi R35 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r35-20261218/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r35-20261218/iT32R_V1.02.bin)
 
 仅适用于 iT32R X5 联动版。六卡口共用一份固件。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
 [本机型截图](../screens/iT32R/) · [源码](source/) · [完整中文说明书](../docs/iT32R-使用说明书.md) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r11-20261216) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r35-20261218) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+
+## Multi R35 更新
+
+- **TX Multi 无线造型灯真发帧与全路径零残发**：修复此前 Multi 下进入无线造型灯页但实际发出 0 帧的问题（放行共享队列检查并在 `periodicR` 调度原生发送函数），全 5 处清理调用点在退出造型灯页/场景销毁时均清零待发队列（0 残帧）。
+- **修复反复进出抽屉触发 LVGL 堆断言死机**：将原生样式过渡 640 B 临时缓冲迁至动态栈，Unicorn 连续 12 轮混合子页压测 0 断言、零额外静态 RAM。
+- **Gr 试闪 `M = OFF` 零预闪 + 手势与 UI 同步精修**：与 iT32 完全同步修复 Gr 试闪 `M = OFF` 预闪、左边缘右滑 vs 点击组标分离、中英文 Multi 预设“造型灯 / Model”置灰与角标防碰撞、抽屉 `Step` 居中及 TX Multi 灰色同步卡保护。（以上均经 Unicorn 仿真验证，实机出光与空口仍需真机确认。）
 
 ## Multi R11 更新
 
