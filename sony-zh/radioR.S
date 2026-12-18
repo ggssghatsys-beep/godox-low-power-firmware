@@ -12,6 +12,8 @@ syncR:
 periodicR:
  movs r0,#0
  bl multi_rf
+ ldr r3,=0x080a4827 // OEM lamp queue, with its busy and rate checks
+ blx r3
  pop.w {r4-r11,ip,pc}
 .thumb_func
 rearmR:
@@ -20,6 +22,24 @@ rearmR:
  strb.w ip,[r3,#7]
  ldr pc,=0x80a7791
 .ltorg
+// The synchronous style transition at 0x804fac0 keeps a 640-byte temporary
+// in the LVGL buffer pool through the next image decode. Scope it to this
+// call instead. Mirror the live locals and two saved arguments in a new
+// aligned frame. Native early exits bypass both hooks, leaving SP unchanged.
+.global transitionBeginR,transitionEndR
+.thumb_func
+transitionBeginR:
+ ldr r1,[sp,#12]
+ ldrd r2,r3,[sp,#28]
+ sub.w sp,sp,#680
+ str r1,[sp,#12]
+ strd r2,r3,[sp,#28]
+ add r0,sp,#40
+ bx lr
+.thumb_func
+transitionEndR:
+ add.w sp,sp,#680
+ bx lr
 // Match the Test7 master drawer. Skip temporary animated style allocations
 // while two large screens are being exchanged. Keep the final native redraw.
 .global drawerR

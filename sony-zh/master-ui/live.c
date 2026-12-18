@@ -77,6 +77,48 @@ _Static_assert(offsetof(Wheel, origin_cap) == 72, "Wheel ABI");
 #define FIELD MEM8(0x1000f709)
 #define ARM MEM8(0x1000f70a)
 
+// Cancel pending RF commands on leaving the lamp page. Keep the OEM
+// brightness, group settings and throttle timestamp intact.
+#if IS_R
+void leave_lamp(unsigned group) {
+    *(volatile uint32_t *)0x1000fc20 = 0;
+    NATIVE(void (*)(unsigned), 0x80a6326)(group);
+}
+#else
+__attribute__((naked)) void leave_lamp(void) {
+    __asm volatile("ldrb r0, [r6, #7]\n"
+                   "strb r4, [r6, #7]\n"
+                   "cmp r0, #11\n"
+                   "bne 1f\n"
+                   "cmp r4, #11\n"
+                   "beq 1f\n"
+                   "ldr ip, =0x1000fc94\n"
+                   "movs r0, #0\n"
+                   "str r0, [ip]\n"
+                   "str r0, [ip, #4]\n"
+                   "str r0, [ip, #8]\n"
+                   "1: movs r0, #0x28\n"
+                   "bx lr");
+}
+#endif
+
+// Native touch and SET share this event dispatch. Hide just the sync target
+// from the comparison in TX Multi. Keep the LVGL focus list intact.
+__attribute__((naked)) void sync_target(void) {
+    __asm volatile("ldr ip, =0x20000be3\n"
+                   "ldrb ip, [ip]\n"
+                   "cmp ip, #1\n"
+                   "bne 1f\n"
+                   "ldr ip, =0x20000af9\n"
+                   "ldrb ip, [ip]\n"
+                   "and ip, ip, #3\n"
+                   "cmp ip, #2\n"
+                   "itt eq\n"
+                   "moveq ip, #0\n"
+                   "bxeq lr\n"
+                   "1: ldr.w ip, [r7, #0x94]\n"
+                   "bx lr");
+}
 #define DRAWER MEM8(0x20000db4)
 static __attribute__((noinline)) int here(void) {
     return M10 && B10 <= 1 && (DRAWER || FIELD) && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 &&

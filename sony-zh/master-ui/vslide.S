@@ -65,3 +65,44 @@ gr_tenths:
  cmp r4,#30
  beq.w grid_thirds
  b.w grid_tenths
+
+.section .text.preset_hooks,"ax",%progbits
+.global preset_render, preset_validate, preset_store
+.thumb_func
+preset_render:
+ mov r1,fp
+ b.w preset_menu
+.thumb_func
+preset_validate:
+ mov r0,r8
+ b.w preset_hash
+.thumb_func
+preset_store:
+ tst r8,#128
+ bne 1f
+ ldr r2,=0x1000fe90
+ ldrb r0,[r2]
+ // Erase this slot's Multi extension on native deletion or Gr save.
+ and r1,r0,#7
+ movs r3,#11
+ mla r1,r1,r3,sl
+ adds r1,#156
+ mov ip,r0
+ movs r0,#255
+2:
+ subs r3,#1
+ strb r0,[r1,r3]
+ bne 2b
+ mov r0,ip
+ b.w preset_gr_store
+1:
+ mov r0,sl
+ mov r1,r8
+ bl preset_pack
+ b.w preset_finish
+.global preset_checksum
+.thumb_func
+preset_checksum:
+ movs r1,#156
+ mov r2,r8
+ b.w preset_hash

@@ -24,7 +24,7 @@ typedef struct {
     union {
         uint8_t flags;
         struct {
-            uint8_t menu : 1, clip : 1, zoom_owned : 1, shortcut : 1, gr_shortcut : 1;
+            uint8_t menu : 1, clip : 1, zoom_owned : 1, shortcut : 1, gr_shortcut : 1, lamp_touch : 1;
         };
     };
     unsigned selected;
@@ -371,6 +371,8 @@ static __attribute__((noinline)) void sync_ring(int recenter) {
     unsigned l = WORD(GR_LIST);
     if (!l || WORD(l + 4) != WORD(SCREEN + 0x68) || !WORD(l + 8))
         return;
+    if (S->page == LINK || WORD(WORD(l + 8) + 4) != 16 + SHIFT)
+        return;
     int n = 16 + SHIFT, span = n * 86, mid = -((n - 3) / 2) * 86;
     volatile int16_t *sy_p = (volatile int16_t *)(WORD(l + 8) + 18);
     int sy = *sy_p;
@@ -458,6 +460,7 @@ static __attribute__((noinline)) void change(int d) {
 static void back(void) {
     if (S->page == LINK) {
         undo_edits();
+        S->page = 0; // Release E->base before touching the travel overlay.
         S->selected = 0;
         route_test();
         if (TRAVEL->ring_init)
@@ -501,7 +504,7 @@ static __attribute__((noinline)) int in_zoom(void) {
 extern void native_child_draw(void *, unsigned);
 void multi_child_draw(void *ctx, unsigned obj) {
     unsigned root = WORD(SCREEN + 0x68);
-    if (obj && root && WORD(obj + 4) == root) {
+    if (!U(LOCKED) && obj && root && WORD(obj + 4) == root) {
         if (obj == WORD(GR_LIST) && !multi() && S->page != LINK) {
             if (TRAVEL->ring_init) {
                 int sy = WORD(obj + 8) ? *(volatile int16_t *)(WORD(obj + 8) + 18) : 0;
@@ -509,8 +512,16 @@ void multi_child_draw(void *ctx, unsigned obj) {
                     scroll_by(obj, 0, -sy, 0);
                 TRAVEL->ring_init = 0;
             }
-            if (in_zoom())
+            if (in_zoom()) {
                 gr_reset_rows(obj);
+                unsigned attr = WORD(obj + 8);
+                if (attr && WORD(attr + 4) == 16 + SHIFT) {
+                    int sy = *(volatile int16_t *)(attr + 18);
+                    int dy = clamp(sy, -(13 + SHIFT) * 86, 0) - sy;
+                    if (dy)
+                        scroll_by(obj, 0, dy, 0);
+                }
+            }
         }
         if (multi() && !in_zoom() && !U(SCREEN + 2) && master() && drawer_y() < 0 &&
             (obj == WORD(GR_LIST) || obj == child(root, 14) ||
@@ -745,9 +756,42 @@ typedef struct {
     uint8_t down, more;
 } Data;
 extern unsigned old_read(unsigned, Data *);
+// A rebuilt list starts with a fresh native scroll origin. LINK owns this memory.
+static void check_list(void) {
+    if (S->page != LINK && multi() && (U(SCREEN + 7) != 1 || U(SCREEN + 2)))
+        TRAVEL->ring_init = 0;
+}
+// Track only commands from the native Multi lamp panel. A quick return can
+// otherwise leave both the switch and level packets queued for the next page.
+static int lamp_open(void) {
+    if (!multi() || U(SCREEN + 7) != 5)
+        return 0;
+    unsigned parent = WORD(SCREEN + 0x64), a = parent ? WORD(parent + 8) : 0;
+    if (!a || WORD(a + 4) != 2 || !WORD(a))
+        return 0;
+    unsigned root = WORD(WORD(a) + 4), attr = root ? WORD(root + 8) : 0;
+    return attr && WORD(attr + 4) == 32;
+}
+extern void lamp_refresh(void);
+void lamp_check(void) {
+    lamp_refresh(); // Original role/channel reset, still under native PRIMASK.
+    if (S->lamp_touch && !lamp_open()) {
+        WORD(0x1000fff8) = 0; // Pending groups and level-only groups, not levels.
+        U(0x1000ffff) = 0;
+        S->lamp_touch = 0;
+    }
+}
 unsigned read_input(unsigned device, Data *d) {
     unsigned result = old_read(device, d);
-    if (TRAVEL->slide_anim && S->page != LINK && master() && multi() && !U(SCREEN + 2)) {
+    check_list();
+    if (U(LOCKED)) {
+        restore_row();
+        S->owner = S->down = S->key = 0;
+        return result; // Preserve the native SET long press.
+    }
+    if (device == WORD(GROUP - 12) && d->down && lamp_open())
+        S->lamp_touch = 1;
+    if (S->page != LINK && TRAVEL->slide_anim && master() && multi() && !U(SCREEN + 2)) {
         unsigned r = WORD(SCREEN + 0x68);
         if (r) invalid(r);
     }
@@ -820,7 +864,18 @@ unsigned read_input(unsigned device, Data *d) {
                 S->y = d->y;
             } else {
                 S->owner = 2;
+                S->x = d->x;
+                S->y = d->y;
             }
+        }
+        // Disabled rows consume the right-edge gesture. Let native handlers
+        // run first and only complete a missed horizontal swipe on release.
+        if (S->owner == 2 && S->x >= 450 && S->y >= 42 && S->y < 296) {
+            int dx = S->x - d->x, dy = abs1(d->y - S->y);
+            if (dy >= 24 && dy >= dx)
+                S->x = 0;
+            else if (!d->down && dx > 40 && 2 * dx > 3 * dy)
+                switch_zoom(WORD(SCREEN + 0x68), 1);
         }
         if (S->owner >= 6) {
             int dy = abs1(d->y - S->y), dx = abs1(d->x - S->x);
@@ -1406,10 +1461,10 @@ static void footer(void) {
     const int top = 304, h = 55, cy = top + h / 2;
     int hx = S->down && !S->drag && S->y >= 302 ? S->x : -1;
     if (!S->page && (unsigned)hx < 160) {
-        rect(0, top, 158, 3, ORANGE);
-        rect(0, top + h - 3, 158, 3, ORANGE);
+        rect(0, top, 156, 3, ORANGE);
+        rect(0, top + h - 3, 156, 3, ORANGE);
         rect(0, top, 3, h, ORANGE);
-        rect(155, top, 3, h, ORANGE);
+        rect(153, top, 3, h, ORANGE);
     }
     rect(162, top, 318, h, FILL);
     Pulse r = get_row(S->sel);
@@ -1615,8 +1670,169 @@ static void link_grid(void) {
         cn(406, 180, 44, 2, 28, !pending(s) ? DIM : chi ? ORANGE : WHITE);
     }
 }
+// Use the native 8-slot journal and its commit protocol. A Gr record starts
+// with mode 0..2. Multi tags the high three spare bits of the packed record.
+#define CACHE ((volatile uint8_t *)0x1000fe90u)
+extern unsigned preset_query(unsigned), preset_native(unsigned, unsigned), preset_commit(unsigned),
+    preset_latest(const uint8_t **, const uint8_t **);
+int preset_tx(void) { return U(ROLE) == 3; }
+unsigned preset_menu(unsigned slot, unsigned page) {
+    if (multi())
+        U(page + 0x99) &= 3; // Model is not a Multi preset field.
+    return preset_query(slot);
+}
+unsigned preset_hash(const uint8_t *ext, unsigned len, unsigned (*hash)(const uint8_t *, unsigned)) {
+    // Preserve the original checksum for Gr-only journals and legacy ZOM1.
+    if (len == 156)
+        for (int i = 156; i < 244; i++)
+            if (ext[i] != 255)
+                return hash(ext, 244);
+    return hash(ext, len);
+}
+// 17 x 21 bits fit in 45 bytes. Keep zoom in its native nibbles. Store
+// 28 bytes in the slot, 11 in the extension tail, and 6 in the unused
+// Model field (three bits per nibble to preserve native range checks).
+static __attribute__((noinline)) unsigned preset_rows(uint8_t *ext, unsigned mask, int save) {
+    unsigned slot = CACHE[0] & 7;
+    volatile uint8_t *main = CACHE + 8 + slot * 28;
+    uint8_t *zoom = ext ? ext + slot * 8 : 0;
+    uint8_t *tail = ext ? ext + 156 + slot * 11 : 0;
+    uint8_t bits[48];
+    for (unsigned j = 0; j < 48; j++)
+        ((volatile uint8_t *)bits)[j] = 0;
+    if (!save && ext) {
+        for (unsigned j = 0; j < 28; j++)
+            bits[44 - j] = main[j];
+        for (unsigned j = 0; j < 11; j++)
+            bits[j + 6] = tail[j];
+        for (unsigned j = 0; j < 8; j++) {
+            unsigned v = zoom[64 + j];
+            v = (v & 7) | ((v >> 1) & 56);
+            bits[j * 6 / 8] |= v << (j * 6 % 8);
+            bits[j * 6 / 8 + 1] |= v >> (8 - j * 6 % 8);
+        }
+    }
+    init();
+    unsigned live = 0;
+    for (unsigned i = 0; i < 16 + SHIFT; i++) {
+        unsigned shift = i * 21 % 8, pos = i * 21 / 8;
+        Pulse r = get_row(i);
+        if (save) {
+            unsigned p = i == LOCAL && !enabled(i) ? clamp(S->saved_m, 20, 100) : r.p;
+            unsigned v = !(mask & 1) ? 0 : (((p - 20) * 100 + r.n - 1) * 100 + r.h - 1) * 2 + enabled(i);
+            for (unsigned j = 0; j < 4; j++)
+                bits[pos + j] |= (v << shift) >> (8 * j);
+            if (i != LOCAL) {
+                unsigned z = mask & 2 ? r.z : 15;
+                zoom[i / 2] = i & 1 ? zoom[i / 2] | (z << 4) : z;
+            }
+        } else {
+            if (mask & 1) {
+                unsigned v = 0;
+                for (unsigned j = 0; j < 4; j++)
+                    v |= (unsigned)bits[pos + j] << (8 * j);
+                v = ext ? (v >> shift) & 0x1fffff : 0;
+                live |= (v & 1) << i;
+                v >>= 1;
+                r.h = v % 100 + 1;
+                r.p = clamp(v / 10000 + 20, 20, 100);
+                r.n = clamp(v / 100 % 100 + 1, 1, max_count(r.p, r.h));
+                if (i == LOCAL) {
+                    S->saved_m = r.p;
+                    if (!(live & (1 << LOCAL)))
+                        r.p = 255;
+                }
+            }
+            if ((mask & 2) && i != LOCAL)
+                r.z = ext ? (zoom[i / 2] >> (i % 2 * 4)) & 15 : 0;
+            if (i != LOCAL || (mask & 1))
+                write_row(i, r.p, r.n, r.h, r.z);
+        }
+    }
+    if (save) {
+        bits[44] |= 0xa0;
+        for (unsigned j = 0; j < 28; j++)
+            main[j] = bits[44 - j];
+        for (unsigned j = 0; j < 11; j++)
+            tail[j] = bits[j + 6];
+        for (unsigned j = 0; j < 8; j++) {
+            unsigned pos = j * 6 / 8;
+            unsigned v = (bits[pos] | bits[pos + 1] << 8) >> (j * 6 % 8);
+            zoom[64 + j] = (v & 7) | ((v & 56) << 1);
+        }
+        ext[128 + slot] = mask & 3;
+        CACHE[4] |= 1 << slot;
+    } else if (mask & 1) {
+        S->live = live;
+        set_mask(S->live);
+        S->dirty = 65535;
+        S->rev++;
+    }
+    return 8;
+}
+void preset_pack(uint8_t *ext, unsigned mask) { preset_rows(ext, mask, 1); }
+unsigned preset_action(unsigned action, unsigned mask) {
+    if (action == 7)
+        return multi() ? preset_rows(0, 3, 0) : preset_native(7, 0);
+    unsigned status = preset_native(3, 0), slot = status & 7;
+    if ((status & 32) || ((status & 8) && ((CACHE[8 + 28 * slot] >> 5) == 5) != multi()))
+        return 32;
+    if (!multi() || action == 6)
+        return preset_native(action, action == 6 ? 0 : mask);
+    mask &= 3;
+    if (!mask)
+        return 32;
+    if (action == 2) {
+        if (!preset_commit(mask | 128))
+            return 8;
+        CACHE[5] = 0; // Reload last committed slot after any write failure.
+        preset_native(3, 0);
+        return 32;
+    }
+    const uint8_t *main, *ext;
+    if (!(status & 8) || preset_latest(&main, &ext) || !ext || !(mask &= ext[128 + slot]))
+        return 32;
+    return preset_rows((uint8_t *)ext, mask, 0);
+}
+
+extern void preset_clear_model(unsigned, unsigned);
+void preset_clear_group(unsigned i, unsigned v) {
+    if (!multi())
+        preset_clear_model(i, v);
+}
+static void preset_caption(uint16_t *p) {
+    unsigned parent = WORD(SCREEN + 0x64);
+    unsigned root = parent ? child(parent, -1) : 0;
+    unsigned attr = root ? WORD(root + 8) : 0;
+    if (!attr || WORD(attr + 4) != 24 || !WORD(attr))
+        return;
+    unsigned model = child(root, 19);
+    if (!model || (U(model + 28) & 1) || WORD(model + 20) != (298u << 16 | 320))
+        return;
+    // Stack the mode under the native slot status in the first header column.
+    unsigned bg = p[3 * 480 + 90];
+    for (int y = 0; y < 48; y++)
+        for (int x = 8; x < 84; x++)
+            p[y * 480 + x] = y < 27 ? p[(y + 9) * 480 + x] : bg;
+    S->lcd = p;
+    S->clip = 0;
+    center(36, 36, multi() ? "Multi" : "Gr", 0, GREY);
+    if (multi())
+        for (int y = 298; y < 350; y++)
+            for (int x = 320; x < 468; x++) {
+                uint16_t *q = p + y * 480 + x;
+                if (*q != bg)
+                    *q = ((*q >> 7) & 15) * 0x841;
+            }
+}
+
 typedef void (*Flush)(void *, const int16_t *, uint16_t *);
 void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
+    check_list();
+    if (U(LOCKED)) {
+        flush(driver, a, p);
+        return;
+    }
     if (p && !a[0] && !a[1] && a[2] == 479 && a[3] == 359) {
         int mode = U(SCREEN + 7);
         if ((U(CTRL) & 3) == 2 && !U(SCREEN + 2) &&
@@ -1634,6 +1850,8 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
             }
         }
         int g = multi() && grid();
+        if (mode == 5 && !g && !U(SCREEN + 2) && U(ROLE) == 3 && S->page != LINK)
+            preset_caption(p);
         if (!g && S->menu) {
             S->menu = S->owner = S->down = S->key = 0;
             back();
@@ -1642,9 +1860,10 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
             S->lcd = p;
             title();
             unsigned l = WORD(GR_LIST);
-            if (l && WORD(l + 4) == WORD(SCREEN + 0x68) && WORD(l + 8)) {
+            unsigned attr = l && WORD(l + 4) == WORD(SCREEN + 0x68) ? WORD(l + 8) : 0;
+            if (attr && WORD(attr + 4) == 16 + SHIFT) {
                 gr_place_rows(l);
-                unsigned *rows = (unsigned *)WORD(WORD(l + 8));
+                unsigned *rows = (unsigned *)WORD(attr);
                 if (rows) {
                     for (int i = 0; i < 16 + SHIFT; i++) {
                         unsigned mode_addr =
@@ -1725,7 +1944,7 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
             }
         }
     }
-    if (TRAVEL->slide_anim && S->page != LINK && master() && multi() && !U(SCREEN + 2) && drawer_y() < 0) {
+    if (S->page != LINK && TRAVEL->slide_anim && master() && multi() && !U(SCREEN + 2) && drawer_y() < 0) {
         static const uint8_t step_px[4] = {0, 0, 24, 72};
         int sa = TRAVEL->slide_anim;
         int mag = sa < 0 ? -sa : sa;

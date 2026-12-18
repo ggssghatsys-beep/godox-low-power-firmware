@@ -98,8 +98,13 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
                     break;
                 Rect box = *r;
                 int diff = ((const uint16_t *)s->font)[4] - 24;
-                if (t[0] == 'M' && t[1] == 'o' && t[2] == 'd' && t[3] == 'e' && t[4] == 'l' &&
-                    !t[5] && (RD(0x20000af9 + 2 * IS_R) & 3) == 2)
+                // Chinese preset labels match the dictionary before the English fallback.
+                int model = t[0] == 'M' && t[1] == 'o' && t[2] == 'd' && t[3] == 'e' &&
+                            t[4] == 'l' && !t[5];
+                int preset_model = t[0] == 0xe9 && t[1] == 0x80 && t[2] == 0xa0 &&
+                                   RD(0x20000be3 + 4 * IS_R) == 1 &&
+                                   (*(const void *const *)s->font == (const void *)metric);
+                if ((model || preset_model) && (RD(0x20000af9 + 2 * IS_R) & 3) == 2)
                     z.color = 0x73ae;
                 z.font = &face;
                 z.align = 2;
