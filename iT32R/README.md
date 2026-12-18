@@ -1,12 +1,17 @@
 # iT32R V1.02 · X5 联动版 · Multi 主控与从属
 
-**iT32R V1.02 · Multi R35 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r35-20261218/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r35-20261218/iT32R_V1.02.bin)
+**iT32R V1.02 · Multi R36 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r36-20261218/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r36-20261218/iT32R_V1.02.bin)
 
 仅适用于 iT32R X5 联动版。六卡口共用一份固件。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
 [本机型截图](../screens/iT32R/) · [源码](source/) · [完整中文说明书](../docs/iT32R-使用说明书.md) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r35-20261218) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r36-20261218) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+
+## Multi R36 更新
+
+- **从属（RX）与机顶 Multi 小数档（`+0.x`）完整显示**：修复从属与机顶 Multi 分数档不显示 `+0.x` 小数的问题，向左居中排版并自动适配 `1/128`～`1/1024` 分母字号，确保 `1/64 +0.7`、`1/512 +0.7`、`1/1024 +0.7` 完整清晰不碰 `+` 号。
+- **单人 vs 群拍（All-Shoot）Multi 无线防干扰同步**：单人模式下切入 Multi 同步全部 16 组（未开组下发 `OFF` 防误闪），单组调节/开关前必先定向单播切 Multi（`0xB1 = 2`），即时接管处于 Gr 模式或后开机的从灯；群拍模式下切入/切出 Multi 不发全组广播、不扫未动组（0 unsolicited RF 包），仅对明确调节或开关的单个组别定向单播。（以上均经 Unicorn 仿真验证，实机出光与群拍空口仍需真机确认。）
 
 ## Multi R35 更新
 

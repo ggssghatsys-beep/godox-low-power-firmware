@@ -264,6 +264,11 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
 #define WAIT10 NATIVE(void (*)(unsigned), 0x8036c28)
 #define EX10(i) MEM8(0x1000f710 + (i))
 static __attribute__((noinline)) int tx10(void) { return MEM8(0x20000828) == 3 && !(MEM8(0x200000a5) & 128) && B10 <= 1; }
+static __attribute__((noinline)) int shoot_all10(void) { return MEM8(0x1000ff84u) == 165; }
+void multi_bcast_guard(unsigned addr, unsigned cmd, unsigned val) {
+    if (!shoot_all10())
+        SEND10(addr, cmd, val);
+}
 void multi_rf(unsigned force) {
     if (!tx10() || !M10)
         return;
@@ -271,13 +276,15 @@ void multi_rf(unsigned force) {
     unsigned live = MEM8(0x200009f7);
     if (live && W->auto_mm != live) {
         W->auto_mm = live;
-        for (unsigned i = 0; i < 16; i++)
-            if ((STATE->managed >> i & 1) && !zoom_choice(i) && !(W->p[i + 1].power & 128))
-                W->dirty |= 1u << i;
+        if (!shoot_all10())
+            for (unsigned i = 0; i < 16; i++)
+                if ((STATE->managed >> i & 1) && !zoom_choice(i) && !(W->p[i + 1].power & 128))
+                    W->dirty |= 1u << i;
     }
     if (force || !EX10(7) || EX10(5) != MEM8(0x20000829) || EX10(6) != MEM8(0x2000082b) ||
         EX10(8) != B10) {
-        W->dirty = 65535;
+        if (!shoot_all10())
+            W->dirty = 65535;
         EX10(5) = MEM8(0x20000829);
         EX10(6) = MEM8(0x2000082b);
         EX10(8) = B10;
@@ -293,6 +300,10 @@ void multi_rf(unsigned force) {
         unsigned z = zoom_choice(i);
         unsigned mm = z && z <= 9 ? focal_steps[z].mm : MEM8(0x200009f7);
         unsigned values[] = {p.power & 128 ? 255 : p.power, p.count, p.hz, mm};
+        if (!tx10() || !M10)
+            return;
+        SEND10(addr, 0xb1, 2);
+        WAIT10(500);
         for (int j = 0; j < 4; j++) {
             if (!tx10() || !M10)
                 return;
@@ -318,6 +329,8 @@ void multi_restore(void) {
     if (!EX10(9) || !tx10())
         return;
     EX10(7) = EX10(9) = 0;
+    if (shoot_all10())
+        return;
     if (EX10(5) != MEM8(0x20000829) || EX10(6) != MEM8(0x2000082b) || EX10(8) != B10)
         return;
     for (unsigned i = 4; i < 16; i++) {

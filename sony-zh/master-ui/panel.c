@@ -38,6 +38,25 @@ void multi_fire_guard(void) {
         return;
     multi_fire_orig();
 }
+extern void strobe_start_orig(void);
+void multi_test_strobe(void) {
+    if (U(POWER) == 255)
+        return;
+    strobe_start_orig();
+    if (U(COUNT) > 1)
+        U(STROBE_KEEP) = 1;
+}
+extern void lv_label_set_text_fmt_native(unsigned, const char *, ...);
+extern void lv_obj_set_style_text_color_native(unsigned, unsigned, unsigned);
+void v100_multi_dec(unsigned lbl, unsigned raw) {
+    if (raw >= 20 && raw <= 59) {
+        unsigned trim = (100 - raw) % 10;
+        if (trim) {
+            lv_label_set_text_fmt_native(lbl, "+0.%d", trim);
+            lv_obj_set_style_text_color_native(lbl, 0xffff, 0);
+        }
+    }
+}
 extern void tx_native(int, unsigned, unsigned), delay(unsigned), legacy_poll(unsigned),
     invalid(unsigned);
 extern unsigned legacy_gate(void), get_mask(void), set_mask(unsigned), now(void);
@@ -133,8 +152,12 @@ typedef struct {
 #define TRAVEL ((Travel *)((uint8_t *)S + sizeof(Panel)))
 _Static_assert(sizeof(Panel) + sizeof(Travel) <= 0x78 && 0xfbc0 + 0xbc <= 0xfc7cu, "scratch split");
 #define PICK_ROW(k) ((k) ? (k) - 1 : LOCAL)
+static __attribute__((noinline)) int shoot_all(void) { return WORD(0x1000ffe4u) == 0x41534f4eu; }
 static void route_test(void) {
-    S->dirty = 65535;
+    if (!shoot_all())
+        S->dirty = 65535;
+    else
+        S->dirty |= S->selected & 65535u;
     S->rev++;
     U(LOCAL_TEST) = S->selected && !(S->selected & (1u << LOCAL)) ? 1 : S->saved_test;
 }
@@ -148,34 +171,45 @@ static __attribute__((noinline)) void open_link(void) {
     for (int i = 0; i < LINK_ROWS; i++)
         E->base[i] = read_row(i);
 }
-enum { LINK_MARGIN = 18, LINK_HEIGHT = 68, LINK_HIT = LINK_MARGIN + LINK_HEIGHT + 8 };
+static const char *link_field_label(int f) {
+    static const char *const names[] = {"Power", "Count", "Hz", "Zoom"};
+    return names[clamp(f - 1, 0, 3)];
+}
 static void link_input(int x, int y) {
     if (E->pane == PICK) {
         if (y >= 251) {
             if (x < 322)
                 E->pane = VALUE;
-            else
-                back();
+            else if (S->selected) {
+                S->selected = 0;
+                route_test();
+            }
         } else {
             int k = clamp((y - 16) / 73, 0, 2) * 6 + clamp((x - 17) / 75, 0, 5);
-            pick_light(k);
+            if (k == 17)
+                back();
+            else
+                pick_light(k);
         }
     } else if (E->pane == PARAM) {
         S->field = 1 + (x >= 240) + 2 * (y >= 180);
         E->pane = VALUE;
-    } else if (y < LINK_HIT) {
-        if (x >= 394)
+    } else if (y < 80) {
+        if (x < 100)
             E->pane = PICK;
+        else if (x >= 325)
+            undo_edits();
         else
-            E->scope = x >= 240;
-    } else if (y >= 360 - LINK_HIT)
-        offset_edit(x < 240 ? -1 : 1);
-    else if (x < 139)
-        undo_edits();
-    else if (x >= 340)
-        commit_scope();
-    else
-        E->pane = PARAM;
+            E->pane = PARAM;
+    } else if (y < 155) {
+        E->scope = x >= 242;
+    } else if (y < 252) {
+        if (x >= 330)
+            commit_scope();
+        else
+            E->pane = PARAM;
+    } else
+        offset_edit(x < 242 ? -1 : 1);
 }
 unsigned local_step(unsigned dimmer, unsigned raw) {
     if (raw == 255)
@@ -204,8 +238,11 @@ static __attribute__((noinline)) void init(void) {
     S->started = 1;
 }
 static __attribute__((noinline)) void arm(void) {
-    S->dirty = 65535;
-    S->mode = 1;
+    if (!shoot_all()) {
+        S->dirty = 65535;
+        S->mode = 1;
+    } else
+        S->mode = 0;
     S->channel = ident();
     S->active = 1;
 }
@@ -256,16 +293,21 @@ static __attribute__((noinline)) void drain(int budget) {
     int head = clamp(U(HEAD) & 15, 1, 9);
     if (S->head != head) {
         S->head = head;
-        for (int i = 0; i < 16; i++)
-            if (!S->row[i].z)
-                S->dirty |= S->live & 1u << i;
+        if (!shoot_all())
+            for (int i = 0; i < 16; i++)
+                if (!S->row[i].z)
+                    S->dirty |= S->live & 1u << i;
     }
     S->lock = 1;
     if (S->mode && eligible()) {
-        tx_native(80, 0xb1, 2);
-        delay(500);
-        if (eligible() && U(LEGACY + 6) == 1 && (U(LEGACY + 7) & 1))
+        if (shoot_all())
             S->mode = 0;
+        else {
+            tx_native(80, 0xb1, 2);
+            delay(500);
+            if (eligible() && U(LEGACY + 6) == 1 && (U(LEGACY + 7) & 1))
+                S->mode = 0;
+        }
     }
     while (budget-- > 0 && !S->mode && S->dirty && eligible()) {
         int i = __builtin_ctz(S->dirty), bit = 1 << i, slot = ((i + 10) & 15) - 10 + SHIFT;
@@ -273,6 +315,8 @@ static __attribute__((noinline)) void drain(int budget) {
         int live = S->live & bit & (S->selected ? S->selected : ~0u);
         unsigned rev = S->rev;
         unsigned char val[] = {live ? q.p : 255, q.n, q.h, focal[q.z ? q.z : head]};
+        tx_native(slot, 0xb1, 2);
+        delay(500);
         for (int j = 0; j < (live ? 4 : 1); j++) {
             if (!eligible())
                 goto done;
@@ -533,9 +577,8 @@ void multi_child_draw(void *ctx, unsigned obj) {
             } else if (!U(SCREEN + 2) && master() && drawer_y() < 0)
                 gr_place_rows(obj);
         }
-        if (multi() && !in_zoom() && !U(SCREEN + 2) && master() && drawer_y() < 0 &&
-            (obj == WORD(GR_LIST) || obj == child(root, 14) ||
-             obj == child(root, 17) || obj == child(root, 19)))
+        if (multi() && !in_zoom() && master() && drawer_y() < 0 &&
+            (obj == WORD(GR_LIST) || obj == child(root, 14) || obj == child(root, 17)))
             return;
     }
     native_child_draw(ctx, obj);
@@ -570,6 +613,28 @@ static __attribute__((noinline)) int show_zoom(unsigned root, unsigned list, int
     U(list + 28) = (U(list + 28) & 254) | !enable;
     U(body + 28) = (U(body + 28) & 254) | enable;
     return 1;
+}
+extern int zoom_hook2(unsigned, int, unsigned);
+extern int lv_event_orig(unsigned, int, unsigned);
+int zoom_event_gate(unsigned obj, int code, unsigned param) {
+    if (master() && in_zoom() && !closed()) {
+        unsigned before = U(CTRL) & 3;
+        int res = lv_event_orig(obj, code, param);
+        if (code == 4 && (U(CTRL) & 3) != before) {
+            unsigned root = WORD(SCREEN + 0x68), list = WORD(GR_LIST);
+            if (root && list && WORD(list + 4) == root) {
+                unsigned first = child(list, 0);
+                if (first)
+                    focus_row(first);
+                switch_zoom(root, 0);
+                show_zoom(root, list, 1);
+                S->zoom_owned = 0;
+                invalid(root);
+            }
+        }
+        return res;
+    }
+    return zoom_hook2(obj, code, param);
 }
 static __attribute__((noinline)) void enter_zoom(void) {
     unsigned root = WORD(SCREEN + 0x68), list = WORD(GR_LIST);
@@ -694,8 +759,8 @@ static void touch(int x, int y, int down) {
     int dx = x - S->x, dy = S->y - y;
     if (!S->drag && S->y >= 42 && S->y < 302) {
         if (S->page == LINK) {
-            if (E->pane == VALUE && S->y >= LINK_HIT && S->y < 360 - LINK_HIT && S->x >= 139 &&
-                S->x < 340 && abs1(dx) >= 18 && abs1(dx) > abs1(dy))
+            if (E->pane == VALUE && S->y >= 155 && S->y < 252 && S->x >= 20 &&
+                S->x < 330 && abs1(dx) >= 18 && abs1(dx) > abs1(dy))
                 S->drag = 2;
             else if (abs1(dy) > 32 || abs1(dx) > 32)
                 S->drag = 4;
@@ -1145,6 +1210,8 @@ void proto_row_size(unsigned obj, int w, int h) {
 #define ORANGE 0xfd00
 #define FILL 0x2945
 #define TILE 0x528a
+#define CARD 0x18c3
+#define BORDER 0x39e8
 static __attribute__((noinline)) void rect(int x, int y, int w, int h, unsigned c) {
     int ct = S->page == LINK ? 0 : TRAVEL->clip_top;
     if (S->clip || ct) {
@@ -1598,86 +1665,84 @@ static void link_grid(void) {
     int solo = selm && selm != el;
     rect(0, 0, 480, 360, 0);
     if (E->pane == PICK) {
+        int b17 = S->down && !S->drag && S->y >= 166 && S->y < 232 && S->x >= 395 && S->x < 465;
         for (int j = 0; j < 18; j++) {
             int x = 20 + j % 6 * 75, y = 20 + j / 6 * 73;
-            unsigned bits = pick_bits(j, el);
-            int live = !!(bits & el), on = live && (S->selected & bits) == bits;
-            int color = !live ? DIM : on ? ORANGE : WHITE;
-            if (on)
-                redge(x, y, 70, 66, 5, ORANGE, FILL);
-            else
-                rrect(x, y, 70, 66, 5, FILL);
-            if (j == 17)
-                center(x + 35, y + 33, "ALL", 0, color);
-            else {
+            if (j == 17) {
+                redge(x, y, 70, 66, 5, b17 ? ORANGE : CARD, CARD);
+                back_icon(x + 35, y + 33, b17 ? ORANGE : WHITE);
+            } else {
+                unsigned bits = pick_bits(j, el);
+                int live = !!(bits & el), on = live && (S->selected & bits) == bits;
+                int color = !live ? DIM : on ? ORANGE : WHITE;
+                if (on)
+                    redge(x, y, 70, 66, 5, ORANGE, CARD);
+                else
+                    rrect(x, y, 70, 66, 5, CARD);
                 badge(x + 35, y + 33, PICK_ROW(j), color);
                 if (live)
                     rrect(x + 48, y + 11, 9, 9, 3, on ? ORANGE : WHITE);
             }
         }
         int phi = S->down && !S->drag && S->y >= 262;
-        int pf = phi && S->x < 322, pb = phi && S->x >= 322;
-        redge(20, 262, 298, 66, 5, pf ? ORANGE : FILL, FILL);
+        int pf = phi && S->x < 322, pb = phi && S->x >= 322 && selm;
+        redge(20, 262, 298, 66, 5, pf ? ORANGE : CARD, CARD);
         if (solo)
-            rect(36, 289, 10, 10, ORANGE);
-        field_name(169, 295, S->field, pf ? ORANGE : WHITE);
-        redge(327, 262, 138, 66, 5, pb ? ORANGE : FILL, FILL);
-        back_icon(396, 295, pb ? ORANGE : WHITE);
+            rrect(36, 290, 10, 10, 3, ORANGE);
+        center(169, 295, link_field_label(S->field), 0, pf ? ORANGE : WHITE);
+        redge(327, 262, 138, 66, 5, pb ? ORANGE : CARD, CARD);
+        center(396, 295, "Clear", 0, !selm ? DIM : pb ? ORANGE : WHITE);
     } else if (E->pane == PARAM) {
         for (int i = 0; i < 4; i++) {
-            int x = 12 + i % 2 * 232, y = 12 + i / 2 * 172, on = i + 1 == S->field;
-            if (on)
-                redge(x, y, 224, 164, 5, ORANGE, FILL);
-            else
-                rrect(x, y, 224, 164, 5, FILL);
-            field_name(x + 112, y + 82, i + 1, on ? ORANGE : WHITE);
+            int x = 20 + i % 2 * 228, y = 20 + i / 2 * 168, on = i + 1 == S->field;
+            redge(x, y, 212, 152, 5, on ? ORANGE : BORDER, CARD);
+            center(x + 106, y + 76, link_field_label(i + 1), 0, on ? ORANGE : WHITE);
         }
     } else {
         int s = E->scope, ok = enabled_field();
-        const int top = LINK_MARGIN + LINK_HEIGHT / 2, bottom = 360 - top;
+        int thi = S->down && !S->drag && S->y < 80;
+        int bhi = thi && S->x < 100;
+        int pmi = thi && S->x >= 100 && S->x < 325;
+        int uhi = thi && S->x >= 325 && (pending(0) || pending(1));
+        redge(20, 20, 70, 54, 5, bhi ? ORANGE : CARD, CARD);
+        back_icon(55, 47, bhi ? ORANGE : WHITE);
+        redge(110, 20, 205, 54, 5, pmi ? ORANGE : BORDER, CARD);
+        center(212, 47, link_field_label(S->field), 0, pmi ? ORANGE : WHITE);
+        redge(335, 20, 130, 54, 5, uhi ? ORANGE : CARD, CARD);
+        center(400, 47, "Reset", 0, !(pending(0) || pending(1)) ? DIM : uhi ? ORANGE : WHITE);
         for (int j = 0; j < 2; j++) {
-            int x = 12 + j * 232;
-            redge(x, LINK_MARGIN, 224, LINK_HEIGHT, 5, s == j ? ORANGE : TILE, FILL);
-            if (j)
-                cn(x + 100, top, 42, 2, 28, s ? ORANGE : GREY);
-            else
-                caption(x + 112, top, 26, 72, 28, s ? GREY : ORANGE);
-            int bh = ok && S->down && !S->drag && S->y >= 360 - LINK_MARGIN - LINK_HEIGHT &&
-                     (j ? S->x >= 240 : S->x < 240);
-            redge(x, 360 - LINK_MARGIN - LINK_HEIGHT, 224, LINK_HEIGHT, 5, bh ? ORANGE : FILL, FILL);
+            int x = j ? 251 : 20;
+            redge(x, 87, 214, 58, 5, s == j ? ORANGE : BORDER, CARD);
+            center(x + 107, 116, j ? "Select" : "All", 0, s == j ? ORANGE : GREY);
+            if (j && solo)
+                rrect(x + 16, 111, 9, 9, 3, ORANGE);
+            int bh = ok && S->down && !S->drag && S->y >= 252 && (j ? S->x >= 242 : S->x < 242);
+            redge(x, 263, 214, 65, 5, bh ? ORANGE : CARD, CARD);
             unsigned bc = !ok ? DIM : bh ? ORANGE : WHITE;
-            rect(x + 98, bottom - 2, 28, 5, bc);
+            rect(x + 93, 293, 28, 5, bc);
             if (j)
-                rect(x + 110, bottom - 13, 5, 27, bc);
+                rect(x + 105, 282, 5, 27, bc);
         }
-        int mhi = S->down && !S->drag && S->y >= 150 && S->y < 210;
-        int uhi = mhi && S->x < 120 && (pending(0) || pending(1));
-        redge(28, 150, 92, 60, 5, uhi ? ORANGE : FILL, FILL);
-        if (solo)
-            rect(258, top - 5, 10, 10, ORANGE);
-        for (int k = 0; k < 8; k++)
-            rect(415 - k, top - 4 + k, 1 + 2 * k, 1, WHITE);
-        back_icon(74, 180, !(pending(0) || pending(1)) ? DIM : uhi ? ORANGE : WHITE);
         const char *t = ok ? edit_text(buf) : "--";
         int w = 0;
         for (int i = 0; t[i]; i++)
             w += t[i] >= '0' ? glyph(0, 0, t[i], 3, -1) : t[i] == '.' ? 12 : 31;
-        int x = 240 - w / 2, col = ok ? WHITE : DIM;
+        int x = 205 - w / 2, col = ok ? WHITE : DIM;
         for (; *t; t++)
             if (*t >= '0')
-                x += glyph(x, 180, *t, 3, col);
+                x += glyph(x, 204, *t, 3, col);
             else if (*t == '.') {
-                rect(x + 2, 202, 8, 8, col);
+                rect(x + 2, 226, 8, 8, col);
                 x += 12;
             } else {
-                rect(x, 177, 25, 6, col);
+                rect(x, 201, 25, 6, col);
                 if (*t == '+')
-                    rect(x + 10, 167, 6, 26, col);
+                    rect(x + 10, 191, 6, 26, col);
                 x += 31;
             }
-        int chi = mhi && S->x >= 344 && pending(s);
-        redge(344, 150, 124, 60, 5, chi ? ORANGE : FILL, FILL);
-        cn(406, 180, 44, 2, 28, !pending(s) ? DIM : chi ? ORANGE : WHITE);
+        int chi = S->down && !S->drag && S->y >= 155 && S->y < 252 && S->x >= 330 && pending(s);
+        redge(335, 175, 130, 58, 5, chi ? ORANGE : CARD, CARD);
+        center(400, 204, "Apply", 0, !pending(s) ? DIM : chi ? ORANGE : WHITE);
     }
 }
 // Use the native 8-slot journal and its commit protocol. A Gr record starts
@@ -1839,25 +1904,25 @@ static void preset_caption(uint16_t *p) {
 typedef void (*Flush)(void *, const int16_t *, uint16_t *);
 void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
     check_list();
-    if (U(LOCKED)) {
-        flush(driver, a, p);
-        return;
-    }
     if (p && !a[0] && !a[1] && a[2] == 479 && a[3] == 359) {
         int mode = U(SCREEN + 7);
-        if ((U(CTRL) & 3) == 2 && !U(SCREEN + 2) &&
+        if ((U(CTRL) & 3) == 2 && !U(SETTINGS) &&
             ((mode == 0 && U(ROLE) == 0) || (mode == 2 && U(ROLE) == 4))) {
             unsigned idx = mode ? U(SLOT) : 0;
             int v = idx <= 6 ? U(POWER + idx) : 255;
-            // Require both native +/- signs so dialogs and the drawer retain ownership.
-            if (v >= 20 && v <= 100 && p[83 * 480 + 430] == WHITE &&
-                p[83 * 480 + (mode ? 113 : 50)] == WHITE) {
+            // Require both native +/- signs (any non-black color) so dialogs/drawer keep ownership.
+            if (v >= 20 && v <= 100 && p[83 * 480 + 430] &&
+                p[83 * 480 + (mode ? 113 : 50)]) {
                 S->lcd = p;
                 S->clip = 0;
                 int left = mode ? 133 : 80;
                 rect(left, 42, 410 - left, 83, 0);
                 local_power(mode ? 271 : 240, 82, v);
             }
+        }
+        if (U(LOCKED)) {
+            flush(driver, a, p);
+            return;
         }
         int g = multi() && grid();
         if (mode == 5 && !g && !U(SCREEN + 2) && U(ROLE) == 3 && S->page != LINK)
@@ -1901,7 +1966,7 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                     if (v > 7)
                         *pixel = v * 2113 + (v >= 16 ? 32 : 0);
                 }
-        } else if (master() && multi() && !U(SCREEN + 2) && drawer_y() < 0 && in_zoom()) {
+        } else if (master() && multi() && drawer_y() < 0 && in_zoom()) {
             S->lcd = p;
             int dy = drawer_y();
             TRAVEL->clip_top = dy > -360 ? 360 + dy : 0;
@@ -1916,7 +1981,7 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
             }
             return_button();
             TRAVEL->clip_top = 0;
-        } else if (g || (master() && multi() && !U(SCREEN + 2) && drawer_y() < 0 && !in_zoom())) {
+        } else if (g || (master() && multi() && drawer_y() < 0 && !in_zoom())) {
             init();
             S->lcd = p;
             int dy = g ? -360 : drawer_y();
@@ -1924,6 +1989,10 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
                 link_grid();
             else {
                 TRAVEL->clip_top = dy > -360 ? 360 + dy : 0;
+                if (U(SCREEN + 2) && !g) {
+                    rect(0, 0, 480, 42, 0);
+                    rect(0, 302, 162, 58, 0);
+                }
                 rect(0, 41, 480, 1, 0);
                 rect(0, 302, 480, 2, 0);
                 rect(156, 304, 6, 56, 0);

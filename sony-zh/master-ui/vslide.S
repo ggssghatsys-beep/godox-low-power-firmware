@@ -106,3 +106,14 @@ preset_checksum:
  movs r1,#156
  mov r2,r8
  b.w preset_hash
+
+.section .text.v100_multi_dec_tramp,"ax",%progbits
+.global v100_multi_dec_tramp
+.thumb_func
+v100_multi_dec_tramp:
+ push {r4,lr}
+ bl lv_label_set_text_native
+ mov r0,r8
+ ldrb r1,[r6]
+ bl v100_multi_dec
+ pop {r4,pc}

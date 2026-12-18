@@ -203,8 +203,28 @@ void *glyph_alloc_fb(unsigned n) {
     return p ? p : (n <= 1280 ? (void *)0x2001d380u : 0);
 }
 #endif
+extern void it_lv_label_set_text_fmt(unsigned, const char *, ...);
+extern void it_lv_obj_set_style_text_color(unsigned, unsigned, unsigned);
+extern void it_lv_obj_set_style_text_font(unsigned, unsigned, unsigned);
+void it_multi_dec(unsigned lbl, unsigned raw, unsigned denom_lbl) {
+    if (raw >= 20 && raw <= 100) {
+        unsigned trim = (100 - raw) % 10;
+        if (trim) {
+            it_lv_obj_set_style_text_font(lbl, 0x806ffd0, 0);
+            if (raw > 80)
+                it_lv_obj_set_style_text_font(denom_lbl, GRDIGITS, 0);
+            it_lv_label_set_text_fmt(lbl, "+0.%d", trim);
+            it_lv_obj_set_style_text_color(lbl, 0xffff, 0);
+        }
+    }
+}
 #define PICK_ROW(k) (k)
-static void route_test(void) { W->dirty = 65535; }
+static void route_test(void) {
+    if (MEM8(0x1000ff84u) != 165)
+        W->dirty = 65535;
+    else
+        W->dirty |= (SEL >> 1) & 65535u;
+}
 #include "picker.h"
 static __attribute__((noinline)) void sync_edit(void) {
     mirror10();

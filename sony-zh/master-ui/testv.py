@@ -322,57 +322,58 @@ def run(m):
             if b.wire[i : i + 2] == b"\x7f\xa9" and b.wire[i + 3] == 189
         }
 
-    tap(430, 200)
-    assert selected() == 3 + (shift << 16), selected()
-    tap(430, 200)
-    assert not selected()
+    # Gr-aligned LINK layout: j=17 (430,200) is Back, bottom-right (394,299) is Clear,
+    # VALUE top-left (55,47) is Back->PICK, top-right (400,47) is Reset, Select (358,116), Apply (400,204).
     tap(55, 53)
     assert selected() == shift << 16
     if shift:
         powers = test_key(True)
         assert len(powers) == 16 and set(powers.values()) == {255}, powers
-        tap(119, 277)
-        tap(100, 302)
+        tap(169, 295)
+        tap(127, 295)
         assert (
             u.mem_read(c["power"], 1)[0] == 23 and bytes(u.mem_read(S, 64)) == original
         )
-        tap(74, 180)
+        tap(400, 47)
         assert u.mem_read(c["power"], 1)[0] == 20
-        tap(415, 30)
-        tap(55, 53)
+        tap(55, 47)
+        tap(394, 299)
+        assert not selected()
     tap(130, 53)
     powers = test_key(False)
     assert powers[10] == 100 and powers[11] == 255, powers
     tap(394, 299)
-    assert not selected() and (11, 189, 33) in sync()
+    assert not selected()
+    tap(430, 200)
+    assert not byte(75) and (11, 189, 33) in sync()
     tap(332, 18)
-    tap(119, 277)
+    tap(169, 295)
     shot("linkValue")
     b.feed("wheel", diff=1)
     assert row(0)[0] == 97 and row(1)[0] == 30
-    tap(74, 180)
+    tap(400, 47)
     assert bytes(u.mem_read(S, 64)) == original
-    tap(415, 30)
+    tap(55, 47)
     tap(124, 52)
-    tap(119, 277)
-    tap(315, 30)
-    tap(404, 292)
+    tap(169, 295)
+    tap(358, 116)
+    tap(358, 295)
     assert row(0) == [97, 3, 5, 2] and row(1)[0] == 33
-    tap(406, 180)
-    tap(415, 30)
-    tap(394, 299)
+    tap(400, 204)
+    tap(55, 47)
+    tap(430, 200)
     assert not byte(75) and row(0) == [97, 3, 5, 2] and row(1)[0] == 33
     tap(332, 18)
-    tap(119, 277)
-    tap(230, 202)
+    tap(169, 295)
+    tap(212, 47)
     tap(95, 251)
     assert byte(74) == 3
-    tap(340, 304)
+    tap(358, 295)
     assert row(0)[2] == 6
-    tap(74, 180)
+    tap(400, 47)
     assert row(0) == [97, 3, 5, 2]
-    tap(415, 30)
-    tap(394, 299)
+    tap(55, 47)
+    tap(430, 200)
     assert not byte(75)
     b.nav(5)
     u.mem_write(c["ctrl"], b"\0")

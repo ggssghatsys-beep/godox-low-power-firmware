@@ -477,6 +477,10 @@ def it(r, folder):
                 returnY=0x804E618 if r else 0x804E690,
                 original=old["original"] | 1,
                 lv_tick_get=0x8053385 if r else 0x80533FD,
+                it_lv_label_set_text=(0x804AB14 if r else 0x804AB8C) | 1,
+                it_lv_label_set_text_fmt=(0x804AB92 if r else 0x804AC0A) | 1,
+                it_lv_obj_set_style_text_color=(0x804FE74 if r else 0x804FEEC) | 1,
+                it_lv_obj_set_style_text_font=(0x804FE8C if r else 0x804FF04) | 1,
             ),
             "liveTouch",
             [f"-DIS_R={r}"],
@@ -729,6 +733,29 @@ def it(r, folder):
     )
     m_col = 0x80202CC if r else 0x80202AC
     set_col = 0x804FE74 if r else 0x804FEEC
+    # Fix 6A: Format Multi RX/on-camera decimal label (+0.x, white) and center denom left so +0.x clears '+'.
+    m_frac_bl = 0x80213C6 if r else 0x802133A
+    img.write(
+        m_frac_bl,
+        branch(m_frac_bl, syms["it_multi_dec_tramp"], True),
+        "Multi RX/on-camera decimal display",
+        branch(m_frac_bl, 0x804AB14 if r else 0x804AB8C, True),
+    )
+    m_align_x = 0x8021408 if r else 0x802137C
+    img.write(
+        m_align_x,
+        bytes.fromhex("0022"),
+        "Center Multi RX/on-camera fraction so +0.x clears '+'",
+        bytes.fromhex("1622"),
+    )
+    # Suppress OEM 0x50 0xB1 0x02 global Multi broadcast when All-Shoot (群拍) is ON.
+    mb_site, mb_orig = (0x802729C, 0x8022E80) if r else (0x80272B0, 0x8022DBC)
+    img.write(
+        mb_site,
+        branch(mb_site, syms["multi_bcast_guard"], True),
+        "Guard 0x50 0xB1 0x02 Multi broadcast under All-Shoot",
+        branch(mb_site, mb_orig, True),
+    )
     img.write(
         m_col,
         bytes.fromhex("f0b40c245df804004ff6ff710022")
@@ -858,6 +885,12 @@ def v100(m, folder):
         SLOT=dict(C=0x20000553, N=0x20000513, S=0x20000555, F=0x20000503, O=0x2000054D)[
             m
         ],
+        SETTINGS=dict(C=0x2000133C, N=0x20001300, S=0x20001340, F=0x200012F0, O=0x2000133C)[
+            m
+        ],
+        STROBE_KEEP=dict(C=0x20000537, F=0x200004E8, N=0x200004F8, O=0x20000532, S=0x20000538)[
+            m
+        ],
         HEAD=c["ctrl"] + 7,
         LIMIT=B + c["limit"],
         FRACTION=B + c["fonts"][1][2] + 0x5A064 - 0x4B868,
@@ -911,6 +944,12 @@ def v100(m, folder):
         now=c["tick"] - 20,
         invalid=dict(S=0x34D10, F=0x34CA0, C=0x34BC4, N=0x343F0, O=0x341A4)[m],
         multi_fire_orig=dict(C=0x80125E8, F=0x80133AC, N=0x8012534, O=0x80124A8, S=0x8013124)[m] - B,
+        strobe_start_orig=dict(C=0x801D2B4, F=0x801D398, N=0x801C9B4, O=0x801C90C, S=0x801D4EC)[m] - B,
+        zoom_hook2=dict(C=0x8084564, F=0x8084550, N=0x8082A40, O=0x808380C, S=0x80844E0)[m] - B,
+        lv_event_orig=dict(C=0x80BFFA6, F=0x8084AB8, N=0x809E1FE, O=0x80BFFEC, S=0x80BCBD4)[m] - B,
+        lv_label_set_text_fmt_native=dict(C=0x80394BA, F=0x8039596, N=0x8038CE6, O=0x8038A9A, S=0x8039606)[m] - B,
+        lv_label_set_text_native=dict(C=0x8039444, F=0x8039520, N=0x8038C70, O=0x8038A24, S=0x8039590)[m] - B,
+        lv_obj_set_style_text_color_native=dict(C=0x803E768, F=0x803E844, N=0x803DF94, O=0x803DD48, S=0x803E8B4)[m] - B,
     )
     defs = {k: B + a + 1 for k, a in calls.items()}
     # Only wrap the recursive child paint call in LVGL's redraw loop.
@@ -1159,6 +1198,38 @@ def v100(m, folder):
         branch(mf_site, syms["multi_fire_guard"], True),
         "Guard V100 Multi local fire when M is OFF",
         branch(mf_site, mf_orig, True),
+    )
+    # Fix 2: Allow drawer taps while Zoom page is open and exit Zoom cleanly on Gr<->Multi toggle.
+    bw_hook2 = dict(C=0x805F87C, F=0x80835DC, N=0x8083B9A, O=0x80BC938, S=0x80834CC)[m]
+    img.write(
+        bw_hook2,
+        branch(bw_hook2, syms["zoom_event_gate"]),
+        "Zoom page drawer event gate",
+        branch(bw_hook2, B + calls["zoom_hook2"]),
+    )
+    # Fix 5: Click-to-strobe TEST in Multi (set STROBE_KEEP=1) and stop local M without broadcasting 0x21 abort.
+    bleq_test = dict(C=0x80106BC, F=0x8011228, N=0x801042C, O=0x80105D4, S=0x8011220)[m]
+    assert img.data[bleq_test - 2 - B : bleq_test - B] == bytes.fromhex("08bf")
+    img.write(
+        bleq_test,
+        branch(bleq_test, syms["multi_test_strobe"], True),
+        "Multi TEST click-to-strobe",
+        branch(bleq_test, B + calls["strobe_start_orig"], True),
+    )
+    stop_cmp3 = dict(C=0x801249C, F=0x801323E, N=0x80123E8, O=0x801233A, S=0x8012FD4)[m]
+    img.write(
+        stop_cmp3,
+        bytes.fromhex("10bd00bf00bf"),
+        "Do not broadcast 0x21 strobe abort on local stop",
+        bytes.fromhex("032818bf10bd"),
+    )
+    # Fix 6B: Format native Multi decimal label (+0.x, white) on RX and on-camera screens.
+    frac_bl = dict(C=0x8012BC4, F=0x80139A8, N=0x8012AB0, O=0x8012A44, S=0x8013720)[m]
+    img.write(
+        frac_bl,
+        branch(frac_bl, syms["v100_multi_dec_tramp"], True),
+        "Native Multi RX/body decimal display",
+        branch(frac_bl, B + calls["lv_label_set_text_native"], True),
     )
     img.write(
         B + c["fonts"][0][0] + 4,

@@ -46,3 +46,15 @@ direct_rx:
  bhi.w finished_rx
  // Use the existing linear receiver, including its brand save/restore.
  b.w linear_rx
+
+.section .text.it_multi_dec_tramp,"ax",%progbits
+.global it_multi_dec_tramp
+.thumb_func
+it_multi_dec_tramp:
+ push {r4,lr}
+ bl it_lv_label_set_text
+ mov r0,r8
+ ldrb r1,[r7]
+ mov r2,r4
+ bl it_multi_dec
+ pop {r4,pc}
