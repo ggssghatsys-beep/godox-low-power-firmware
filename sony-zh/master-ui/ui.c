@@ -98,13 +98,13 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
                     break;
                 Rect box = *r;
                 int diff = ((const uint16_t *)s->font)[4] - 24;
+                if (t[0] == 'M' && t[1] == 'o' && t[2] == 'd' && t[3] == 'e' && t[4] == 'l' &&
+                    !t[5] && (RD(0x20000af9 + 2 * IS_R) & 3) == 2)
+                    z.color = 0x73ae;
                 z.font = &face;
                 z.align = 2;
                 box.y += diff / 2;
                 box.y2 = box.y + 25;
-                if (IS_R && RD(0x1000fcda) == 5 && (RD(0x20000afb) & 3) == 2 &&
-                    RD(0x1000fb2a) == 1 && t[0] == 0xe9 && t[1] == 0x80 && t[2] == 0xa0)
-                    z.color = 0x73ae;
                 original(ctx, &z, &box, a + 1, 0);
                 return;
             }
@@ -126,7 +126,7 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
             t = (const uint8_t *)"Zoom";
         else if (t[0] == 0xe9 && t[1] == 0x80 && t[2] == 0xa0) {
             t = (const uint8_t *)"Model";
-            if (IS_R && RD(0x1000fcda) == 5 && (RD(0x20000afb) & 3) == 2 && RD(0x1000fb2a) == 1)
+            if ((RD(0x20000af9 + 2 * IS_R) & 3) == 2)
                 z.color = 0x73ae;
         }
         original(ctx, &z, r, t, hint);

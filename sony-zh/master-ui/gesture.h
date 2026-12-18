@@ -167,6 +167,7 @@ static void power_drag(int x) {
     if (delta)
         change10(delta, 0);
 }
+static void open_link(void);
 static int wheel_touch(void *data, int x, int y, int down) {
     if (!wheel_live()) {
         W->press = 0;
@@ -210,7 +211,7 @@ static int wheel_touch(void *data, int x, int y, int down) {
     if (W->moved == 2)
         power_drag(x);
     if (W->moved == 5 && edge_ok(dx, dy)) {
-        open_quick();
+        open_link();
         return 1;
     }
     if (!down) {

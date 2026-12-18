@@ -532,8 +532,62 @@ def it(r, folder):
             "glyph_alloc_fb",
             branch(0x8086D6A, 0x804B18C, True),
         )
+        img.write(
+            0x8094FCA,
+            bytes.fromhex("00bf"),
+            "Allow wireless Modeling Lamp in Multi",
+            bytes.fromhex("0dd0"),
+        )
+        img.write(
+            0x808B2D0,
+            bytes.fromhex("00bf"),
+            "Allow wireless Modeling Lamp page render in Multi",
+            bytes.fromhex("0ad0"),
+        )
+        img.write(
+            0x808B1A4,
+            bytes.fromhex("00bf"),
+            "Allow wireless Modeling Lamp UI in Multi",
+            bytes.fromhex("1fd0"),
+        )
+        img.write(
+            0x801828A,
+            bytes.fromhex("002850d0022816d0"),
+            "Do not pre-flash when M is OFF on Gr TEST",
+            bytes.fromhex("002818bf02284ed0"),
+        )
     else:
         img.write(0x809AD00, branch(0x809AD00, syms["clearR"], True), "clearR", bytes.fromhex("08f094f9"))
+        img.write(
+            0x80A949A,
+            bytes.fromhex("00bf"),
+            "Allow wireless Modeling Lamp entry in Multi",
+            bytes.fromhex("0fd0"),
+        )
+        img.write(
+            0x80A6162,
+            bytes.fromhex("00bf"),
+            "Keep wireless Modeling Lamp active in Multi",
+            bytes.fromhex("17d0"),
+        )
+        img.write(
+            0x80180EE,
+            bytes.fromhex("002850d0022816d0"),
+            "Do not pre-flash when M is OFF on Gr TEST",
+            bytes.fromhex("002818bf02284ed0"),
+        )
+        img.write(
+            0x80A6356,
+            bytes.fromhex("00bf"),
+            "Allow wireless Modeling Lamp TX in Multi",
+            bytes.fromhex("37d0"),
+        )
+        img.write(
+            0x80A88F8,
+            bytes.fromhex("00bf"),
+            "Allow wireless Modeling Lamp context in Multi",
+            bytes.fromhex("0fd0"),
+        )
     # Both original and alias fonts (including the restored RX badge) must follow their readers.
     for k, addr in [
         ("glyph_read", old["glyph_read"] if r else 0x8086A84),
@@ -807,6 +861,7 @@ def v100(m, folder):
         bitmap=c["glyph"],
         now=c["tick"] - 20,
         invalid=dict(S=0x34D10, F=0x34CA0, C=0x34BC4, N=0x343F0, O=0x341A4)[m],
+        multi_fire_orig=dict(C=0x80125E8, F=0x80133AC, N=0x8012534, O=0x80124A8, S=0x8013124)[m] - B,
     )
     defs = {k: B + a + 1 for k, a in calls.items()}
     # Only wrap the recursive child paint call in LVGL's redraw loop.
@@ -840,7 +895,7 @@ def v100(m, folder):
     back_font = B + img.data.index(cmap_pat) - 0x30
     assert img.read(back_font) == img.read(B + font)
     const["BACK_FONT"] = back_font
-    const["GR_FONT"] = dict(C=0x80BB9B8, F=0x80BB9A4, N=0x8084DB0, O=0x80BAC60, S=0x80BB934)[m]
+    const["GR_FONT"] = dict(C=0x80BB9B8, F=0x80BB9A4, N=0x80BE31C, O=0x80BAC60, S=0x80BB934)[m]
     # Locate the protocol selector row's lv_obj_set_size call and clear LV_OBJ_FLAG_SCROLLABLE (0x10).
     proto_pat = bytes.fromhex("4ff4e6714e220746")
     assert img.data.count(proto_pat) == 1
@@ -917,16 +972,22 @@ def v100(m, folder):
     # holds undersized M/A glyphs while B..9 fall through to the 29px font (0x80be31c / 0x80be2d8).
     # Copy the 29px fallback lv_font_t directly into the 33px header so every letter uses one font
     # without altering Power's separate 0x80bb91c arrow font.
-    ml_font33 = dict(C=0x80BB9B8, F=0x80BB9A4, N=0x8084DB0, O=0x80BAC60, S=0x80BB934)[m]
-    ml_fb = struct.unpack_from("<I", img.data, ml_font33 - B + 20)[0]
-    assert struct.unpack_from("<HH", img.data, ml_font33 - B + 8) == (33, 7)
-    assert struct.unpack_from("<HH", img.data, ml_fb - B + 8) == (29, 3)
-    img.write(
-        ml_font33,
-        img.data[ml_fb - B : ml_fb - B + 24],
-        "Uniform Modeling Lamp group font (29px fallback)",
-        img.data[ml_font33 - B : ml_font33 - B + 24],
-    )
+    # V100N lacks a dedicated 13-glyph overlay font (0x8084DB0 is its 33px main UI font), so skip N.
+    ml_font33 = dict(C=0x80BB9B8, F=0x80BB9A4, O=0x80BAC60, S=0x80BB934).get(m)
+    if ml_font33:
+        ml_fb = struct.unpack_from("<I", img.data, ml_font33 - B + 20)[0]
+        ml_dsc = struct.unpack_from("<I", img.data, ml_font33 - B + 16)[0]
+        ml_cmaps = struct.unpack_from("<I", img.data, ml_dsc - B + 8)[0]
+        ml_rlen = struct.unpack_from("<H", img.data, ml_cmaps - B + 4)[0]
+        assert ml_rlen <= 16, (m, hex(ml_font33), ml_rlen)
+        assert struct.unpack_from("<HH", img.data, ml_font33 - B + 8) == (33, 7)
+        assert struct.unpack_from("<HH", img.data, ml_fb - B + 8) == (29, 3)
+        img.write(
+            ml_font33,
+            img.data[ml_fb - B : ml_fb - B + 24],
+            "Uniform Modeling Lamp group font (29px fallback)",
+            img.data[ml_font33 - B : ml_font33 - B + 24],
+        )
     # Enable Preset(6), Modeling(8), and Select(10) in Multi menu while keeping Shoot(5) disabled and Link(11) panel-owned.
     menu_pat = bytes.fromhex("b8f1010f05d199f8000000f003000228")
     assert img.data.count(menu_pat) == 1
@@ -973,6 +1034,29 @@ def v100(m, folder):
         (0x80BCDA4, "zoom_read", 0x80BCE48),
     ]:
         img.write(a, branch(a, syms[k]), k, branch(a, orig))
+    # Do not trigger TTL pre-flash when local M is OFF (mode 2) on Gr TEST fire.
+    gr_tf = dict(
+        C=(0x800E53A, "002818bf022802d0", "002804d0022807d0"),
+        F=(0x800F00A, "002818bf0228e8d1", "0228ecd00028e8d1"),
+        N=(0x800E39C, "002818bf0228e4d1", "0228e8d00028e4d1"),
+        O=(0x800E59E, "002818bf0228e4d1", "0228e8d00028e4d1"),
+        S=(0x800EEB0, "002818bf0228e4d1", "0228e8d00028e4d1"),
+    )[m]
+    img.write(
+        gr_tf[0],
+        bytes.fromhex(gr_tf[2]),
+        "Do not pre-flash when M is OFF on Gr TEST",
+        bytes.fromhex(gr_tf[1]),
+    )
+    # Guard V100 Multi local fire against U(POWER)==255 (M=OFF) out-of-bounds pulse table read.
+    mf_site = dict(C=0x800E54E, F=0x800F018, N=0x800E3AA, O=0x800E5AC, S=0x800EEBE)[m]
+    mf_orig = dict(C=0x80125E8, F=0x80133AC, N=0x8012534, O=0x80124A8, S=0x8013124)[m]
+    img.write(
+        mf_site,
+        branch(mf_site, syms["multi_fire_guard"], True),
+        "Guard V100 Multi local fire when M is OFF",
+        branch(mf_site, mf_orig, True),
+    )
     img.write(
         B + c["fonts"][0][0] + 4,
         word(syms["decode"] | 1),

@@ -79,7 +79,7 @@ _Static_assert(offsetof(Wheel, origin_cap) == 72, "Wheel ABI");
 
 #define DRAWER MEM8(0x20000db4)
 static __attribute__((noinline)) int here(void) {
-    return M10 && B10 <= 1 && DRAWER && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 &&
+    return M10 && B10 <= 1 && (DRAWER || FIELD) && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 &&
            !STATE->page && !PTR(0x1000fa78) && !PTR(0x1000ffbc) && !MEM8(0x20000bdd) &&
            !MEM8(0x20000bde) && !MEM8(0x20000b86) && !MEM8(0x20000b70) && !MEM8(0x20000ab7);
 }
@@ -180,7 +180,7 @@ static void open_link(void) {
     refresh();
 }
 static __attribute__((noinline)) void closeLink(void) {
-    int to_master = here();
+    int to_master = here() && DRAWER;
     SEL = 0;
     route_test();
     if (B10 <= 1) {
@@ -548,7 +548,7 @@ int liveDraw(void *o, unsigned event, void *c) {
 #else
         if (PTR(0x1000fa78))
 #endif
-            label_font(c, (Area){168, 3, 258, 27}, M10 ? "Multi" : "Gr", M10 ? TINT : 65535,
+            label_font(c, (Area){188, 3, 278, 27}, M10 ? "Multi" : "Gr", M10 ? TINT : 65535,
                        0x806ffd0);
         if (FIELD && here())
             paint(c);

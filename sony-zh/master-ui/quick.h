@@ -301,29 +301,16 @@ static int badge_touch(int x, int y, int down) {
         Q->gy = y;
         Q->grPress = 1;
         Q->grMoved = 0;
-    } else {
-        int dx = x - Q->gx, dy = y - Q->gy, ady = magnitude(dy);
-        if (STATE->page == 0 && Q->gx < 48 && dx >= 26 && dx >= ady + 12 && dx * 2 >= ady * 3) {
-            Q->grPress = 0;
-            open_quick();
-            return 1;
-        }
-        if (magnitude(dx) > 15 || ady > 15)
-            Q->grMoved = 1;
-    }
-    // Preserve the original zoom page's edge return and vertical scroll.
-    if (STATE->page == 1 && (down || Q->grMoved)) {
+    } else if (magnitude(x - Q->gx) > 15 || magnitude(y - Q->gy) > 15)
+        Q->grMoved = 1;
+    // Preserve parent edge swipes (page 0 left-edge Quick Flash, page 1 zoom return) and vertical scroll.
+    if (down || Q->grMoved) {
         if (!down)
             Q->grPress = 0;
         return 0;
     }
-    if (!down) {
-        Q->grPress = 0;
-        if (!Q->grMoved) {
-            if (STATE->page == 1)
-                STATE->pressed = STATE->lock = 0;
-            open_quick();
-        }
-    }
+    Q->grPress = 0;
+    STATE->pressed = STATE->lock = 0;
+    open_quick();
     return 1;
 }

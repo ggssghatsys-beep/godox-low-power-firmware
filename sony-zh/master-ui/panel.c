@@ -32,6 +32,12 @@ typedef struct {
 _Static_assert(offsetof(Panel, down) == 84 && offsetof(Panel, flags) == 100 &&
                    offsetof(Panel, selected) == 104 && 0xfc38 + 420 <= 0xfe14,
                "CCM reserve");
+extern void multi_fire_orig(void);
+void multi_fire_guard(void) {
+    if (U(POWER) == 255)
+        return;
+    multi_fire_orig();
+}
 extern void tx_native(int, unsigned, unsigned), delay(unsigned), legacy_poll(unsigned),
     invalid(unsigned);
 extern unsigned legacy_gate(void), get_mask(void), set_mask(unsigned), now(void);
@@ -335,6 +341,32 @@ static __attribute__((noinline)) void gr_place_rows(unsigned l) {
         move_children_by(row, 0, dy, 0);
     }
 }
+static __attribute__((noinline)) void gr_reset_rows(unsigned l) {
+    unsigned attr = l ? WORD(l + 8) : 0;
+    if (!attr)
+        return;
+    int n = 16 + SHIFT;
+    if (WORD(attr + 4) != (unsigned)n)
+        return;
+    int pos = *(volatile int16_t *)(attr + 18);
+    unsigned *rows = (unsigned *)WORD(attr);
+    if (!rows)
+        return;
+    for (int i = 0; i < n; i++) {
+        unsigned row = rows[i];
+        if (!row)
+            continue;
+        int target_y1 = 42 + pos + i * 86;
+        volatile int16_t *y1_p = (volatile int16_t *)(row + 22);
+        volatile int16_t *y2_p = (volatile int16_t *)(row + 26);
+        int dy = target_y1 - *y1_p;
+        if (!dy)
+            continue;
+        *y1_p += dy;
+        *y2_p += dy;
+        move_children_by(row, 0, dy, 0);
+    }
+}
 static __attribute__((noinline)) void sync_ring(int recenter) {
     unsigned l = WORD(GR_LIST);
     if (!l || WORD(l + 4) != WORD(SCREEN + 0x68) || !WORD(l + 8))
@@ -343,6 +375,7 @@ static __attribute__((noinline)) void sync_ring(int recenter) {
     volatile int16_t *sy_p = (volatile int16_t *)(WORD(l + 8) + 18);
     int sy = *sy_p;
     if (TRAVEL->ring_init != 1) {
+        gr_reset_rows(l);
         scroll_by(l, 0, mid - sy, 0);
         TRAVEL->last_sy = *sy_p;
         TRAVEL->ring_init = 1;
@@ -429,6 +462,7 @@ static void back(void) {
         route_test();
         if (TRAVEL->ring_init)
             TRAVEL->ring_init = 2;
+        TRAVEL->slide_anim = 0;
         TRAVEL->clip_top = 0;
     }
     S->page = S->field = 0;
@@ -468,14 +502,18 @@ extern void native_child_draw(void *, unsigned);
 void multi_child_draw(void *ctx, unsigned obj) {
     unsigned root = WORD(SCREEN + 0x68);
     if (obj && root && WORD(obj + 4) == root) {
-        if (obj == WORD(GR_LIST) && !multi() && S->page != LINK && TRAVEL->ring_init) {
-            int sy = WORD(obj + 8) ? *(volatile int16_t *)(WORD(obj + 8) + 18) : 0;
-            if (sy)
-                scroll_by(obj, 0, -sy, 0);
-            TRAVEL->ring_init = 0;
+        if (obj == WORD(GR_LIST) && !multi() && S->page != LINK) {
+            if (TRAVEL->ring_init) {
+                int sy = WORD(obj + 8) ? *(volatile int16_t *)(WORD(obj + 8) + 18) : 0;
+                if (sy)
+                    scroll_by(obj, 0, -sy, 0);
+                TRAVEL->ring_init = 0;
+            }
+            if (in_zoom())
+                gr_reset_rows(obj);
         }
         if (multi() && !in_zoom() && !U(SCREEN + 2) && master() && drawer_y() < 0 &&
-            (obj == WORD(GR_LIST) || obj == child(root, 14) || obj == child(root, 16) ||
+            (obj == WORD(GR_LIST) || obj == child(root, 14) ||
              obj == child(root, 17) || obj == child(root, 19)))
             return;
     }
@@ -522,10 +560,12 @@ static __attribute__((noinline)) void enter_zoom(void) {
     S->field = S->page = S->key = 0;
     S->zoom_owned = 1;
     int selected = ordinal(S->sel);
+    gr_reset_rows(list);
     switch_zoom(root, 1);
     TRAVEL->ring_init = 0;
     TRAVEL->slide_anim = 3;
     int ztop = clamp(selected > 2 ? selected - 2 : 0, 0, 13 + SHIFT);
+    scroll_by(list, 0, -86 * ztop - *(volatile int16_t *)(spec + 18), 0);
     unsigned row = child(list, selected);
     if (row)
         focus_row(row);
@@ -707,7 +747,7 @@ typedef struct {
 extern unsigned old_read(unsigned, Data *);
 unsigned read_input(unsigned device, Data *d) {
     unsigned result = old_read(device, d);
-    if (TRAVEL->slide_anim && master() && multi() && !U(SCREEN + 2)) {
+    if (TRAVEL->slide_anim && S->page != LINK && master() && multi() && !U(SCREEN + 2)) {
         unsigned r = WORD(SCREEN + 0x68);
         if (r) invalid(r);
     }
@@ -895,8 +935,11 @@ unsigned read_input(unsigned device, Data *d) {
             if (master() && !in_zoom() && closed() && l && WORD(l + 4) == WORD(SCREEN + 0x68))
                 gr_place_rows(l);
         }
-        else if (U(SCREEN + 7) != 1)
+        else if (U(SCREEN + 7) != 1) {
             back();
+            TRAVEL->ring_init = 0;
+            TRAVEL->slide_anim = 0;
+        }
         return result;
     }
     init();
@@ -927,7 +970,7 @@ unsigned read_input(unsigned device, Data *d) {
         d->diff = d->down = 0;
     } else if (device == WORD(GROUP - 12)) {
         if (!S->owner && d->down)
-            S->owner = !g && S->page != LINK && (d->y < 10 || (!S->page && d->x < 13)) ? 2 : 1;
+            S->owner = !g && S->page != LINK && (d->y < 10 || (!S->page && d->x < 13 && d->y < 302)) ? 2 : 1;
         if (S->owner == 1) {
             int x = clamp(d->x, 0, 479), y = clamp(d->y, 0, 359);
             // Restore the row immediately after LVGL chose the scroll parent.
@@ -1360,17 +1403,19 @@ static __attribute__((noinline)) void return_button(void) {
     cn(240, 331, 4, 2, 26, hi ? ORANGE : WHITE);
 }
 static void footer(void) {
-    const int top = 304, h = 56, cy = top + h / 2, zoom_width = 156;
+    const int top = 304, h = 55, cy = top + h / 2;
     int hx = S->down && !S->drag && S->y >= 302 ? S->x : -1;
-    rect(0, top, zoom_width, h, FILL);
+    if (!S->page && (unsigned)hx < 160) {
+        rect(0, top, 158, 3, ORANGE);
+        rect(0, top + h - 3, 158, 3, ORANGE);
+        rect(0, top, 3, h, ORANGE);
+        rect(155, top, 3, h, ORANGE);
+    }
     rect(162, top, 318, h, FILL);
     Pulse r = get_row(S->sel);
     int on = enabled(S->sel);
     int lo = S->field == 4 ? !r.z : S->field ? (!on || r.p >= 100) : 0;
     int hi = S->field == 4 ? r.z >= 9 : S->field ? (!on || r.p <= 20) : 0;
-    cn(28, 317, 10, 2, 18, DIM);
-    int fz = r.z ? r.z : (S->head ? S->head : 0);
-    zoom(zoom_width / 2 + 6, 342, fz, S->field == 4 || (unsigned)hx < 160 ? ORANGE : GREY);
     rect(185, cy - 2, 26, 4, lo ? DIM : (unsigned)(hx - 160) < 106 ? ORANGE : WHITE);
     rect(311, cy - 10, 20, 20, (unsigned)(hx - 266) < 108 ? ORANGE : WHITE);
     unsigned pc = hi ? DIM : hx >= 374 ? ORANGE : WHITE;
@@ -1680,7 +1725,7 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
             }
         }
     }
-    if (TRAVEL->slide_anim && master() && multi() && !U(SCREEN + 2) && drawer_y() < 0) {
+    if (TRAVEL->slide_anim && S->page != LINK && master() && multi() && !U(SCREEN + 2) && drawer_y() < 0) {
         static const uint8_t step_px[4] = {0, 0, 24, 72};
         int sa = TRAVEL->slide_anim;
         int mag = sa < 0 ? -sa : sa;
