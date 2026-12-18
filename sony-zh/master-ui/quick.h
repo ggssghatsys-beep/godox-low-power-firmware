@@ -131,6 +131,7 @@ static void gr_layout(int reset) {
     if (!reset && Q->root == root)
         return;
     Q->root = root;
+    attr[24] &= ~3u; // LV_SCROLLBAR_MODE_OFF on Gr master list
     void **rows = *(void ***)attr;
     unsigned mask = visible_mask();
     for (unsigned i = 0; i < 16 + B10; i++) {
@@ -144,8 +145,9 @@ static void gr_layout(int reset) {
     if (reset || Q->hidden) {
         if (Q->hidden)
             mute_hidden();
-        *(int16_t *)(attr + 18) = -ringHeight();
-        placeRows(root, ringHeight());
+        int span = ringHeight();
+        *(int16_t *)(attr + 18) = -span;
+        placeRows(root, span);
         if (mask) {
             unsigned first = first_group(mask);
             if (STATE->page == 1 && (mask & ~1u))
@@ -241,6 +243,7 @@ static void pick_group(int i) {
             } else
                 W->panel = W->focus = 0;
             gr_layout(1);
+            return;
         }
     } else if (i == ALL_GROUPS)
         Q->draft = Q->draft == available() ? 0 : available();
@@ -298,8 +301,16 @@ static int badge_touch(int x, int y, int down) {
         Q->gy = y;
         Q->grPress = 1;
         Q->grMoved = 0;
-    } else if (magnitude(x - Q->gx) > 15 || magnitude(y - Q->gy) > 15)
-        Q->grMoved = 1;
+    } else {
+        int dx = x - Q->gx, dy = y - Q->gy, ady = magnitude(dy);
+        if (STATE->page == 0 && Q->gx < 48 && dx >= 26 && dx >= ady + 12 && dx * 2 >= ady * 3) {
+            Q->grPress = 0;
+            open_quick();
+            return 1;
+        }
+        if (magnitude(dx) > 15 || ady > 15)
+            Q->grMoved = 1;
+    }
     // Preserve the original zoom page's edge return and vertical scroll.
     if (STATE->page == 1 && (down || Q->grMoved)) {
         if (!down)

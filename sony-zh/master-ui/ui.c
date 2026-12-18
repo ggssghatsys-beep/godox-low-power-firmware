@@ -46,22 +46,35 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
         original(ctx, &badge, r, t, hint);
         return;
     }
+    int en = -1;
     if (t && s->font && *t >= 'A' && *t < 0xf0 && t[1]) {
         // All compact TTL, M and Multi header buttons. Use the original English label in the drawer.
-        if (r->x2 - r->x == 48 && r->y == 3 && t[0] == 'S' && t[1] == 't' && t[2] == 'e' &&
-            t[3] == 'p' && !t[4]) {
+        if (t[0] == 'S' && t[1] == 't' && t[2] == 'e' && t[3] == 'p' && !t[4]) {
             Style title = *s;
-            // The stock Multi subset lacks e and p. Use the matching full face for those.
-            const uint32_t *multi = (const uint32_t *)(IS_R ? 0x806afb4 : 0x806b22c);
-            uint32_t step[7] = {multi[0], multi[1], multi[2], multi[3], multi[4],
-                                IS_R ? 0x806a9d0 : 0x806ac48, 0};
-            title.font = step;
-            Rect header = *r;
-            header.y = 5;
-            original(ctx, &title, &header, t, 0);
+            if (r->x2 - r->x == 48 && r->y == 3) {
+                // The stock Multi subset lacks e and p. Use the matching full face for those.
+                const uint32_t *multi = (const uint32_t *)(IS_R ? 0x806afb4 : 0x806b22c);
+                uint32_t step[7] = {multi[0], multi[1], multi[2], multi[3], multi[4],
+                                    IS_R ? 0x806a9d0 : 0x806ac48, 0};
+                title.font = step;
+                Rect header = *r;
+                header.y = 5;
+                original(ctx, &title, &header, t, 0);
+                return;
+            }
+            title.font = (const void *)(IS_R ? 0x8077c84 : 0x8078024);
+            title.align = 2;
+            Rect box = *r;
+            int dy = (30 - (r->y2 - r->y + 1)) / 2;
+            box.y -= dy;
+            box.y2 = box.y + 30;
+            original(ctx, &title, &box, t, 0);
+            box.x++;
+            box.x2++;
+            original(ctx, &title, &box, t, 0);
             return;
         }
-        int en = RD(0x2000152c + 0x44 * IS_R + RD(0x200000d8)) == 1;
+        en = RD(0x2000152c + 0x44 * IS_R + RD(0x200000d8)) == 1;
         const uint8_t *p = words;
         while (*p) {
             const uint8_t *a = p, *b = t;
@@ -102,7 +115,8 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
             p = a;
         }
     }
-    if (t && s->font && RD(0x2000152c + 0x44 * IS_R + RD(0x200000d8)) == 1 &&
+    if (t && s->font &&
+        (en < 0 ? RD(0x2000152c + 0x44 * IS_R + RD(0x200000d8)) == 1 : en) &&
         (((uintptr_t)(*(const void *const *)s->font) & ~1u) == ((uintptr_t)metric & ~1u))) {
         Style z = *s;
         z.font = (const void *)(IS_R ? 0x806fd58 : 0x806ffd0);

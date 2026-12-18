@@ -88,6 +88,8 @@ static __attribute__((noinline)) void change10(int d, int toggle) {
     Pulse *p = W->p + s;
     if (!(visible_mask() >> s & 1))
         return;
+    int old_s = s, old_p = p->power, old_n = p->count, old_h = p->hz;
+    int old_z = s ? (int)zoom_choice(s - 1) : 0;
     if (toggle)
         p->power ^= 128;
     else if (!f) {
@@ -103,6 +105,9 @@ static __attribute__((noinline)) void change10(int d, int toggle) {
         STATE->zoom[s - 1] = bound(zoom_choice(s - 1) + d, 0, 9);
         STATE->managed |= 1u << (s - 1);
     }
+    if (W->sel == old_s && p->power == old_p && p->count == old_n && p->hz == old_h &&
+        (!s || (int)zoom_choice(s - 1) == old_z))
+        return;
     if (toggle || f) {
         limit10(p);
         mirror10();
@@ -221,12 +226,12 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
                    z && !s ? 0x8c71 : 65535, z ? 0x80747a8 : 0x8078024);
     }
     if (f == 2 || f == 3) {
-        int mid = f == 2 ? 108 : 143;
-        if (f == 2 && p->hz >= 10)
-            mid -= 6;
-        if (f == 3 && p->count >= 10)
-            mid += 6;
-        fill(c, (Area){mid - 10, 66, mid + 10, 68}, ACC10, 1);
+        int nc = p->count >= 100 ? 3 : p->count >= 10 ? 2 : 1;
+        int nh = p->hz >= 100 ? 3 : p->hz >= 10 ? 2 : 1;
+        int x0 = 62 + (153 - (16 * (nc + nh) + 49)) / 2;
+        int ul = f == 2 ? x0 : x0 + 16 * nc + 8;
+        int ur = ul + 16 * (f == 2 ? nc : nh) - 1;
+        fill(c, (Area){ul, 66, ur, 68}, ACC10, 1);
     }
     if (p->power & 128) {
         native_power_off(c);

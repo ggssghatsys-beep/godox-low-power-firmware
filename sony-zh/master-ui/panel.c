@@ -60,7 +60,7 @@ static __attribute__((noinline)) int drawer_y(void) {
 static __attribute__((noinline)) int closed(void) { return drawer_y() == -360; }
 static __attribute__((noinline)) int visible(void) { return master() && multi() && closed(); }
 extern void navigate(int, int), event_send(unsigned, int, unsigned),
-    scroll_by(unsigned, int, int, int);
+    scroll_by(unsigned, int, int, int), move_children_by(unsigned, int, int, int);
 // Gr owns the scroll position and inertia. A..9 retain the sixteen radio bits.
 #define LOCAL 16
 #define THIRD U(0x2000005a)
@@ -300,6 +300,41 @@ unsigned gate(void) {
     drain(16);
     return eligible() && id == ident() && !S->lock && !S->mode && !S->dirty;
 }
+// Zero-heap circular roller matching iT32's placeRows() geometry.
+static __attribute__((noinline)) void gr_place_rows(unsigned l) {
+    unsigned attr = l ? WORD(l + 8) : 0;
+    if (!attr)
+        return;
+    int n = 16 + SHIFT, span = n * 86;
+    if (WORD(attr + 4) != (unsigned)n)
+        return;
+    int pos = *(volatile int16_t *)(attr + 18);
+    unsigned *rows = (unsigned *)WORD(attr);
+    if (!rows || !rows[0])
+        return;
+    int off0 = (pos + 85) % span;
+    if (off0 < 0)
+        off0 += span;
+    if (*(volatile int16_t *)(rows[0] + 22) == 42 + off0 - 85)
+        return;
+    for (int i = 0; i < n; i++) {
+        unsigned row = rows[i];
+        if (!row)
+            continue;
+        int off = (pos + i * 86 + 85) % span;
+        if (off < 0)
+            off += span;
+        int target_y1 = 42 + off - 85;
+        volatile int16_t *y1_p = (volatile int16_t *)(row + 22);
+        volatile int16_t *y2_p = (volatile int16_t *)(row + 26);
+        int dy = target_y1 - *y1_p;
+        if (!dy)
+            continue;
+        *y1_p += dy;
+        *y2_p += dy;
+        move_children_by(row, 0, dy, 0);
+    }
+}
 static __attribute__((noinline)) void sync_ring(int recenter) {
     unsigned l = WORD(GR_LIST);
     if (!l || WORD(l + 4) != WORD(SCREEN + 0x68) || !WORD(l + 8))
@@ -322,7 +357,9 @@ static __attribute__((noinline)) void sync_ring(int recenter) {
         S->offset = pos % 86;
         TRAVEL->last_sy = sy;
     }
-    if (recenter && (sy > -2 * 86 || sy < -(n - 5) * 86)) {
+    // Only recenter near the actual outer edge (within 0.5 row) so LVGL scroll-throw
+    // keeps full silky momentum across the ring instead of snapping mid-flick.
+    if (recenter && (sy > -43 || sy < -(n - 4) * 86 + 43)) {
         scroll_by(l, 0, mid - sy, 0);
         TRAVEL->last_sy = *sy_p;
     }
@@ -489,7 +526,6 @@ static __attribute__((noinline)) void enter_zoom(void) {
     TRAVEL->ring_init = 0;
     TRAVEL->slide_anim = 3;
     int ztop = clamp(selected > 2 ? selected - 2 : 0, 0, 13 + SHIFT);
-    scroll_by(list, 0, -86 * ztop - *(volatile int16_t *)(spec + 18), 0);
     unsigned row = child(list, selected);
     if (row)
         focus_row(row);
@@ -853,8 +889,12 @@ unsigned read_input(unsigned device, Data *d) {
         if ((device == WORD(GROUP - 12) && !d->down) || multi())
             S->owner = 0;
         S->down = S->key = 0;
-        if (!multi())
+        if (!multi()) {
             abandon();
+            unsigned l = WORD(GR_LIST);
+            if (master() && !in_zoom() && closed() && l && WORD(l + 4) == WORD(SCREEN + 0x68))
+                gr_place_rows(l);
+        }
         else if (U(SCREEN + 7) != 1)
             back();
         return result;
@@ -893,10 +933,10 @@ unsigned read_input(unsigned device, Data *d) {
             // Restore the row immediately after LVGL chose the scroll parent.
             restore_row();
             int first = !S->down;
-            if (!S->page)
-                sync_ring(0);
             int body = !S->page && (S->drag == 1 && !first ||
                                     ((first ? y : S->y) >= 42 && (first ? y : S->y) < 296));
+            if (!S->page)
+                sync_ring(body && d->down && first);
 
             int prev_field = S->field, prev_page = S->page, prev_sel = S->sel;
             int prev_pane = S->page == LINK ? E->pane : 0;
@@ -915,7 +955,6 @@ unsigned read_input(unsigned device, Data *d) {
                       (S->field && prev_d != E->delta[E->scope][S->field - 1])));
             if (body && d->down && (first || !S->drag || S->drag == 1)) {
                 unsigned list = WORD(GR_LIST);
-                sync_ring(first);
                 // x=34 is inside the badge column (<46) and >=32 so it never arms
                 // the parent left-edge swipe-to-menu detector at 0x808458a.
                 d->x = 34;
@@ -1115,12 +1154,10 @@ static __attribute__((noinline)) int glyph(int x, int y, char ch, int sz, int c)
             : ch == '-'                         ? 4
             : ch == '+'                         ? 3
                                                 : 1;
-    // 4: 56px denominator. 6: the native numerator and slash. 7: Gr-height (29px) vertical badge.
-    int scale = sz == 4 ? 56 : sz == 7 ? 87 : sz == 2 && (ch == 'O' || ch == 'F') ? 65 : 60;
+    // 4: 56px denominator. 6: the native numerator and slash.
+    int scale = sz == 4 ? 56 : sz == 2 && (ch == 'O' || ch == 'F') ? 65 : 60;
     if (sz == 4)
         sz = 3;
-    else if (sz == 7)
-        sz = 1;
     const Glyph *g = (const Glyph *)(sz == 6   ? FRACTION
                                      : sz == 3 ? BIG
                                      : sz == 2 ? LARGE
@@ -1240,6 +1277,59 @@ static __attribute__((noinline)) void zoom(int x, int y, int z, int col) {
         center(x, y, t, 0, col);
     }
 }
+typedef struct {
+    const void *resolved_font;
+    uint16_t adv_w, box_w, box_h;
+    int16_t ofs_x, ofs_y;
+    uint8_t bpp, is_placeholder;
+} LvGlyphDsc;
+// Directly reuse V100's native Gr vertical group badge font (lv_font_t GR_FONT, 29px).
+static __attribute__((noinline)) void gr_badge(int cx, int y_mid, int i, int c) {
+    char ch = "ABCDEF0123456789M"[i];
+    const uint32_t *f = (const uint32_t *)GR_FONT;
+    int (*get_dsc)(const void *, void *, unsigned, unsigned) = (void *)f[0];
+    const uint8_t *(*get_bmp)(const void *, unsigned) = (void *)f[1];
+    LvGlyphDsc d = {0};
+    const uint32_t *rf = f;
+    int ok = 0;
+    while (rf) {
+        get_dsc = (void *)rf[0];
+        if (get_dsc(rf, &d, (unsigned)ch, 0) && d.box_w && d.box_h) {
+            ok = 1;
+            break;
+        }
+        rf = (const uint32_t *)rf[5];
+    }
+    if (!ok)
+        return;
+    get_bmp = (void *)rf[1];
+    const uint8_t *p = get_bmp(rf, (unsigned)ch);
+    if (!p)
+        return;
+    int w = d.box_w, h = d.box_h;
+    int x = cx - w / 2, y = y_mid - h / 2;
+    int ct = S->page == LINK ? 0 : TRAVEL->clip_top;
+    int lo = S->clip ? (ct > 42 ? ct : 42) : ct, hi = S->clip ? 296 : 360;
+    int start = clamp(lo - y, 0, h), end = clamp(hi - y, 0, h);
+    if (start >= end || x < 0 || x + w > 480)
+        return;
+    uint16_t *dst = S->lcd + (y + start) * 480 + x;
+    int bpp = d.bpp;
+    for (int j = start; j < end; j++, dst += 480) {
+        for (int k = 0; k < w; k++) {
+            int bit = (j * w + k) * bpp;
+            int v = (p[bit >> 3] >> (8 - bpp - (bit & 7))) & ((1 << bpp) - 1);
+            if (bpp == 2)
+                v *= 5;
+            else if (bpp == 1)
+                v *= 15;
+            if (v == 15)
+                dst[k] = c;
+            else if (v)
+                dst[k] = blend565(dst[k], c, v);
+        }
+    }
+}
 static __attribute__((noinline)) void badge_sz(int x, int y, int i, int sz, int c) {
     char t[2] = {"ABCDEF0123456789M"[i], 0};
     center(x, y, t, sz, c);
@@ -1342,7 +1432,7 @@ static void list(void) {
         rect(2, y + 2, 44, 78, TILE);
         rect(46, y + 2, 322, 78, FILL);
         rect(372, y + 2, 108, 78, FILL);
-        badge_sz(24, y + 36, i, 7, WHITE);
+        gr_badge(24, y + 36, i, WHITE);
         rect(18, y + 62, 14, 4, bcol[i]);
         if (on) {
             rect(65, y + 38, 26, 6, WHITE);
@@ -1508,12 +1598,18 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
             title();
             unsigned l = WORD(GR_LIST);
             if (l && WORD(l + 4) == WORD(SCREEN + 0x68) && WORD(l + 8)) {
-                int scroll = *(volatile int16_t *)(WORD(l + 8) + 18);
-                for (int i = 0; i < 16 + SHIFT; i++) {
-                    unsigned mode_addr =
-                        i < 5 + SHIFT ? CTRL + 1 + i : 0x1000ff88u + i - (5 + SHIFT);
-                    if (U(mode_addr) < 2)
-                        bright_badge(42 + scroll + 86 * i);
+                gr_place_rows(l);
+                unsigned *rows = (unsigned *)WORD(WORD(l + 8));
+                if (rows) {
+                    for (int i = 0; i < 16 + SHIFT; i++) {
+                        unsigned mode_addr =
+                            i < 5 + SHIFT ? CTRL + 1 + i : 0x1000ff88u + i - (5 + SHIFT);
+                        if (rows[i] && U(mode_addr) < 2) {
+                            int ry = *(volatile int16_t *)(rows[i] + 22);
+                            if (ry > -86 && ry < 302)
+                                bright_badge(ry);
+                        }
+                    }
                 }
             }
         }
@@ -1538,8 +1634,11 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
             unsigned list_obj = WORD(GR_LIST);
             if (list_obj && WORD(list_obj + 8)) {
                 int scroll = *(volatile int16_t *)(WORD(list_obj + 8) + 18);
-                for (int i = 0; i < 16 + SHIFT; i++)
-                    bright_badge(42 + scroll + 86 * i);
+                for (int i = 0; i < 16 + SHIFT; i++) {
+                    int y = 42 + scroll + 86 * i;
+                    if (y > -86 && y < 302)
+                        bright_badge(y);
+                }
             }
             return_button();
             TRAVEL->clip_top = 0;
@@ -1587,24 +1686,25 @@ void display(void *driver, const int16_t *a, uint16_t *p, Flush flush) {
         int mag = sa < 0 ? -sa : sa;
         if (mag > 3) mag = 3;
         int sh = step_px[mag];
+        int sh2 = sh >> 1;
         if (sa > 0) {
-            if (sh) {
+            if (sh2) {
                 for (int y = 42; y < 302; y++) {
-                    uint16_t *row = p + y * 480;
-                    for (int x = 479; x >= sh; x--)
-                        row[x] = row[x - sh];
-                    for (int x = 0; x < sh; x++)
+                    uint32_t *row = (uint32_t *)(p + y * 480);
+                    for (int x = 239; x >= sh2; x--)
+                        row[x] = row[x - sh2];
+                    for (int x = 0; x < sh2; x++)
                         row[x] = 0;
                 }
             }
             TRAVEL->slide_anim = sa - 1;
         } else {
-            if (sh) {
+            if (sh2) {
                 for (int y = 42; y < 302; y++) {
-                    uint16_t *row = p + y * 480;
-                    for (int x = 0; x < 480 - sh; x++)
-                        row[x] = row[x + sh];
-                    for (int x = 480 - sh; x < 480; x++)
+                    uint32_t *row = (uint32_t *)(p + y * 480);
+                    for (int x = 0; x < 240 - sh2; x++)
+                        row[x] = row[x + sh2];
+                    for (int x = 240 - sh2; x < 240; x++)
                         row[x] = 0;
                 }
             }

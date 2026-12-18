@@ -581,26 +581,7 @@ def it(r, folder):
         "multi_set_next",
         bytes.fromhex("1abf042030703270"),
     )
-    img.write(
-        0x80A0846,
-        bytes.fromhex("5120"),
-        "Drawer bottom Step/All-Shoot height +50% (54->81)",
-        bytes.fromhex("3620"),
-    )
-    if r:
-        img.write(
-            0x809A5F6,
-            bytes.fromhex("5120"),
-            "iT32R drawer bottom Step/All-Shoot height +50% (54->81)",
-            bytes.fromhex("3620"),
-        )
-    else:
-        img.write(
-            0x808DCCC,
-            bytes.fromhex("4ff05103"),
-            "iT32 role 0 drawer bottom Step/All-Shoot height +50% (54->81)",
-            bytes.fromhex("4ff03603"),
-        )
+
     img.write(
         step,
         branch(step, syms["pulse_step"]),
@@ -812,6 +793,8 @@ def v100(m, folder):
         event_send=0x2D718 + dict(S=0x920, C=0x7D0, N=0, F=0x8B0, O=-0x24C)[m],
         scroll_by=dict(C=0x3DD44, N=0x3D570, S=0x3DE90, F=0x3DE20, O=0x3D324)[m]
         - 0x8000,
+        move_children_by=dict(C=0x3CDD0, N=0x3C5FC, S=0x3CF1C, F=0x3CEAC, O=0x3C3B0)[m]
+        - 0x8000,
         child=c["child"],
         legacy_init=c["init"],
         tx_tail=c["send"] + 4,
@@ -857,6 +840,7 @@ def v100(m, folder):
     back_font = B + img.data.index(cmap_pat) - 0x30
     assert img.read(back_font) == img.read(B + font)
     const["BACK_FONT"] = back_font
+    const["GR_FONT"] = dict(C=0x80BB9B8, F=0x80BB9A4, N=0x8084DB0, O=0x80BAC60, S=0x80BB934)[m]
     # Locate the protocol selector row's lv_obj_set_size call and clear LV_OBJ_FLAG_SCROLLABLE (0x10).
     proto_pat = bytes.fromhex("4ff4e6714e220746")
     assert img.data.count(proto_pat) == 1

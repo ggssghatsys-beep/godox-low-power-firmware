@@ -197,8 +197,10 @@ static int wheel_touch(void *data, int x, int y, int down) {
         } else if (ax >= ay + 4 && W->x >= 48 && W->y >= 76) {
             W->moved = 2;
             W->focus = 1;
-            refresh();
-        } else
+            refresh_area(62, 76, 319, 132);
+        } else if (W->x < 48 && dx > 0 && ax >= ay + 4)
+            W->moved = 5;
+        else
             W->moved = 4;
     }
     if (W->moved == 1 && ay >= 28) {
@@ -207,6 +209,10 @@ static int wheel_touch(void *data, int x, int y, int down) {
     }
     if (W->moved == 2)
         power_drag(x);
+    if (W->moved == 5 && edge_ok(dx, dy)) {
+        open_quick();
+        return 1;
+    }
     if (!down) {
         W->press = 0;
         if (W->moved == 3 && edge_ok(-dx, dy))
