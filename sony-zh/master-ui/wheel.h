@@ -44,9 +44,14 @@ static __attribute__((noinline)) void start10(void) {
             p->hz = bound(MEM8(0x20000ae2), 1, 100);
             limit10(p);
         }
-        W->sel = 1;
+        W->sel = HIDDEN->multi_last_sel < 17 ? HIDDEN->multi_last_sel : 1;
         W->ready = 1;
-        W->dirty = 0xffff;
+        // multi_rf schedules the initial sync only in single-shooter mode.
+        W->dirty = 0;
+    }
+    if (HIDDEN->cold) {
+        load_parameters();
+        mute_hidden();
     }
     if (Q->hidden) {
         for (int i = 0; i < 17; i++)
@@ -93,7 +98,7 @@ static __attribute__((noinline)) void change10(int d, int toggle) {
     if (toggle)
         p->power ^= 128;
     else if (!f) {
-        W->sel = next_group(s, bound(d, -16, 16), visible_mask());
+        HIDDEN->multi_last_sel = W->sel = next_group(s, bound(d, -16, 16), visible_mask());
     } else if (f == 1)
         p->power =
             raw12(bound(units12(p->power & 127) - d, units12(20), units12(100)));
@@ -252,7 +257,7 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
         text10(c, left + width + 2, 102, 39, suffix, col, 0x80651ac);
     }
     int hi = W->press && !W->moved && W->y >= 76 && W->y < 132;
-    unsigned mc = raw >= 100 ? 0x6b4d : hi && W->x >= 48 && W->x < 114 ? ACC10 : 65535;
+    unsigned mc = raw >= 100 ? 0x6b4d : hi && W->x >= 56 && W->x < 114 ? ACC10 : 65535;
     unsigned pc = raw <= 20 ? 0x6b4d : hi && W->x >= 269 ? ACC10 : 65535;
     text10(c, 64, 89, 43, "-", mc, 0x8078024);
     text10(c, 275, 89, 43, "+", pc, 0x8078024);
@@ -326,11 +331,16 @@ void multi_restore(void) {
         return;
     if (!Q->quick)
         W->panel = W->key = W->press = W->focus = 0;
-    if (!EX10(9) || !tx10())
+    if (EX10(9) != 1 || !tx10())
         return;
-    EX10(7) = EX10(9) = 0;
-    if (shoot_all10())
+    EX10(7) = 0;
+    // A periodic restore may precede the OEM return sync. Leave its
+    // one-shot marker for full_sync, independent of the UI refresh order.
+    if (shoot_all10()) {
+        EX10(9) = 2;
         return;
+    }
+    EX10(9) = 0;
     if (EX10(5) != MEM8(0x20000829) || EX10(6) != MEM8(0x2000082b) || EX10(8) != B10)
         return;
     for (unsigned i = 4; i < 16; i++) {
@@ -344,5 +354,24 @@ void multi_restore(void) {
             return;
         SEND10(addr, 0xbc, mode == 1 && power <= 100 ? power : 255);
         WAIT10(200);
+    }
+}
+
+// The OEM full-sync tail broadcasts B3 even after the per-group sender
+// returns. Bypass that tail only for All-Shoot Multi and its return to Gr.
+extern void native_full_sync(void);
+void full_sync(void) {
+    if (MEM8(0x20000828) != 3) return;
+    if (shoot_all10() && (M10 || EX10(9))) {
+        if (M10)
+            multi_rf(1);
+        else {
+            multi_restore();
+            EX10(9) = 0;
+        }
+    } else {
+        if (!M10 && EX10(9) == 2)
+            EX10(9) = 0;
+        native_full_sync();
     }
 }

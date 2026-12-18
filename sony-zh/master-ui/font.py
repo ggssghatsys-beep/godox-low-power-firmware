@@ -1,24 +1,21 @@
 import sys
+from io import StringIO
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from subset import glyph
 
-with Path(__file__).with_name("subset.hex").open("w") as f:
+# Retain the shipped small bitmap faces verbatim. They use different
+# bearings from a fresh rasterization of the upstream font.
+output = Path(__file__).with_name("subset.hex")
+small = dict(line.split(":") for line in output.read_text().splitlines())
+with StringIO() as f:
     for j, row in enumerate(
         (Path(__file__).resolve().parent.parent / "subset.hex").read_text().splitlines()
     ):
         key = row.split(":")[0]
-        size = (
-            26
-            if chr(int(key, 16)) in "选组应用清空位功率次数频焦距返回保存删除取消确认造型灯已当前覆盖完成失败出错"
-            else 30
-            if j < 8
-            else 22
-            if j < 43
-            else 20
-        )
-        f.write(key + ":" + glyph(chr(int(key, 16)), size) + "\n")
+        bits = glyph(chr(int(key, 16)), 30) if j < 8 else small[key]
+        f.write(key + ":" + bits + "\n")
 
     from PIL import Image, ImageDraw, ImageFont
 
@@ -36,3 +33,8 @@ with Path(__file__).with_name("subset.hex").open("w") as f:
             for y in range(24)
         )
         f.write(f"{ord(c):04X}:" + int(bits, 2).to_bytes(72, "big").hex() + "\n")
+
+    # Dedicated drawer glyphs retain the smaller preset and modeling faces.
+    for code, c in enumerate("选灯", 0xE100):
+        f.write(f"{code:04X}:" + glyph(c, 30) + "\n")
+    output.write_text(f.getvalue())

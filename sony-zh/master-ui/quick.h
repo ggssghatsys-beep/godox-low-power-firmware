@@ -13,6 +13,20 @@ typedef struct {
 _Static_assert(__builtin_offsetof(Quick, directRx) == 4, "Direct EV state");
 #define Q ((Quick *)0x1000f530)
 _Static_assert(sizeof(Quick) <= 32, "selection state");
+// Heap ends below this block. Quick, LinkEdits, Wheel and glyph scratch
+// start at f530, f550, f5a0 and f600 respectively after relocation.
+typedef struct {
+    uint32_t gr_saved_mode;
+    // Keep the pre-hide focus until the user moves off the fallback row.
+    uint8_t mode16, gr_top, fallback, held_card;
+    uint32_t multi_saved_on;
+    uint8_t gr_last_focus, multi_last_sel, cold, latch;
+} Hidden;
+#define HIDDEN ((Hidden *)0x1000f520)
+_Static_assert(sizeof(Hidden) == 16, "CCM shadow");
+static void start10(void);
+static void open_pick(void);
+static void *drawer_focus(void);
 static __attribute__((noinline)) unsigned available(void) {
     return 0x1fffeu | (B10 == 1);
 }
@@ -121,16 +135,19 @@ void placeRows(void *root, int span) {
     }
 }
 static __attribute__((noinline)) void mute_hidden(void);
-static void gr_layout(int reset) {
+static __attribute__((noinline)) void gr_layout(int behind_drawer) {
     void *root = PTR(0x200019e8);
-    if (!gr_live() || !root || !NATIVE(int (*)(void *), 0x804e4b4)(root))
+    // A subpage can rebuild Gr while the drawer still owns encoder focus.
+    // Position its rows before the first strip of the list is exposed.
+    if (behind_drawer) {
+        if (M10 || B10 > 1 || MEM8(0x20000be3) != 1 || STATE->page || MEM8(0x20000bde)) return;
+    } else if (!gr_live() || Q->root == root) return;
+    if (!root || !NATIVE(int (*)(void *), 0x804e4b4)(root))
         return;
     uint8_t *attr = *(uint8_t **)((uint8_t *)root + 8);
     if (!attr || *(unsigned *)(attr + 4) != 16 + B10)
         return;
-    if (!reset && Q->root == root)
-        return;
-    Q->root = root;
+    Q->root = behind_drawer ? 0 : root;
     attr[24] &= ~3u; // LV_SCROLLBAR_MODE_OFF on Gr master list
     void **rows = *(void ***)attr;
     unsigned mask = visible_mask();
@@ -142,83 +159,216 @@ static void gr_layout(int reset) {
         else
             NATIVE(void (*)(void *, unsigned), 0x804b792)(row, 1);
     }
-    if (reset || Q->hidden) {
-        if (Q->hidden)
-            mute_hidden();
-        int span = ringHeight();
-        *(int16_t *)(attr + 18) = -span;
-        placeRows(root, span);
-        if (mask) {
-            unsigned first = first_group(mask);
-            if (STATE->page == 1 && (mask & ~1u))
-                first = first_group(mask & ~1u);
-            NATIVE(void (*)(void *), 0x804842c)(rows[first + B10 - 1]);
-        }
-        invalidate(root);
-    }
+    if (Q->hidden)
+        mute_hidden();
+    if (STATE->page == 1 && (mask & ~1u))
+        mask &= ~1u;
+    unsigned g = HIDDEN->gr_last_focus;
+    if (g >= 17 || !(mask >> g & 1))
+        g = first_group(mask);
+    HIDDEN->fallback = g;
+    unsigned top = HIDDEN->gr_top;
+    if (top >= 17 || !(mask >> top & 1) || (top != g && next_group(top, 1, mask) != g))
+        top = g;
+    int rank = count_bits(visible_mask() & ((1u << top) - 1));
+    int span = ringHeight();
+    *(int16_t *)(attr + 18) = -span - rank * 71;
+    placeRows(root, span);
+    if (!behind_drawer && mask)
+        NATIVE(void (*)(void *), 0x804842c)(rows[g + B10 - 1]);
+    invalidate(root);
 }
 #define HIDE_BASE  0x0800A800u
 #define HIDE_SLOTS 512u
-#define HIDE_MAGIC 0xA5000000u
-
-static __attribute__((noinline)) unsigned hidden_flash(int write) {
-    const volatile uint32_t *p = (const volatile uint32_t *)HIDE_BASE;
-    unsigned cur = 0, idx = 0;
-    for (; idx < HIDE_SLOTS; idx++) {
-        uint32_t w = p[idx];
-        if (!~w)
-            break;
-        if ((w >> 17) == (HIDE_MAGIC >> 17))
-            cur = w & 0x1FFFFu;
+#define HIDE_MASK  0x1ffffu
+#define HIDE_V2    0xa6000000u
+#define FLASH_API (IS_R ? 0x08019CF0u : 0x08019DA8u)
+static __attribute__((noinline)) volatile uint8_t *gr_mode(unsigned g) {
+    return (volatile uint8_t *)(g < 5 ? 0x20000afa + g + B10 - 1 : 0x1000ffa0 + 2 * (g - 5));
+}
+static __attribute__((noinline)) void set_mode(unsigned g, unsigned mode) {
+    *gr_mode(g) = mode;
+    if (g < 5)
+        MEM8(0x1000ffc0 + (g + B10 - 1) * 6) = mode;
+    else
+        MEM16(0x1000ff90) |= 1u << (g - 5);
+}
+static void clear_shadow(void) {
+    HIDDEN->gr_saved_mode = ~0u;
+    HIDDEN->mode16 = 3;
+    HIDDEN->multi_saved_on = HIDDEN->cold = 0;
+}
+static unsigned saved_mode(unsigned g) {
+    return g == 16 ? HIDDEN->mode16 : HIDDEN->gr_saved_mode >> (2*g) & 3;
+}
+static __attribute__((noinline)) int program(const volatile uint32_t *p, unsigned v) {
+    return v != ~0u && NATIVE(int (*)(unsigned, const volatile void *, unsigned, unsigned), FLASH_API + 20)(2, p, v, 0);
+}
+// A6 header = mask + Gr focus + upper two mode bits. Word 1 = modes
+// 0..15 (can be erased). Word 2 = Multi ON + selection, written last.
+// Separate C0..D0 pairs hold native parameters for newly hidden groups.
+// They share the same bounded log, never the preset continuation area.
+static __attribute__((noinline)) void hidden_flash(int write, unsigned added) {
+    const volatile uint32_t *p = (const volatile uint32_t *)HIDE_BASE, *end = p + HIDE_SLOTS, *last = 0;
+    Hidden *h = HIDDEN;
+    while (p < end && *p != ~0u) {
+        unsigned w = *p, tag = w >> 24;
+        if (tag == 0xa6) {
+            if (end - p < 3) { p = end; break; }
+            if (p[2] != ~0u) last = p;
+            p += 3;
+        } else if (tag >= 0xc0 && tag <= 0xd0) {
+            if (end - p < 2) { p = end; break; }
+            p += 2;
+        } else {
+            if ((w >> 17) == (0xa5000000u >> 17)) last = p;
+            p++;
+        }
     }
-    unsigned val = Q->hidden & 0x1FFFFu;
-    if (!write || cur == val || idx >= HIDE_SLOTS)
-        return cur;
-    uint32_t pm, fb = IS_R ? 0x08019CF0u : 0x08019DA8u;
+    if (!write) {
+        if (!last) return;
+        Q->hidden = *last & HIDE_MASK;
+        if (*last >> 24 == 0xa6) {
+            h->gr_saved_mode = last[1];
+            h->mode16 = *last >> 22 & 3;
+            h->gr_last_focus = *last >> 17 & 31;
+            if (h->gr_last_focus > 16) h->gr_last_focus = 255;
+            h->multi_saved_on = last[2] & HIDE_MASK;
+            h->multi_last_sel = last[2] >> 17 & 31;
+            if (h->multi_last_sel > 16) h->multi_last_sel = 255;
+            h->gr_top = last[2] >> 22 & 31;
+            h->cold = !!Q->hidden;
+        }
+        return;
+    }
+    unsigned head = HIDE_V2 | Q->hidden | ((h->gr_last_focus & 31) << 17) |
+                    ((h->mode16 & 3) << 22);
+    unsigned tail = h->multi_saved_on | ((h->multi_last_sel & 31) << 17) |
+                    ((h->gr_top & 31) << 22);
+    if (!added && last && *last == head && last[1] == h->gr_saved_mode && last[2] == tail)
+        return;
+    if (end - p < 3 + 2 * count_bits(added)) {
+        // Match the native settings rollover at 0x801ff36 / 0x801ff56.
+        // Its preset-aware erase leaves the settings write to its caller.
+        if (write != 1) return;
+        NATIVE(int (*)(void), IS_R ? 0x80aa1d0 : 0x80a85d8)();
+        p = (const volatile uint32_t *)HIDE_BASE;
+        if (*p != ~0u) return;
+        MEM8(0x2000081e) = 0;
+        NATIVE(void (*)(unsigned), IS_R ? 0x802a1b0 : 0x802a204)(0);
+        added = Q->hidden;
+    }
+    added &= available();
+    uint32_t pm;
     __asm__ volatile("mrs %0, primask\n\tcpsid i" : "=r"(pm)::"memory");
-    if (!NATIVE(int (*)(void), fb + 216)()) {
+    if (!NATIVE(int (*)(void), FLASH_API + 216)()) {
         *(volatile uint32_t *)0x40023C0C = 0xF3;
-        NATIVE(int (*)(uint32_t, uint32_t, uint32_t, uint32_t), fb + 20)(
-            2, (uint32_t)(p + idx), HIDE_MAGIC | val, 0);
-        NATIVE(void (*)(void), fb)();
+        while (added) {
+            unsigned g = first_group(added), j = g + B10 - 1;
+            Pulse v = W->p[g];
+            unsigned power = g < 5 ? MEM8(0x1000ff20 + j) | MEM8(0x20000b26 + j) << 8 : gr_mode(g)[1];
+            if (g && (STATE->managed >> (g - 1) & 1)) power |= (STATE->zoom[g-1] + 1) << 16;
+            if (program(p, ((0xc0u + g) << 24) | v.power | v.count << 8 | v.hz << 16) ||
+                program(p+1, power)) goto done;
+            added &= added - 1;
+            p += 2;
+        }
+        if (!program(p, head) && !program(p+1, h->gr_saved_mode)) program(p+2, tail);
+    done:
+        NATIVE(void (*)(void), FLASH_API)();
     }
     __asm__ volatile("msr primask, %0" ::"r"(pm) : "memory");
-    return val;
 }
-
+static __attribute__((noinline)) void load_parameters(void) {
+    HIDDEN->cold = 0;
+    const volatile uint32_t *p = (const volatile uint32_t *)HIDE_BASE, *end = p + HIDE_SLOTS;
+    while (end - p >= 2 && *p != ~0u) {
+        unsigned w = *p++, tag = w >> 24, g = tag - 0xc0;
+        if (tag == 0xa6) {
+            if (end - p < 2) break;
+            p += 2;
+        } else if (g < 17) {
+            unsigned v = *p++, j = g + B10 - 1;
+            if (v == ~0u || !(Q->hidden >> g & 1) || (!g && !B10) || saved_mode(g) == 3) continue;
+            W->p[g] = (Pulse){w | 128, w >> 8, w >> 16};
+            if (g < 5) {
+                MEM8(0x1000ff20+j) = MEM8(0x1000ffc1+6*j) = v;
+                MEM8(0x20000b26+j) = MEM8(0x1000ffc2+6*j) = v >> 8;
+            } else gr_mode(g)[1] = v;
+            if (g) STATE->managed &= ~(1u << (g-1));
+            if (g && (v >> 16)) {
+                STATE->zoom[g-1] = (v >> 16) - 1;
+                STATE->managed |= 1u << (g-1);
+            }
+        }
+    }
+}
 int preserve_hidden(void) {
+    if (HIDDEN->cold && B10 <= 1) start10();
     int rc = NATIVE(int (*)(void), IS_R ? 0x80aa1d0 : 0x80a85d8)();
-    hidden_flash(1);
+    hidden_flash(2, Q->hidden);
     return rc;
 }
-
 static __attribute__((noinline)) void mute_hidden(void) {
     for (unsigned g = 1 - B10; g < 17; g++)
         if (Q->hidden >> g & 1) {
-            if (W->ready) {
-                W->p[g].power |= 128;
-                if (g)
-                    W->dirty |= 1u << (g - 1);
-            }
-            if (g <= 4) {
-                unsigned j = g + B10 - 1;
-                MEM8(0x20000afa + j) = MEM8(0x1000ffc0 + j * 6) = 2;
-            } else {
-                MEM8(0x1000ffa0 + 2 * (g - 5)) = 2;
-                MEM16(0x1000ff90) |= 1u << (g - 5);
-            }
+            if (W->ready) W->p[g].power |= 128;
+            set_mode(g, 2);
         }
 }
-
-static void hide_groups(unsigned hidden) {
-    Q->hidden = hidden & available();
-    hidden_flash(1);
+static __attribute__((noinline)) void hide_groups(unsigned hidden, int preset) {
+    Hidden *h = HIDDEN;
+    hidden &= available();
+    unsigned added = hidden & ~Q->hidden;
+    unsigned changed = added;
+    if (preset) {
+        clear_shadow();
+        added = 0;
+    } else {
+        start10();
+        if (h->multi_last_sel >= 17) h->multi_last_sel = W->sel;
+        unsigned restored = Q->hidden & ~hidden;
+        if (restored) {
+            if (h->gr_last_focus >= 17 || (hidden >> h->gr_last_focus & 1))
+                h->gr_last_focus = first_group(restored);
+            if (hidden >> h->multi_last_sel & 1)
+                h->multi_last_sel = first_group(restored);
+        }
+        for (unsigned g = 1 - B10; g < 17; g++) {
+            unsigned bit = 1u << g, shift = (g & 15) * 2;
+            if (added & bit) {
+                unsigned mode = *gr_mode(g) & 3;
+                if (g == 16) h->mode16 = mode;
+                else h->gr_saved_mode = (h->gr_saved_mode & ~(3u << shift)) | (mode << shift);
+                if (!(W->p[g].power & 128)) h->multi_saved_on |= bit;
+            } else if ((Q->hidden & ~hidden) & bit) {
+                unsigned mode = saved_mode(g);
+                if (mode < 2) set_mode(g, mode);
+                if (g == 16) h->mode16 = 3;
+                else h->gr_saved_mode |= 3u << shift;
+                if (h->multi_saved_on & bit) {
+                    W->p[g].power &= 127;
+                    changed |= bit;
+                    h->multi_saved_on &= ~bit;
+                }
+            }
+        }
+    }
+    // Only live Multi edits queue radio writes. Layout and cold reload
+    // may reapply the same mask many times without a user action.
+    if (M10 && !preset) W->dirty |= changed >> 1;
+    Q->hidden = hidden;
+    hidden_flash(1, added);
     Q->root = 0;
     mute_hidden();
-    W->sel = next_group(W->sel, 0, visible_mask());
+    unsigned sel = h->multi_last_sel;
+    W->sel = next_group(sel < 17 ? sel : W->sel, 0, visible_mask());
     W->top = first_group(visible_mask() & ~1u);
-    if (M10 && W->ready)
-        mirror10();
+    if (M10 && W->ready) mirror10();
+    if (!M10 && !preset) {
+        NATIVE(void (*)(void), IS_R ? 0x80a6764 : 0x80a429a)(); // native power widgets
+        MEM8(0x1000fdc2) = !NATIVE(int (*)(void), 0x809f5fc)(); // same RF retry as presets
+    }
     refresh();
 }
 enum { ALL_GROUPS = 17, CANCEL = 18, ACCEPT = 19 };
@@ -235,14 +385,14 @@ static void pick_group(int i) {
     if (i == ACCEPT || i == CANCEL) {
         Q->quick = W->key = W->press = 0;
         if (i == ACCEPT) {
-            hide_groups(~Q->draft);
+            hide_groups(~Q->draft, 0);
             if (W->panel == 2 && (visible_mask() & ~1u)) {
-                W->sel = W->top;
+                W->sel = next_group(W->sel, 0, visible_mask() & ~1u);
                 W->focus = 0;
                 zoom_window();
             } else
                 W->panel = W->focus = 0;
-            gr_layout(1);
+            gr_layout(0);
             return;
         }
     } else if (i == ALL_GROUPS)
@@ -295,22 +445,33 @@ static int badge_touch(int x, int y, int down) {
     }
     gr_layout(0);
     if (!Q->grPress) {
-        if (!down || y < 30 || (x >= 48 && visible_mask()) || STATE->pressed)
+        if (!down || y < 30 || (x >= 56 && visible_mask()) || STATE->pressed)
             return 0;
         Q->gx = x;
         Q->gy = y;
         Q->grPress = 1;
         Q->grMoved = 0;
-    } else if (magnitude(x - Q->gx) > 15 || magnitude(y - Q->gy) > 15)
-        Q->grMoved = 1;
-    // Preserve parent edge swipes (page 0 left-edge Quick Flash, page 1 zoom return) and vertical scroll.
-    if (down || Q->grMoved) {
-        if (!down)
-            Q->grPress = 0;
-        return 0;
     }
-    Q->grPress = 0;
-    STATE->pressed = STATE->lock = 0;
-    open_quick();
-    return 1;
+    int dx = x - Q->gx, ay = magnitude(y - Q->gy);
+    if (Q->gx < 48 && dx >= 32 && dx >= 2 * ay) {
+        if (STATE->page == 1) {
+            Q->grPress = 0;
+            return 0;
+        }
+        open_pick();
+        HIDDEN->latch = down;
+        return 1;
+    }
+    if (ay > 24 && ay > magnitude(dx)) {
+        Q->grPress = 0;
+        return 0; // Hand a deliberate vertical drag back to LVGL.
+    }
+    if (magnitude(dx) > 24 || ay > 24) Q->grMoved = 1;
+    if (!down) {
+        Q->grPress = 0;
+        STATE->pressed = STATE->lock = 0;
+        if (!Q->grMoved) open_quick();
+        return 1;
+    }
+    return STATE->page == 0;
 }

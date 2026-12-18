@@ -21,8 +21,10 @@ def check(b, k, name):
     y0 = struct.unpack("<h", b.u.mem_read(first + 22, 2))[0]
     img = frame(b)
     found = []
-    for i in range(10):
+    for i in range(11 if b.get(0x20000BE3) == 1 else 10):
         x, y = 10 + 155 * (i % 2), y0 + 81 * (i // 2)
+        if i == 10:
+            y = y0 + 388
         h = 54 if i >= 8 else 71
         if y < 0 or y + h > 172:
             continue
@@ -47,14 +49,13 @@ def walk(r, m, brand, role):
     b = board(r, role, m, path=H / "output/it" / paths[r], mount=brand)
     b.dir = out
     drawer(b, 0)
-    order = list(range(10))
+    order = list(range(11))
     if m == 2 or brand == 6 or role != 1:
         order.remove(8)
     if role != 1:
         order = [0, 1, 2, 3, 4, 7, 9]
     if r and brand == 6 and role == 1:
         assert not b.call(0x804CBC0, b.get(0x20000C88, 4), 8)
-        order.remove(9)
     pos = order.index(4)
     moves = [1] * len(order) + [-1] * (pos + 1)
     log = []
@@ -65,10 +66,7 @@ def walk(r, m, brand, role):
         b.settle(3)
         check(b, k, f"{r}-{m}-{brand}-s{role}-{j:02d}-item{k}")
         log.append(k)
-    if 9 not in order:
-        print("PASS no last row", r, m, brand, role, log, flush=True)
-        return log
-    assert log[-1] == 9
+    assert log[-1] == (10 if role == 1 else 9)
     press(b)
     b.settle(3)
     assert b.read(0x1000FDA3) == 2

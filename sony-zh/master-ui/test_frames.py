@@ -48,7 +48,9 @@ def run(m, c):
                 offset = b.u.mem_read(S + 80, 1)[0]
                 for line in range(42, 296):
                     if 2 <= (line - 42 + offset) % 86 < 80:
-                        for l, r in [(46, 368), (372, 480)]:
+                        # The 108 px Count/Hz tile ends before the two-pixel
+                        # outer border, just like the native Gr row.
+                        for l, r in [(46, 368), (370, 478)]:
                             assert 0 not in px[line * 480 + l : line * 480 + r], (
                                 m,
                                 n,

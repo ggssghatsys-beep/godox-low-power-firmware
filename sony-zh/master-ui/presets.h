@@ -77,7 +77,7 @@ static unsigned gr_native(unsigned i, int apply) {
         r[23] = 0x68 | (hide >> 16);
     }
     if (apply && !rc)
-        hide_groups(hide);
+        hide_groups(hide, 1);
     return rc;
 }
 static __attribute__((noinline)) void multi_apply_state(const Pulse *t, const uint8_t *zpack,
@@ -99,7 +99,7 @@ static __attribute__((noinline)) void multi_apply_state(const Pulse *t, const ui
     W->dirty = 65535;
     EX10(7) = 0;
     MEM8(0x20000af9) = (MEM8(0x20000af9) & ~3) | 2;
-    hide_groups(hide);
+    hide_groups(hide, 1);
 }
 static __attribute__((noinline)) void multi_clear_state(void) {
     start10();

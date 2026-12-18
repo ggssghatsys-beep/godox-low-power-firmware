@@ -1,12 +1,18 @@
 # iT32R V1.02 · X5 联动版 · Multi 主控与从属
 
-**iT32R V1.02 · Multi R36 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r36-20261218/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r36-20261218/iT32R_V1.02.bin)
+**iT32R V1.02 · Multi R37 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r37-20261218/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r37-20261218/iT32R_V1.02.bin)
 
 仅适用于 iT32R X5 联动版。六卡口共用一份固件。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
 [本机型截图](../screens/iT32R/) · [源码](source/) · [完整中文说明书](../docs/iT32R-使用说明书.md) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r36-20261218) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r37-20261218) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+
+## Multi R37 更新
+
+- **抽屉首帧居中 + 新增独立「选灯 / Pick」按钮（`Step` 原样下移下一排首格）**：移除原厂 3 处抽屉回顶重置，触屏下拉与 MENU 键呼出首帧即定位中间行（`scroll_y = 162`）；主控菜单第 5 排右格改为 30px 粗体 **「选灯」/ `"Pick"`**，`Step` 下移第 6 排首格并修复宾得抽屉编码器滚屏裁剪；主界面点组标稳定开「分组显示」、左缘右滑快捷开「选灯」无冲突。
+- **「分组显示」虚拟关闭（假关）+ 掉电恢复原参数与原位置**：隐藏组别静音置 OFF 同时在 Sector 2 保留原 Gr 模式/Multi 开启状态、参数与位置，冷启动后重新勾选显示即自动恢复原参数并回到记忆位置。
+- **返回主控首帧直回原组别 + 右缘左滑退出联调 + 群拍冷启动零漏包**：从联调/预设/造型灯/设置返回首帧直呈原组别无 `M/A/B` 闪现；Multi 与 Gr 联调均支持右缘左滑退出；群拍开启进出 Multi 非主动 RF 包为 0。（以上均经 Unicorn 仿真与帧缓冲核对通过，实机出光、空口与掉电仍需真机确认。）
 
 ## Multi R36 更新
 

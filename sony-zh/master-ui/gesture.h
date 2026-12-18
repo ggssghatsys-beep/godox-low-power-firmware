@@ -184,24 +184,32 @@ static int wheel_touch(void *data, int x, int y, int down) {
         W->y = y;
         W->moved = Q->carry = 0;
         Q->sample = lv_tick_get();
-        if (y >= 76 && y < 132 && x >= 48 && (x < 114 || x >= 269))
+        if (y >= 76 && y < 132 && x >= 56 && (x < 114 || x >= 269))
             refresh_area(62, 76, 319, 132);
         return 1;
     }
     int dx = x - W->x, dy = W->y - y, ax = magnitude(dx), ay = magnitude(dy);
-    if (!W->moved && ((ax >= 6 && ax >= ay + 4) || ax >= 9 || ay >= 9)) {
+    if (W->x < 56 && W->moved != 1) {
+        if (W->x < 48 && dx >= 32 && dx >= 2 * ay) {
+            open_pick();
+            HIDDEN->latch = down;
+            return 1;
+        }
+        if (ay > 24 && ay > ax) {
+            W->focus = 0;
+            W->moved = 1;
+        } else if (ax > 24 || ay > 24) W->moved = 4;
+    } else if (!W->moved && ((ax >= 6 && ax >= ay + 4) || ax >= 9 || ay >= 9)) {
         if (ax > ay && W->x >= 280 && W->y < 140 && dx < 0)
             W->moved = 3;
         else if (ay > ax) {
             W->moved = 1;
             W->focus = 0;
-        } else if (ax >= ay + 4 && W->x >= 48 && W->y >= 76) {
+        } else if (ax >= ay + 4 && W->x >= 56 && W->y >= 76) {
             W->moved = 2;
             W->focus = 1;
             refresh_area(62, 76, 319, 132);
-        } else if (W->x < 48 && dx > 0 && ax >= ay + 4)
-            W->moved = 5;
-        else
+        } else
             W->moved = 4;
     }
     if (W->moved == 1 && ay >= 28) {
@@ -210,18 +218,14 @@ static int wheel_touch(void *data, int x, int y, int down) {
     }
     if (W->moved == 2)
         power_drag(x);
-    if (W->moved == 5 && edge_ok(dx, dy)) {
-        open_link();
-        return 1;
-    }
     if (!down) {
         W->press = 0;
         if (W->moved == 3 && edge_ok(-dx, dy))
             open_zoom();
-        else if (W->moved && W->y >= 76 && W->y < 132 && W->x >= 48 && (W->x < 114 || W->x >= 269))
+        else if (W->moved && W->y >= 76 && W->y < 132 && W->x >= 56 && (W->x < 114 || W->x >= 269))
             refresh_area(62, 76, 319, 132);
         if (!W->moved) {
-            if (W->x < 48 || !visible_mask()) {
+            if (W->x < 56 || !visible_mask()) {
                 open_quick();
                 return 1;
             }

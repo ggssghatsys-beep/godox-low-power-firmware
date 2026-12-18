@@ -58,3 +58,18 @@ it_multi_dec_tramp:
  mov r2,r4
  bl it_multi_dec
  pop {r4,pc}
+
+// return_to_drawer uses r4 both now and for the deferred nav_card focus.
+// Keep the original scene test, but return TX Settings to the middle row.
+.section .text.resumeDrawer,"ax",%progbits
+.global resumeDrawer
+.thumb_func
+resumeDrawer:
+ ldrb r0,[r5,#6]
+ cmp r0,#1
+ it eq
+ cmpeq r4,#0x34
+ it eq
+ moveq r4,#0xd4
+ cmp r0,#2
+ bx lr

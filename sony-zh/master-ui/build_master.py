@@ -181,7 +181,10 @@ def link(img, t, files, defs, entry, inc=()):
             if k.startswith((".text", ".rodata"))
         )
     )
-    assemble("".join(f".link{i} : {{ *({k}) }}\n" for i, k in enumerate(keys)))
+    # Size V100 sections within Thumb branch range of native Flash. A
+    # zero-based sizing link adds veneers absent from the final image.
+    origin = "" if img.it else ". = 0x08008000;\n"
+    assemble(origin + "".join(f".link{i} : {{ *({k}) }}\n" for i, k in enumerate(keys)))
     parts = sorted(
         [(n, keys[int(k[5:])]) for k, n in sections("master.elf")], reverse=True
     )
@@ -245,6 +248,8 @@ def link(img, t, files, defs, entry, inc=()):
         )
     )
     chunks, syms = contents(t / "master.elf")
+    free = sum(h - a - len(chunks.get(a, b"")) for a, h in img.pool)
+    print(f"{Path(img.name).stem.split('_')[0]} master UI free Flash {free} bytes")
     for a, h in img.pool:
         blob = chunks.pop(a, b"")
         assert len(blob) <= h - a
@@ -265,6 +270,7 @@ def dictionary(t):
         for k, v in labels.items()
         if k not in ("AUTO", "Auto", "Multi", "MULTI", "ALL", "Step")
     }
+    mapping["Pick"] = "\ue100\ue101"
     # Keep only glyphs reachable from the current translation table and ZoomAuto.
     needed = set("".join(mapping.values()) + "AUTO")
     glyphs = [g for c, g in zip(chars, glyphs) if c in needed]
@@ -352,6 +358,12 @@ RMAP.update(
         0x804C0BE: 0x804C046,
         0x804842C: 0x80483B4,
         0x804854C: 0x80484D4,
+        0x804D15C: 0x804D0E4,
+        0x804FEB0: 0x804FE38,
+        0x805005C: 0x804FFE4,
+        0x804F844: 0x804F7CC,
+        0x20001854: 0x20001898,
+        0x200018A8: 0x200018EC,
         0x200019E8: 0x20001A2C,
         0x200019EC: 0x20001A30,
         0x20001058: 0x20001054,
@@ -392,6 +404,18 @@ def it(r, folder):
         assert img.read(img.read(0x807BEE4 + 16) + 4) == 0x807BD6C
         assert img.data[0x6F950:0x6FD68] == b"\xff" * 1048
         img.space(0x807B950, 0x807BD68)
+        # Erased tails between pinned font tables and extension blocks.
+        for a, end in [
+            (0x8084420, 0x80844E0),
+            (0x808D244, 0x808D300), (0x808DA48, 0x808DB00),
+            (0x808DB6C, 0x808DC00), (0x808F630, 0x808F6D4),
+            (0x808FC8C, 0x808FD00), (0x808FF6C, 0x8090000),
+            (0x8090F58, 0x8091000), (0x8092980, 0x8092A00),
+            (0x8093B4C, 0x8093C00), (0x8095350, 0x8095400),
+            (0x80977D4, 0x8097858), (0x809B298, 0x809B3A8),
+        ]:
+            assert img.data[a-img.base:end-img.base] == b"\xff" * (end-a)
+            img.space(a, end)
         for a, n in TEST7:
             img.space(a, a + n)
     for f, n in (
@@ -469,6 +493,7 @@ def it(r, folder):
                 files[-1].name,
             ],
             dict(
+                native_full_sync=(0x8027226 if r else 0x802723A) | 1,
                 finished_rx=0x8026F09 if r else 0x8026F05,
                 previous_rx=0x80AA005 if r else 0x808D875,
                 linear_rx=0x809C2E1 if r else 0x809692D,
@@ -485,6 +510,29 @@ def it(r, folder):
             "liveTouch",
             [f"-DIS_R={r}"],
         )
+    for pc, target, name in [
+        (0x8016434 if r else 0x80164D0, 0x804F738 if r else 0x80A3AB2, "drawer_build"),
+        (0x801593E if r else 0x80159DA, 0x804F738 if r else 0x80A3AB2, "drawer_build"),
+        (0x80555F2 if r else 0x805566A, 0x804F7CC if r else 0x804F844, "menu_scroll"),
+    ]:
+        img.write(pc, branch(pc, syms[name], True), name, branch(pc, target, True))
+    pc = 0x80A7A42 if r else 0x80A3F82
+    img.write(pc, branch(pc, syms["resumeDrawer"], True), "TX Settings return card",
+              bytes.fromhex("a8790228"))
+    # Native Gr scans just four rows. A missed extended row must never
+    # scroll the power ring back to the stale OEM index.
+    pc = 0x8015A26 if r else 0x8015AC2
+    img.write(pc, bytes.fromhex("00bf00bf"), "Keep Gr ring on drawer entry",
+              branch(pc, 0x804F738 if r else 0x804F7B0, True))
+    if r:
+        img.write(0x80A4436, bytes.fromhex("00bf00bf"), "Skip grid zero reset",
+                  branch(0x80A4436, 0x80AA9C8, True))
+        img.write(0x80A443E, bytes.fromhex("00bf"), "Keep final 162 scroll only", bytes.fromhex("b047"))
+    else:
+        # Restore the prologue's registers and tail-call the same bounds
+        # helper for both TX modes. The local and RX paths still branch past it.
+        img.write(0x80A5474, bytes.fromhex("bde87040") + branch(0x80A5478, syms["menu6"]),
+                  "TX Step bounds relative to Preset", bytes.fromhex("107805f051fd28d1"))
     offset = syms["direct_rx"] - img.base
     assert img.out[offset : offset + 4] == bytes.fromhex("2de90f50")
     rx = 0x802690E if r else 0x802690A
@@ -731,6 +779,9 @@ def it(r, folder):
         "Preserve hidden groups across sector rollover",
         branch(0x809FBDC, 0x80AA1D0 if r else 0x80A85D8),
     )
+    sync = 0x802721C if r else 0x8027230
+    assert img.data[sync-img.base+4:sync-img.base+14] == bytes.fromhex("032818bf70472de9f047")
+    img.write(sync, branch(sync, syms["full_sync"]), "All-Shoot Multi sync guard", bytes.fromhex("5d480078"))
     m_col = 0x80202CC if r else 0x80202AC
     set_col = 0x804FE74 if r else 0x804FEEC
     # Fix 6A: Format Multi RX/on-camera decimal label (+0.x, white) and center denom left so +0.x clears '+'.
@@ -926,6 +977,7 @@ def v100(m, folder):
         grid_thirds=gr - 322,
         grid_tenths=gr - 488,
         navigate=c["nav"],
+        native_full_sync=c["sync"] + 10,
         event_send=0x2D718 + dict(S=0x920, C=0x7D0, N=0, F=0x8B0, O=-0x24C)[m],
         scroll_by=dict(C=0x3DD44, N=0x3D570, S=0x3DE90, F=0x3DE20, O=0x3D324)[m]
         - 0x8000,
@@ -1026,6 +1078,26 @@ def v100(m, folder):
     assert img.data[scroll+0xfe:scroll+0x108] == bytes.fromhex("0891cde9091007480190")
     const["SCROLL_Y_CB"] = img.read(B + scroll + 0x124)
     assert const["SCROLL_Y_CB"] == unique(bytes.fromhex("826812b1528a524212b211440ab20021")) | 1
+    # LVGL driver->draw_buf (+12), flushing and flushing_last (+16/+20).
+    assert unique(bytes.fromhex("c26800211161c06841617047")) == B + c["ready"]
+    unique(bytes.fromhex("4ff00108c4f8108078680068c068816911f0010f19bf806910f0020f0020606118bfc4f81480"))
+    # lv_disp_get_default and the active root at disp + 16 in the refresh path.
+    assert img.data[c["ready"]+14:c["ready"]+20] == bytes.fromhex("0148c0687047")
+    unique(bytes.fromhex("002e04bf7868066931462046"))
+    defs["native_display"] = (B + c["ready"] + 14) | 1
+    overlay = _bl_dst(unique(bytes.fromhex("d5f88400b8b9")) + 6)
+    assert img.read(overlay + 0xe0) == c["screen"]
+    assert img.read(overlay + 14) == 0x1084f8d4  # SCREEN + 0x84
+    # Intercept only the tail of the 250 ms timer, after its housekeeping.
+    snap = unique(bytes.fromhex("10b5104c00206070"))
+    assert img.read(snap + 0x4c) == snap | 1 and img.read(snap + 0x54) == nav["gr_list"]
+    assert img.data[snap-B+0x34:snap-B+0x40] == bytes.fromhex("b4f9221001220068bde81040")
+    restore = 0x80bd452
+    assert img.data[restore-B-6:restore-B] == bytes.fromhex("204641460022")
+    scroll_y = _bl_dst(restore)
+    assert img.data[scroll_y-B:scroll_y-B+10] == bytes.fromhex("70b50e46154604460849")
+    assert img.read(scroll_y + 0x2c) == const["SCROLL_Y_CB"]
+    defs.update(native_scroll_y=scroll_y | 1, native_anim_del=_bl_dst(scroll_y + 10) | 1)
     # Native VPM2 journal. Offsets below are relative to the shared TX gate.
     gate = unique(bytes.fromhex("0648007803281cbf002070470448007800f00300023818bf01207047")
                   + word(c["role"]) + word(c["ctrl"]) + bytes.fromhex("014601200022ffe7"))
@@ -1061,6 +1133,15 @@ def v100(m, folder):
             sources.append(H / "body.S")
             options.append("-DBODY_" + m)
         syms = link(img, t, sources, defs, "display", options)
+        sync = c["sync"]
+        assert img.data[sync+4:sync+12] == bytes.fromhex("032818bf704770b5")
+        assert img.read(B + sync + 4 + 4 * img.data[sync]) == c["role"]
+        img.write(B + sync, branch(B + sync, syms["full_sync"]), "All-Shoot Multi sync guard",
+                  bytes([img.data[sync]]) + bytes.fromhex("480078"))
+        img.write(snap + 0x40, branch(snap + 0x40, syms["snap_y"]), "Gr snap timer",
+                  branch(snap + 0x40, scroll_y))
+        img.write(restore, branch(restore, syms["restore_y"], True), "LCSR ring restore",
+                  branch(restore, scroll_y, True))
         for site, old_fn, target in [
             (refresh, refresh_fn, "lamp_check"),
             (base + 0xee44, gate, "preset_tx"),
