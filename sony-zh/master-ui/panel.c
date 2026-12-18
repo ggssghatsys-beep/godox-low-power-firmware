@@ -306,6 +306,7 @@ unsigned gate(void) {
     drain(16);
     return eligible() && id == ident() && !S->lock && !S->mode && !S->dirty;
 }
+extern unsigned native_anim_get(unsigned obj, unsigned callback);
 // Zero-heap circular roller matching iT32's placeRows() geometry.
 static __attribute__((noinline)) void gr_place_rows(unsigned l) {
     unsigned attr = l ? WORD(l + 8) : 0;
@@ -316,13 +317,21 @@ static __attribute__((noinline)) void gr_place_rows(unsigned l) {
         return;
     int pos = *(volatile int16_t *)(attr + 18);
     unsigned *rows = (unsigned *)WORD(attr);
-    if (!rows || !rows[0])
+    if (!rows)
         return;
-    int off0 = (pos + 85) % span;
-    if (off0 < 0)
-        off0 += span;
-    if (*(volatile int16_t *)(rows[0] + 22) == 42 + off0 - 85)
-        return;
+    if (abs1(pos) > 4 * span) {
+        // LVGL animates absolute Y. Rebase start/current/end together with
+        // scroll.y by whole turns, leaving timing, focus and visible rows intact.
+        int shift = pos / span * span;
+        unsigned anim = native_anim_get(l, SCROLL_Y_CB);
+        if (anim) {
+            WORD(anim + 32) -= shift;
+            WORD(anim + 36) -= shift;
+            WORD(anim + 40) -= shift;
+        }
+        pos -= shift;
+        *(volatile int16_t *)(attr + 18) = pos;
+    }
     for (int i = 0; i < n; i++) {
         unsigned row = rows[i];
         if (!row)
@@ -521,7 +530,8 @@ void multi_child_draw(void *ctx, unsigned obj) {
                     if (dy)
                         scroll_by(obj, 0, dy, 0);
                 }
-            }
+            } else if (!U(SCREEN + 2) && master() && drawer_y() < 0)
+                gr_place_rows(obj);
         }
         if (multi() && !in_zoom() && !U(SCREEN + 2) && master() && drawer_y() < 0 &&
             (obj == WORD(GR_LIST) || obj == child(root, 14) ||
@@ -789,7 +799,7 @@ unsigned read_input(unsigned device, Data *d) {
         S->owner = S->down = S->key = 0;
         return result; // Preserve the native SET long press.
     }
-    if (device == WORD(GROUP - 12) && d->down && lamp_open())
+    if ((d->down || d->diff) && lamp_open())
         S->lamp_touch = 1;
     if (S->page != LINK && TRAVEL->slide_anim && master() && multi() && !U(SCREEN + 2)) {
         unsigned r = WORD(SCREEN + 0x68);

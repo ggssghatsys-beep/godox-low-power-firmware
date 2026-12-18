@@ -529,9 +529,11 @@ def it(r, folder):
             (0x804FCD0, "transitionEndR", 0x804B2A0),
         ]:
             img.write(a, branch(a, syms[target], True), target, branch(a, original, True))
-    a = 0x80A6E84 if r else 0x802D69A
-    expect = branch(a, 0x80A6326, True) if r else bytes.fromhex("f4712820")
-    img.write(a, branch(a, syms["leave_lamp"], True), "leave_lamp", expect)
+        for a in (0x808ACD2, 0x8099EDC, 0x80A6196, 0x80A6E84, 0x80A8A20):
+            img.write(a, branch(a, syms["leave_lamp"], True), "leave_lamp", branch(a, 0x80A6326, True))
+    else:
+        a = 0x802D69A
+        img.write(a, branch(a, syms["leave_lamp"], True), "leave_lamp", bytes.fromhex("f4712820"))
     a = 0x8015B7A if r else 0x8015C16
     img.write(a, branch(a, syms["sync_target"], True), "sync_target", bytes.fromhex("d7f894c0"))
     if not r:
@@ -791,15 +793,13 @@ def v100(m, folder):
     assert img.data[loc + 1] == 0x48
     locked = img.read(B + ((loc + 4) & ~3) + 4 * img.data[loc])
     assert locked == c["ctrl"] + (0x86 if m == "N" else 0x88)
-    # Reuse the intact 26 px bitmap descriptor, keeping the preset face's fallback.
+    # Limit the intact 26 px face to its ASCII prefix so CJK uses the preset fallback.
     preset_face = dict(C=0x808F46C, F=0x808F458, N=0x8080380, O=0x808E714, S=0x808F3E8)[m]
     clean_face = dict(C=0x8091644, F=0x8091630, N=0x807C860, O=0x80908EC, S=0x80915C0)[m]
     for face in (preset_face, clean_face):
         assert img.read(face + 4) == (B + c["glyph"] | 1)
         assert img.read(face + 8) == 0x5001A
     assert img.read(clean_face + 16) == clean_face + 24
-    img.write(preset_face + 16, word(clean_face + 24), "Native 26px preset glyphs",
-              word(0x80B8A4C if m == "N" else preset_face + 24))
     native_digits = c["fonts"][1][2] + 0x62370 - 0x4B868
     assert img.data[native_digits : native_digits + 8] == bytes.fromhex(
         "6200a02f2c3c02fb"
@@ -809,7 +809,20 @@ def v100(m, folder):
     [(left, right)] = [
         (a, b) for a, b, k in meta["edits"] if k == "Multi panel and transport"
     ]
-    img.space(B + left, B + right)
+    # Reserve a private descriptor and sparse cmap in the reclaimed panel region.
+    assert left % 4 == 0 and img.read(clean_face + 32) == clean_face + 48
+    copy = bytearray(img.data[clean_face + 24 - B : clean_face + 68 - B])
+    start, _, gid, table, offsets, count, kind = struct.unpack_from("<IHHIIHB", copy, 24)
+    assert (start, gid, offsets, count, kind) == (0x25, 1, 0, 74, 3)
+    codes = struct.unpack_from("<74H", img.data, table - B)
+    assert max(codes[:55]) < 0x7F - start <= min(codes[55:])
+    struct.pack_into("<I", copy, 8, B + left + 24)
+    struct.pack_into("<H", copy, 28, 0x7F - start)
+    struct.pack_into("<H", copy, 40, 55)
+    img.write(B + left, copy, "Preset ASCII descriptor and cmap")
+    img.write(preset_face + 16, word(B + left), "Native 26px preset glyphs",
+              word(0x80B8A4C if m == "N" else preset_face + 24))
+    img.space(B + left + len(copy), B + right)
     font, _, _, n = c["fonts"][1]
     img.compress(font + B, n, B + c["glyph"])
     med, _, _, med_n = c["fonts"][2]
@@ -962,11 +975,19 @@ def v100(m, folder):
     assert img.data[refresh - B - 8:refresh - B] == bytes.fromhex("f8b5eff3108572b6")
     refresh_fn = dict(C=0x8081b10, F=0x8081afc, N=0x8081008, O=0x8080db8, S=0x8081a8c)[m]
     defs["lamp_refresh"] = refresh_fn | 1
-    # Native VPM2 journal. Offsets below are relative to the shared TX gate.
     def unique(pattern):
         assert img.data.count(pattern) == 1, (m, pattern.hex())
         return B + img.data.index(pattern)
 
+    # Match lv_anim_get and scroll_by's Y animation fields and callback literal.
+    get = unique(bytes.fromhex("70b505460c460a48"))
+    assert img.data[get-B+12:get-B+30] == bytes.fromhex("68b10168a94204d14168a14214bf002c70bd")
+    defs["native_anim_get"] = get | 1
+    scroll = calls["scroll_by"]
+    assert img.data[scroll+0xfe:scroll+0x108] == bytes.fromhex("0891cde9091007480190")
+    const["SCROLL_Y_CB"] = img.read(B + scroll + 0x124)
+    assert const["SCROLL_Y_CB"] == unique(bytes.fromhex("826812b1528a524212b211440ab20021")) | 1
+    # Native VPM2 journal. Offsets below are relative to the shared TX gate.
     gate = unique(bytes.fromhex("0648007803281cbf002070470448007800f00300023818bf01207047")
                   + word(c["role"]) + word(c["ctrl"]) + bytes.fromhex("014601200022ffe7"))
     base = gate - 0xe9d8

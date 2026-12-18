@@ -81,7 +81,9 @@ _Static_assert(offsetof(Wheel, origin_cap) == 72, "Wheel ABI");
 // brightness, group settings and throttle timestamp intact.
 #if IS_R
 void leave_lamp(unsigned group) {
-    *(volatile uint32_t *)0x1000fc20 = 0;
+    // 0x080a8a20 also selects a group (0..16). Only 0xff ends the operation.
+    if (group == 0xff)
+        *(volatile uint32_t *)0x1000fc20 = 0;
     NATIVE(void (*)(unsigned), 0x80a6326)(group);
 }
 #else
@@ -590,7 +592,7 @@ int liveDraw(void *o, unsigned event, void *c) {
 #else
         if (PTR(0x1000fa78))
 #endif
-            label_font(c, (Area){188, 3, 278, 27}, M10 ? "Multi" : "Gr", M10 ? TINT : 65535,
+            label_font(c, (Area){206, 0, 280, 24}, M10 ? "Multi" : "Gr", M10 ? TINT : 65535,
                        0x806ffd0);
         if (FIELD && here())
             paint(c);
