@@ -525,7 +525,7 @@ int liveDraw(void *o, unsigned event, void *c) {
 #if !IS_R
         Area a;
         if (menu6(&a)) {
-            fill(c, a, 0x0841, 8);
+            fill(c, a, 0x18c3, 8);
             Area t = a;
             t.y1 += 15;
             label_font(c, t, MEM8(0x1000ff84) == 165 ? "All-Shoot ON" : "All-Shoot OFF", 0x73ae,
@@ -535,10 +535,6 @@ int liveDraw(void *o, unsigned event, void *c) {
             fill(c, a, 0x18c3, 8);
             if (drawer_focus() == PTR(0x1000ff88) && !FIELD && !EXTRA)
                 menu_frame(c, a);
-            a.y1 += (a.y2 - a.y1 + 1 - 30) / 2;
-            label_font(c, a, "Step", 65535, 0x8078024);
-            a.x1++;
-            a.x2++;
             label_font(c, a, "Step", 65535, 0x8078024);
         }
 #endif

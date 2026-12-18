@@ -65,8 +65,8 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
             title.font = (const void *)(IS_R ? 0x8077c84 : 0x8078024);
             title.align = 2;
             Rect box = *r;
-            int dy = (30 - (r->y2 - r->y + 1)) / 2;
-            box.y -= dy;
+            int h = r->y2 - r->y + 1;
+            box.y = h == 54 ? r->y + 12 : r->y - 5;
             box.y2 = box.y + 30;
             original(ctx, &title, &box, t, 0);
             box.x++;
