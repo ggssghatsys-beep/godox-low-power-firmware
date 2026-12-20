@@ -1,6 +1,6 @@
 # iT32R V1.02 · X5 联动版 · Multi 主控与从属
 
-> **仓库测试版 Phase 6E**　当前 BIN 和[校验表](SHA256SUMS.txt)已同步。Multi 功率轮、次数和频率调节页、机顶与从属的长分母微调显示采用原厂 33 px 数字。中文抽屉保留 30 px 粗体。群拍选灯时，取消部分勾选会给刚取消的组排队发送 OFF。联调中对全部组应用调整后，退出时会恢复实际临时关闭的组。快速重进也会保留待恢复记录。群拍下重复载入相同预设或再次清空时，未变化的组不会收到新的指令。Gr 拖动取消后可再次点按。同组双击窗口为 512 毫秒。有本机 M 行时，D 组只切换 M 和 OFF；E 至 9 组始终只切换 M 和 OFF。补齐主控试闪有效组范围守卫并消除菜单抬手重复刷新。下方下载链接及历史截图对应此前版本。已完成 Unicorn 回放，实机验证待做。
+> **Multi R38（Phase 6E）更新**　当前 BIN 和[校验表](SHA256SUMS.txt)已同步。Multi 功率轮、次数和频率调节页、机顶与从属的长分母微调显示采用原厂 33 px 数字。中文抽屉保留 30 px 粗体。群拍选灯时，取消部分勾选会给刚取消的组排队发送 OFF。联调中对全部组应用调整后，退出时会恢复实际临时关闭的组。快速重进也会保留待恢复记录。群拍下重复载入相同预设或再次清空时，未变化的组不会收到新的指令。Gr 拖动取消后可再次点按。同组双击窗口为 512 毫秒。有本机 M 行时，D 组只切换 M 和 OFF；E 至 9 组始终只切换 M 和 OFF。补齐主控试闪有效组范围守卫并消除菜单抬手重复刷新。历史截图对应此前版本。已完成 Unicorn 离线回归（21 组 659 项检查），实机验证待做。
 
 **iT32R V1.02 · Multi R38 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r38-20261219/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r38-20261219/iT32R_V1.02.bin)
 
