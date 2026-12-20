@@ -1,5 +1,6 @@
 """Replay each firmware suite once and keep separate, complete logs."""
 
+from suite_guard import MIN_PASS
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import subprocess
@@ -19,27 +20,14 @@ def replay(name):
         )
     passed = sum(line.startswith("PASS ") for line in log.read_text().splitlines())
     print(name, passed, "checks", result.returncode, log, flush=True)
-    return not result.returncode
+    return result.returncode == 0 and passed >= MIN_PASS[name]
 
 
 if __name__ == "__main__":
-    assert __debug__
+    from verify_master import verify_all
+
+    # Verify the complete image set before creating or truncating any logs.
+    verify_all()
     with ThreadPoolExecutor(max_workers=3) as pool:
-        ok = list(
-            pool.map(
-                replay,
-                [
-                    "testit",
-                    "testv",
-                    "testrx",
-                    "test_pulse",
-                    "test_multi",
-                    "test_link",
-                    "test_ttl10",
-                    "test_step",
-                    "test_drawer",
-                    "test_frames",
-                ],
-            )
-        )
+        ok = list(pool.map(replay, MIN_PASS))
     sys.exit(0 if all(ok) else 1)

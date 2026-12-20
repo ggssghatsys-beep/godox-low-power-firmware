@@ -1,6 +1,7 @@
 from pathlib import Path
 import sys,subprocess,shutil,hashlib
-assert __debug__
+if not __debug__ or sys.flags.optimize:
+    raise SystemExit("Test7 requires assertions. Remove -O, -OO and PYTHONOPTIMIZE.")
 if Path('base.bin').exists():assert Path('base.bin').read_bytes()==Path('Test5.input').read_bytes()
 else:shutil.copyfile('Test5.input','base.bin')
 subprocess.run([sys.executable,'-B','build.py'],check=True)

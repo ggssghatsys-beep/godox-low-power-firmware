@@ -1,4 +1,5 @@
 """Replay physical SET, dial and touch on the two Multi master images."""
+from suite_guard import run_suite
 from testit import launch, toggle_power, drawer, press, W, H, select
 from test_drawer import frame
 
@@ -61,9 +62,9 @@ def run(r):
     step((110,150),1)
     step((60,150),1)
     assert b.read(W)>20 and b.read(W+3)==20
-    step((35,95),1)
+    step((35,16),1)
     assert b.read(W)==20
-    step((284,24),0)
+    step((154,18),0)
     step('set',0)
     step(-1,0,cursor=1)
     step('set', 0)
@@ -73,9 +74,9 @@ def run(r):
     step(-1, 0, cursor=18)
     frame(b).save(OUT / f'{r}-pick.png')
     step(-1, 0, cursor=19)
-    step((286, 108), 0, cursor=17)
+    step((269, 150), 0, cursor=19)
     assert b.read(W+76,4)==3
-    step('set',0,cursor=17)
+    step('set',0,cursor=19)
     assert not b.read(W+76, 4)
     step((78,24), 0, cursor=1)
     step((80,150), 1)
@@ -107,16 +108,16 @@ def run(r):
     step('set', 1)
     assert not any(b.u.mem_read(E+68,8))
     step('set', 1, 1)
+    step(1, 1, 7)
     step(1, 1, 6)
     step(1, 1, 5)
     step('set', 1)
     assert b.read(E+77)
     step('set', 1, 1)
+    step(1, 1, 7)
     step(1, 1, 6)
     step('set', 0, cursor=1)
     step(-1, 0, cursor=17)
-    step(-1, 0, cursor=18)
-    step(-1, 0, cursor=19)
     step('set', 0, field=0)
     check_lights(3)
     frame(b).save(OUT / f'{r}-return.png')
@@ -132,12 +133,16 @@ def run(r):
     assert not any(b.u.mem_read(E+68,8))
     step('set', 1, 1)
     step(-1, 1, 4)
-    step((285,20), 0, cursor=18)
-    step(1, 0, cursor=19)
+    step((166,20), 0, cursor=18)
+    step(-1, 0, cursor=17)
     step('set', 0, field=0)
     print('PASS Multi link',r)
 
 
-if __name__ == '__main__':
+def main():
     for model in (0,1):
         run(model)
+
+
+if __name__ == "__main__":
+    run_suite(__file__, main)

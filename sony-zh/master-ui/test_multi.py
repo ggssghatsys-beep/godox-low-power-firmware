@@ -1,4 +1,5 @@
 """Exercise the actual LCD during Multi transitions, before any forced redraw."""
+from suite_guard import run_suite
 from testit import H, W, launch, params, press, toggle_power
 from test_drawer import frame
 
@@ -26,8 +27,10 @@ def local_controls(r, role):
         b.tap(156, 111)
         assert b.read(a) == 255
         img = frame(b)
-        box = img.crop((0, 78, 320, 172)).getbbox()
-        assert abs(box[0] + box[2] - 320) <= 2 and box[3] - box[1] == 32, box
+        # Exclude the Power focus border from the OFF glyph measurement.
+        assert img.getpixel((160, 83 if role else 87)) == (255, 255, 255)
+        box = img.crop((12, 92, 308, 150)).getbbox()
+        assert abs(box[0] + box[2] - 296) <= 2 and box[3] - box[1] == 32, box
         img.save(OUT / f'{r}-{role}-off.png')
         b.tap(160, 111)
         assert b.read(a) == saved
@@ -191,10 +194,14 @@ def check(r):
     print('PASS Multi transitions and power',r)
 
 
-if __name__ == '__main__':
+def main():
     for model in (0,1):
         for role in (0, 2):
             local_controls(model, role)
         quick_stress(model)
         check_off(model)
         check(model)
+
+
+if __name__ == "__main__":
+    run_suite(__file__, main)

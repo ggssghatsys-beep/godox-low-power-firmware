@@ -44,8 +44,10 @@ def extend(d,r,patch,dictionary,original,extra):
  ranges=spaces(d,r,patch)+extra
  with tempfile.TemporaryDirectory() as td:
   t=Path(td);dictionary(t)
+  # The native-OFF parent predates the master UI helpers. Headers from 282500a.
   for file in ('native.h','live.c','edit.h','wheel_layout.h','wheel.h','digits.h','rslots.h'):
-   txt=(H/file).read_text()
+   root=H/'legacy' if file in ('native.h','edit.h') else H
+   txt=(root/file).read_text()
    if r:txt=txt.replace('!PTR(0x1000fa78)','!MEM8(0x1000fcda)')
    if r:txt=re.sub(r'0x[0-9a-fA-F]+',lambda m:hex(RMAP.get(int(m[0],16),int(m[0],16))),txt)
    (t/file).write_text(txt)

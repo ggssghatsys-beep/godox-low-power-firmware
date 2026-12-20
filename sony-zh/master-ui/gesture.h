@@ -206,9 +206,13 @@ static int wheel_touch(void *data, int x, int y, int down) {
             W->moved = 1;
             W->focus = 0;
         } else if (ax >= ay + 4 && W->x >= 56 && W->y >= 76) {
+            int old_focus = W->focus;
             W->moved = 2;
             W->focus = 1;
-            refresh_area(62, 76, 319, 132);
+            if (old_focus == 1 && W->focus == 1)
+                refresh_area(62, 76, 319, 132);
+            else
+                refresh();
         } else
             W->moved = 4;
     }
@@ -237,12 +241,15 @@ static int wheel_touch(void *data, int x, int y, int down) {
                 } else
                     open_zoom();
             } else {
+                int old_focus = W->focus;
                 W->focus = 1;
                 if (W->y < 132 && (W->x < 114 || W->x >= 269)) {
                     change10(W->x < 114 ? -1 : 1, 0);
                 } else {
                     change10(0, 1);
                 }
+                if (old_focus != 1)
+                    refresh();
             }
         }
     }

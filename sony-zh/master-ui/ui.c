@@ -16,12 +16,13 @@ extern void original(void *, const Style *, const Rect *, const uint8_t *, void 
 int metric(void *font, uint16_t *d, unsigned ch, unsigned next) {
     if (ch - FIRST >= TOTAL)
         return 0;
-    const uint8_t *m = metrics + 4 * (ch - FIRST);
-    d[2] = m[0];
-    d[3] = m[1];
-    d[4] = m[2];
-    d[5] = m[3] & 15;
-    d[6] = (24 - m[0]) / 2 + (m[3] >> 4);
+    // Packed and range-checked by build_master.dictionary.
+    unsigned m = metrics[ch - FIRST], half = 8 + (m >> 13);
+    d[2] = 2 * half;
+    d[3] = m & 31;
+    d[4] = 16 + ((m >> 5) & 15);
+    d[5] = (m >> 9) & 3;
+    d[6] = 12 - half + ((m >> 11) & 3);
     ((uint8_t *)d)[14] = 1;
     return 1;
 }
@@ -48,7 +49,8 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
     }
     int en = -1;
     if (t && s->font && *t >= 'A' && *t < 0xf0 && t[1]) {
-        // All compact TTL, M and Multi header buttons. Use the original English label in the drawer.
+        en = RD(0x2000152c + 0x44 * IS_R + RD(0x200000d8)) == 1;
+        // Keep the compact header in English. The Chinese drawer uses the 30 px face.
         if (t[0] == 'S' && t[1] == 't' && t[2] == 'e' && t[3] == 'p' && !t[4]) {
             Style title = *s;
             if (r->x2 - r->x == 48 && r->y == 3) {
@@ -60,6 +62,15 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
                 Rect header = *r;
                 header.y = 5;
                 original(ctx, &title, &header, t, 0);
+                return;
+            }
+            if (!en) {
+                Rect card = *r;
+                if (r->y2 - r->y == 53) card.y += 15;
+                card.y2 = card.y + 25;
+                title.font = &face;
+                title.align = 2;
+                original(ctx, &title, &card, step_zh, 0);
                 return;
             }
             title.font = (const void *)(IS_R ? 0x8077c84 : 0x8078024);
@@ -74,7 +85,6 @@ void translate(void *ctx, const Style *s, const Rect *r, const uint8_t *t, void 
             original(ctx, &title, &box, t, 0);
             return;
         }
-        en = RD(0x2000152c + 0x44 * IS_R + RD(0x200000d8)) == 1;
         const uint8_t *p = words;
         while (*p) {
             const uint8_t *a = p, *b = t;

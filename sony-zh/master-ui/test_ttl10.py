@@ -1,4 +1,5 @@
 """Replay December 10 X3 and X3 Pro captures through both native RF FIFOs."""
+from suite_guard import run_suite
 
 from pathlib import Path
 import json, sys
@@ -120,8 +121,7 @@ def properties(run):
     return [tuple(bytes.fromhex(x)) for x in run["properties"]]
 
 
-if __name__ == "__main__":
-    assert __debug__
+def main():
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else H / "output/it"
     for r, model in enumerate(["iT32", "iT32R"]):
         image = next((folder / model).glob("*.bin")).read_bytes()
@@ -192,3 +192,7 @@ if __name__ == "__main__":
             assert replay(r, image, m, normal + native) == (m, 48, 10)
         assert count == 66
         print("PASS", model, count, "addressed group energy and timer checks")
+
+
+if __name__ == "__main__":
+    run_suite(__file__, main)

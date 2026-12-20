@@ -12,8 +12,10 @@ syncR:
 periodicR:
  movs r0,#0
  bl multi_rf
+#ifdef MASTER_UI
  ldr r3,=0x080a4827 // OEM lamp queue, with its busy and rate checks
  blx r3
+#endif
  pop.w {r4-r11,ip,pc}
 .thumb_func
 rearmR:
@@ -22,6 +24,7 @@ rearmR:
  strb.w ip,[r3,#7]
  ldr pc,=0x80a7791
 .ltorg
+#ifdef MASTER_UI
 // The synchronous style transition at 0x804fac0 keeps a 640-byte temporary
 // in the LVGL buffer pool through the next image decode. Scope it to this
 // call instead. Mirror the live locals and two saved arguments in a new
@@ -40,6 +43,7 @@ transitionBeginR:
 transitionEndR:
  add.w sp,sp,#680
  bx lr
+#endif
 // Match the Test7 master drawer. Skip temporary animated style allocations
 // while two large screens are being exchanged. Keep the final native redraw.
 .global drawerR

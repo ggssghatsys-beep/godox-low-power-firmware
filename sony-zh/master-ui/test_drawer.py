@@ -1,4 +1,5 @@
 """Check the ARM encoder, actual visible white borders and unforced LCD updates."""
+from suite_guard import run_suite
 
 import json
 import struct
@@ -102,7 +103,7 @@ def enter(r, m, k):
     print("PASS SET", r, m, k, flush=True)
 
 
-if __name__ == "__main__":
+def main():
     results = {}
     for r in (0, 1):
         for m, brand, role in (
@@ -118,3 +119,7 @@ if __name__ == "__main__":
         for m, k in ((0, 8), (2, 5), (2, 6), (0, 5), (0, 6)):
             enter(r, m, k)
     (out / "orders.json").write_text(json.dumps(results, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    run_suite(__file__, main)

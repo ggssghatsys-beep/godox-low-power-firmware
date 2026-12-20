@@ -1,4 +1,5 @@
 """Drive OEM Multi on-camera + receiver, from touch/SPI to the native timing lookup."""
+from suite_guard import run_suite
 
 from testv import H, cfg, Board
 from vsim import BASE
@@ -201,8 +202,7 @@ def run(m, mode, remote=0):
     print("PASS", m, tag, "Multi touch, native LCD state, timing lookup, re-entry")
 
 
-if __name__ == "__main__":
-    assert __debug__
+def main():
     failed = []
     for m in sys.argv[1:] or cfg:
         for mode, remote in [(0, 0), (2, 0), (2, 5), (2, 15)]:
@@ -211,4 +211,9 @@ if __name__ == "__main__":
             except Exception:
                 failed.append((m, mode, remote))
                 traceback.print_exc()
-    assert not failed, failed
+    if failed:
+        raise SystemExit(f"Failed cases {failed}")
+
+
+if __name__ == "__main__":
+    run_suite(__file__, main)

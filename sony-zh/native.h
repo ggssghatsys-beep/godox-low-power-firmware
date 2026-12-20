@@ -2,6 +2,7 @@
 extern unsigned lv_tick_get(void);
 #include <stdint.h>
 #include <stddef.h>
+#include "flash_math.h"
 
 #define MEM8(address) (*(volatile uint8_t *)(address))
 #define MEM16(address) (*(volatile uint16_t *)(address))
@@ -33,16 +34,11 @@ static const struct {
     uint8_t mm;
     char label[4];
 } focal_steps[] = {
-    {0, ""}, FOCAL_STEP(24), FOCAL_STEP(28), FOCAL_STEP(35), FOCAL_STEP(50),
-    FOCAL_STEP(70), FOCAL_STEP(80), FOCAL_STEP(105), FOCAL_STEP(135), FOCAL_STEP(200)
+    {0, ""}, FOCAL_VALUES(FOCAL_STEP)
 };
+_Static_assert(sizeof focal_steps / sizeof *focal_steps == ZOOM_MAX + 1, "zoom ABI");
 #undef FOCAL_STEP
 static const char min_power[4][8] = {"1/128", "1/256", "1/512", "1/1024"};
-static __attribute__((noinline)) int bound(int x, int lo, int hi) {
-    if (x < lo) return lo;
-    return x > hi ? hi : x;
-}
-
 static int magnitude(int n) { return n < 0 ? -n : n; }
 
 static unsigned step_index(void) { return (STATE->cap - 70) / 10; }
@@ -55,26 +51,30 @@ static int active_cap(void) {
 
 static int third_max(int cap) { return (cap / 10) * 3; }
 
-static int third_to_deci(int idx) {
-    int rem = idx % 3;
-    return (idx / 3) * 10 + (rem == 2 ? 7 : rem == 1 ? 3 : 0);
-}
 static __attribute__((noinline)) void *top_layer(void) {
     void *display = NATIVE(void *(*)(void), 0x08042f54)();
     return display ? *(void **)((uint8_t *)display + 0x20) : NULL;
 }
 static __attribute__((noinline)) unsigned zoom_choice(unsigned group) {
-    return STATE->zoom[group] & 15U;
+    return zoom_index(STATE->zoom[group] & 15U);
 }
-static void fill_opa(void *ctx, Area area, uint16_t color, unsigned radius, uint8_t opacity) {
-    union { uint32_t align; uint16_t words[28]; uint8_t bytes[56]; } dsc;
-    NATIVE(void (*)(void *, unsigned), 0x0804b618)(&dsc, sizeof dsc);
-    dsc.words[0] = radius;
-    dsc.bytes[3] = opacity;
-    dsc.words[2] = color;
+typedef union { uint32_t align; uint16_t words[28]; uint8_t bytes[56]; } RectDrawDesc;
+_Static_assert(sizeof(RectDrawDesc) == 56 && _Alignof(RectDrawDesc) == 4, "LVGL rect ABI");
+static void rect_init(RectDrawDesc *dsc, unsigned radius) {
+    NATIVE(void (*)(void *, unsigned), 0x0804b618)(dsc, sizeof *dsc);
+    dsc->words[0] = radius;
+}
+static void rect_draw(void *ctx, RectDrawDesc *dsc, const Area *area) {
     void (*draw)(void *, void *, const Area *) =
         *(void (**)(void *, void *, const Area *))((uint8_t *)ctx + 0x10);
-    if (draw) draw(ctx, &dsc, &area);
+    if (draw) draw(ctx, dsc, area);
+}
+static void fill_opa(void *ctx, Area area, uint16_t color, unsigned radius, uint8_t opacity) {
+    RectDrawDesc dsc;
+    rect_init(&dsc, radius);
+    dsc.bytes[3] = opacity;
+    dsc.words[2] = color;
+    rect_draw(ctx, &dsc, &area);
 }
 
 static void fill(void *ctx, Area area, uint16_t color, unsigned radius) {

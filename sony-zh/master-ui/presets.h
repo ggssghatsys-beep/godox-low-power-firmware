@@ -5,6 +5,9 @@ static unsigned power_pos(unsigned g, int packed) {
     unsigned j = g == 0 ? 4 : g <= 4 ? g - 1 : g;
     return packed ? (j < 5 ? j : j + 5) : (j < 5 ? 3 * j + 1 : 2 * j + 6);
 }
+#if !IS_R
+__attribute__((noinline))
+#endif
 static void mark_gr(uint8_t *r, int packed, unsigned fields) {
     if (fields & 1) {
         for (int j = 0; j < 17; j++)
@@ -80,40 +83,45 @@ static unsigned gr_native(unsigned i, int apply) {
         hide_groups(hide, 1);
     return rc;
 }
-static __attribute__((noinline)) void multi_apply_state(const Pulse *t, const uint8_t *zpack,
-                                                        int has_zoom, unsigned hide) {
-    for (int j = 0; j < 17; j++)
-        W->p[j] = t[j];
-    if (has_zoom) {
-        STATE->managed = 0;
-        for (int j = 0; j < 16; j++) {
-            unsigned z = zpack[j / 2] >> (4 * (j & 1)) & 15;
-            STATE->zoom[j] = z == 15 ? 0 : z;
-            STATE->sent[j] = 0;
-            if (z != 15)
-                STATE->managed |= 1u << j;
+// A null preset clears enable and zoom while retaining the local pulse values.
+// Both slot decoders already enforce OFF for hidden rows. Compare the decoded
+// state before overwriting it, including managed AUTO versus unmanaged zoom.
+static __attribute__((noinline)) void multi_rows(const Pulse *t, const uint8_t *zpack, int has_zoom) {
+    start10();
+    unsigned changed = 0, managed = STATE->managed;
+    for (int g = 0; g < 17; g++) {
+        Pulse old = W->p[g], next = old;
+        if (t) next = t[g];
+        else next.power |= 128;
+        W->p[g] = next;
+        if (!g) continue; // Local M has no radio bit.
+        unsigned i = g - 1, bit = 1u << i;
+        if (old.power != next.power || old.count != next.count || old.hz != next.hz)
+            changed |= bit;
+        if (has_zoom) {
+            unsigned z = zpack ? zpack[i / 2] >> (4 * (i & 1)) & 15 : 15;
+            managed &= ~bit;
+            if (z != 15) managed |= bit;
+            else z = 0;
+            if (STATE->zoom[i] != z) changed |= bit;
+            STATE->zoom[i] = z;
+            STATE->sent[i] = 0;
         }
     }
-    W->ready = W->sel = 1;
+    changed |= managed ^ STATE->managed;
+    STATE->managed = managed;
+    W->dirty |= shoot_all10() ? changed : 65535;
     W->press = W->key = W->focus = W->panel = 0;
-    W->dirty = 65535;
-    EX10(7) = 0;
+    W->synced = 0;
+}
+static void multi_apply_state(const Pulse *t, const uint8_t *zpack, int has_zoom, unsigned hide) {
+    multi_rows(t, zpack, has_zoom);
+    W->sel = 1;
     MEM8(0x20000af9) = (MEM8(0x20000af9) & ~3) | 2;
     hide_groups(hide, 1);
 }
-static __attribute__((noinline)) void multi_clear_state(void) {
-    start10();
-    for (int j = 0; j < 17; j++)
-        W->p[j].power |= 128;
-    STATE->managed = 0;
-    for (int j = 0; j < 16; j++) {
-        STATE->zoom[j] = 0;
-        STATE->sent[j] = 0;
-    }
-    W->ready = 1;
-    W->dirty = 65535;
-    W->panel = W->focus = W->press = W->key = 0;
-    EX10(7) = 0;
+static void multi_clear_state(void) {
+    multi_rows(NULL, NULL, 1);
 }
 static __attribute__((noinline)) unsigned apply_gr_fallback(unsigned i) {
     uint8_t prev = MEM8(0x20000af9);

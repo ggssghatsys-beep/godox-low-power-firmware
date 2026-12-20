@@ -5,11 +5,16 @@ static unsigned pick_bits(unsigned k, unsigned choices) {
         return choices;
     return 1u << PICK_ROW(k);
 }
-static void pick_light(unsigned k) {
-    unsigned choices = ELIGIBLE, bits = pick_bits(k, choices);
+static void pick_light(unsigned k, unsigned choices) {
+    unsigned bits = pick_bits(k, choices);
     if (!(choices & bits))
         return;
     unsigned old = MEMBERS;
-    select_members(k == 17 ? (old == bits ? 0 : bits) : old ^ bits);
-    route_test();
+    unsigned mask = k == 17 ? (old == bits ? 0 : bits) : old ^ bits;
+#ifdef SELECT_ONLY
+    if (SELECT_ONLY) SEL = mask;
+    else
+#endif
+        select_members_mask(mask, choices);
+    route_test(old);
 }

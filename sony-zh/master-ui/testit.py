@@ -1,4 +1,5 @@
 """Drive real LVGL touch and encoder timers in the built Cortex-M images."""
+from suite_guard import run_suite
 
 from pathlib import Path
 import struct, sys, os, json, hashlib
@@ -356,17 +357,17 @@ def run(r):
     assert b.read(W + 73) == 1
     b.tap(63, 150)
     assert params(b, 2)[0] == 100
-    b.tap(35, 96)
+    b.tap(35, 16)
     assert bytes(b.u.mem_read(W, 51)) == snapshot
-    b.tap(284, 24)
+    b.tap(155, 18)
     pick(b, 2)
     b.tap(107, 149)
-    b.tap(245, 23)
+    b.tap(245, 53)
     b.tap(62, 150)
     assert params(b, 2)[0] == 100 and params(b, 1)[0] == snapshot[3]
     b.tap(269, 106)
-    b.tap(284, 24)
-    b.tap(270, 150)
+    b.tap(155, 18)
+    b.tap(284, 105)
     assert params(b, 2)[0] == 100
     b.tap(70, 120)
     b.capture("preset")
@@ -481,10 +482,9 @@ def small(r):
     print("PASS", r, "16-row mount, A to 9 and wrap")
 
 
-if __name__ == "__main__":
+def main():
     import traceback
 
-    assert __debug__
     failed = []
     for r in (0, 1):
         for fn in [parity, palette, run, gr, slots, small]:
@@ -493,4 +493,9 @@ if __name__ == "__main__":
             except Exception:
                 failed.append((r, fn.__name__))
                 traceback.print_exc()
-    assert not failed, failed
+    if failed:
+        raise SystemExit(f"Failed cases {failed}")
+
+
+if __name__ == "__main__":
+    run_suite(__file__, main)

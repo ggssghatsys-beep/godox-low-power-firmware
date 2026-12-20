@@ -28,7 +28,7 @@ static void zoom_row(void *c, int y, unsigned g, int focus, int edit) {
     fill(c, (Area){62, y + 32, 81, y + 36}, mc, 1);
     fill(c, (Area){282, y + 32, 301, y + 36}, pc, 1);
     fill(c, (Area){290, y + 24, 294, y + 43}, pc, 1);
-    if (!z || z > 9) {
+    if (!z) {
         label_font(c, (Area){126, y + 19, 237, y + 50}, "ZoomAuto", 65535, 0x8078024);
         return;
     }
@@ -50,14 +50,11 @@ static __attribute__((noinline)) void zoom_list(void *c, int multi) {
         count = bound(count_bits(mask), 0, 2);
         editing = W->focus == 4;
     } else {
-        void *root = PTR(0x200019e8), *group = PTR(0x20001058);
-        if (!root || !group || !NATIVE(int (*)(void *), 0x804e4b4)(root))
-            return;
-        uint8_t *attr = *(uint8_t **)((uint8_t *)root + 8);
-        if (!attr || (count = *(unsigned *)(attr + 4)) != 16 + B10 || !(rows = *(void ***)attr))
-            return;
-        focus = NATIVE(void *(*)(void *), 0x804854c)(group);
-        editing = NATIVE(int (*)(void *), 0x8048540)(group);
+        void *group = PTR(0x20001058);
+        if (!group || !(rows = gr_rows())) return;
+        count = 16 + B10;
+        focus = it_focused(group);
+        editing = it_editing(group);
     }
     // Preserve LVGL's invalidated rectangle, including partial DMA strips.
     // A sliding row must not paint on top of the mode name or status icons.

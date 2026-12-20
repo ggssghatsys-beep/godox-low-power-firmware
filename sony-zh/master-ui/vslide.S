@@ -1,3 +1,4 @@
+#include "vabi.h"
 .syntax unified
 .cpu cortex-m4
 .thumb
@@ -45,20 +46,8 @@ gr_tenths:
  cmp r1,#0
  it lt
  movlt r1,#0
- // The Gr widget can still have its previous 30/100 range after a step
- // switch. Honor accelerated endpoints before the native power cap.
- ldr ip,=0x1000fbc0
- ldrb r2,[ip,#87]
- cmp r2,#8
- bne 2f
- ldrb r2,[ip,#81]
- cmp r2,#1
- it eq
- moveq r1,#0
- cmp r2,#2
- it eq
- moveq r1,r4
-2:
+ // TX Gr never owns the local Multi slider. Clamp the relative travel
+ // here and leave the native conversion and power cap in control.
  cmp r1,r4
  it gt
  movgt r1,r4
@@ -78,15 +67,15 @@ preset_validate:
  b.w preset_hash
 .thumb_func
 preset_store:
- tst r8,#128
+ tst r8,#MULTI_SAVE
  bne 1f
- ldr r2,=0x1000fe90
- ldrb r0,[r2]
+ ldr r2,=PRESET_CACHE
+ ldrb r0,[r2,#PRESET_INDEX]
  // Erase this slot's Multi extension on native deletion or Gr save.
- and r1,r0,#7
- movs r3,#11
+ and r1,r0,#SLOT_MASK
+ movs r3,#EXT_TAIL
  mla r1,r1,r3,sl
- adds r1,#156
+ adds r1,#EXT_NATIVE
  mov ip,r0
  movs r0,#255
 2:
@@ -103,7 +92,7 @@ preset_store:
 .global preset_checksum
 .thumb_func
 preset_checksum:
- movs r1,#156
+ movs r1,#EXT_NATIVE
  mov r2,r8
  b.w preset_hash
 
@@ -117,3 +106,30 @@ v100_multi_dec_tramp:
  ldrb r1,[r6]
  bl v100_multi_dec
  pop {r4,pc}
+
+// Displaced prologue of the shared Gr link transaction routine.
+.section .text.gr_link_operation,"ax",%progbits
+.global gr_link_operation
+.thumb_func
+gr_link_operation:
+ push.w {r4-r11,lr}
+ b.w gr_link_tail
+
+.section .text.gr_menu_key,"ax",%progbits
+.global gr_menu_key
+.thumb_func
+gr_menu_key:
+ push {r4,lr}
+ ldr r4,=screen_number
+ b.w gr_menu_tail
+
+// Release a still-open modal before LVGL allocates the next screen.
+.section .text.selection_nav,"ax",%progbits
+.global selection_nav
+.thumb_func
+selection_nav:
+ push.w {r3-r11,lr}
+ push {r0,r1}
+ bl selection_depart
+ pop {r0,r1}
+ b.w nav_tail

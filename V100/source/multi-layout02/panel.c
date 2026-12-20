@@ -63,7 +63,7 @@ static void write_row(int i,int p,int n,int h,int z){
 }
 #define store_row(i,a) write_row(i,(a).power,(a).count,(a).hz,(a).zoom)
 #define read_row(i) ((LinkRow){S->row[i].p,S->row[i].n,S->row[i].h,S->row[i].z})
-#include "../../../sony-zh/edit.h"
+#include "../../../sony-zh/legacy/edit.h"
 _Static_assert(offsetof(Panel,menu)+1+sizeof(LinkEdits)<=0xb0,"link snapshot");
 static void open_link(void){
  zero_edits();S->page=LINK;S->field=1;S->selected=0;

@@ -76,6 +76,20 @@ aux6:
 .global action6
 .thumb_func
 action6:
+#ifndef MASTER_UI
+ // Test7 input iT32_V1.18.input, 0x0806a1fe..0x0806a211. The historical
+ // Multi menu ignored action 3. Master UI routes it to clear6 instead.
+ ldr r2,=0x20000af9
+ ldrb r2,[r2]
+ and r2,r2,#3
+ cmp r2,#2
+ bne 1f
+ cmp r0,#3
+ bne 1f
+ movs r0,#0
+ bx lr
+1:
+#endif
  cmp r0,#2
  bne nondelete
  ldr pc,=0x8090bd1

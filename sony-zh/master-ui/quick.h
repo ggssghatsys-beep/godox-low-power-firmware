@@ -3,7 +3,9 @@
 typedef struct {
     uint32_t hidden;
     uint8_t directRx[4]; // FIFO transaction state in ttl10.c
-    uint8_t quick, cursor, reservedTap, origin, grPress, grMoved, saved[2];
+    uint8_t quick, cursor, reservedTap, origin : 1, grPress : 1, grMoved : 1;
+    volatile uint16_t masked_off; // Radio writes survive overlay resets until the row drains.
+    uint8_t saved[2];
     int16_t carry, prev, gx, gy;
     union {
         uint32_t sample, draft;
@@ -11,10 +13,11 @@ typedef struct {
     void *root;
 } Quick;
 _Static_assert(__builtin_offsetof(Quick, directRx) == 4, "Direct EV state");
-#define Q ((Quick *)0x1000f530)
-_Static_assert(sizeof(Quick) <= 32, "selection state");
-// Heap ends below this block. Quick, LinkEdits, Wheel and glyph scratch
-// start at f530, f550, f5a0 and f600 respectively after relocation.
+#define QUICK_BASE 0x1000f530
+#define Q ((Quick *)QUICK_BASE)
+_Static_assert(sizeof(Quick) == 32 && offsetof(Quick, masked_off) == 12 && offsetof(Quick, saved) == 14, "selection state");
+// Heap ends below this block. Hidden (f520), Quick (f530), LinkEdits (f670
+// before relocation), Wheel and glyph scratch sit in this reserved CCM tail.
 typedef struct {
     uint32_t gr_saved_mode;
     // Keep the pre-hide focus until the user moves off the fallback row.
@@ -22,7 +25,8 @@ typedef struct {
     uint32_t multi_saved_on;
     uint8_t gr_last_focus, multi_last_sel, cold, latch;
 } Hidden;
-#define HIDDEN ((Hidden *)0x1000f520)
+#define HIDDEN_BASE 0x1000f520
+#define HIDDEN ((Hidden *)HIDDEN_BASE)
 _Static_assert(sizeof(Hidden) == 16, "CCM shadow");
 static void start10(void);
 static void open_pick(void);
@@ -57,16 +61,32 @@ static __attribute__((noinline)) unsigned count_bits(unsigned m) {
     }
     return n;
 }
+// The R build substitutes its popup byte for the original popup pointer.
+static __attribute__((noinline)) int popups_clear(void) {
+    return !PTR(0x1000fa78) && !PTR(0x1000ffbc);
+}
+static __attribute__((noinline)) int input_clear(void) {
+    return popups_clear() && !MEM8(0x20000bdd) && !MEM8(0x20000bde) &&
+           !MEM8(0x20000b86) && !MEM8(0x20000b70) && !MEM8(0x20000ab7);
+}
+// Drawer and page eligibility depend on the caller (Gr also allows zoom).
+static __attribute__((noinline)) int tx_ready(void) {
+    return B10 <= 1 && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 && input_clear();
+}
 static __attribute__((noinline)) int master_ready(void) {
-    return B10 <= 1 && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 && !MEM8(0x20000db4) &&
-           !MEM8(0x20000bdd) && !MEM8(0x20000bde) && !MEM8(0x20000b86) && !MEM8(0x20000b70) &&
-           !MEM8(0x20000ab7) && !PTR(0x1000ffbc) && !PTR(0x1000fa78);
+    return !MEM8(0x20000db4) && tx_ready();
 }
 static int wheel_live(void) {
     return M10 && !STATE->page && master_ready();
 }
 static __attribute__((noinline)) int gr_live(void) {
     return !M10 && STATE->page <= 1 && master_ready();
+}
+static __attribute__((noinline)) void **gr_rows(void) {
+    uint8_t *root = PTR(0x200019e8);
+    if (!root || B10 > 1 || !it_valid(root)) return 0;
+    uint8_t *attr = PTR(root + 8);
+    return attr && *(unsigned *)(attr + 4) == 16 + B10 ? *(void ***)attr : 0;
 }
 static int selected_row(void *root, void *row, int *total) {
     uint8_t *attr = *(uint8_t **)((uint8_t *)root + 8);
@@ -142,22 +162,19 @@ static __attribute__((noinline)) void gr_layout(int behind_drawer) {
     if (behind_drawer) {
         if (M10 || B10 > 1 || MEM8(0x20000be3) != 1 || STATE->page || MEM8(0x20000bde)) return;
     } else if (!gr_live() || Q->root == root) return;
-    if (!root || !NATIVE(int (*)(void *), 0x804e4b4)(root))
-        return;
-    uint8_t *attr = *(uint8_t **)((uint8_t *)root + 8);
-    if (!attr || *(unsigned *)(attr + 4) != 16 + B10)
-        return;
+    void **rows = gr_rows();
+    if (!rows) return;
+    uint8_t *attr = PTR((uint8_t *)root + 8);
     Q->root = behind_drawer ? 0 : root;
     attr[24] &= ~3u; // LV_SCROLLBAR_MODE_OFF on Gr master list
-    void **rows = *(void ***)attr;
     unsigned mask = visible_mask();
     for (unsigned i = 0; i < 16 + B10; i++) {
         unsigned g = i + 1 - B10;
         void *row = rows[i];
         if (mask >> g & 1)
-            NATIVE(void (*)(void *, unsigned), 0x804c0be)(row, 1);
+            it_clear_flag(row, 1);
         else
-            NATIVE(void (*)(void *, unsigned), 0x804b792)(row, 1);
+            it_add_flag(row, 1);
     }
     if (Q->hidden)
         mute_hidden();
@@ -175,7 +192,7 @@ static __attribute__((noinline)) void gr_layout(int behind_drawer) {
     *(int16_t *)(attr + 18) = -span - rank * 71;
     placeRows(root, span);
     if (!behind_drawer && mask)
-        NATIVE(void (*)(void *), 0x804842c)(rows[g + B10 - 1]);
+        it_focus(rows[g + B10 - 1]);
     invalidate(root);
 }
 #define HIDE_BASE  0x0800A800u
@@ -183,10 +200,17 @@ static __attribute__((noinline)) void gr_layout(int behind_drawer) {
 #define HIDE_MASK  0x1ffffu
 #define HIDE_V2    0xa6000000u
 #define FLASH_API (IS_R ? 0x08019CF0u : 0x08019DA8u)
+// Test7 link_group_can_ttl: the four TTL slots are M/A/B/C or A/B/C/D.
+enum { GR_TTL, GR_MANUAL, GR_OFF };
+static int gr_can_ttl(unsigned g) {
+    return g == 0 ? B10 == 1 : g <= 3 || (g == 4 && !B10);
+}
 static __attribute__((noinline)) volatile uint8_t *gr_mode(unsigned g) {
     return (volatile uint8_t *)(g < 5 ? 0x20000afa + g + B10 - 1 : 0x1000ffa0 + 2 * (g - 5));
 }
 static __attribute__((noinline)) void set_mode(unsigned g, unsigned mode) {
+    // Hide/restore may replay a mode saved with a different mount.
+    if (mode == GR_TTL && !gr_can_ttl(g)) mode = GR_MANUAL;
     *gr_mode(g) = mode;
     if (g < 5)
         MEM8(0x1000ffc0 + (g + B10 - 1) * 6) = mode;
@@ -410,9 +434,23 @@ static void quick_key(int d, int click) {
     else if (d)
         refresh();
 }
+enum { GRID_COLS = 6, GRID_ROWS = 3, CELL_X = 52, CELL_W = 50,
+       QUICK_TOP = 2, QUICK_STEP = 43, PICK_TOP = 4, PICK_STEP = 42 };
+static int cell_x(int i) { return 2 + i % GRID_COLS * CELL_X; }
+static int cell_y(int i, int top, int pitch) { return top + i / GRID_COLS * pitch; }
+static int grid_hit(int x, int y, int top, int pitch, int strict) {
+    y -= top;
+    if (strict) {
+        x -= 2;
+        if (x < 0 || y < 0 || x >= GRID_COLS * CELL_X || y >= GRID_ROWS * pitch ||
+            x % CELL_X >= CELL_W || y % pitch >= pitch - 2) return -1;
+        return y / pitch * GRID_COLS + x / CELL_X;
+    }
+    return bound(y / pitch, 0, GRID_ROWS - 1) * GRID_COLS + bound(x / CELL_X, 0, GRID_COLS - 1);
+}
 static int quick_hit(int x, int y) {
     return y >= 130 ? (x < 64 ? CANCEL : ACCEPT)
-                    : bound((y - 2) / 43, 0, 2) * 6 + bound(x / 52, 0, 5);
+                    : grid_hit(x, y, QUICK_TOP, QUICK_STEP, 0);
 }
 static int quick_touch(int x, int y, int down) {
     if (!Q->quick)

@@ -1,12 +1,14 @@
 # 普通 iT32 V1.18 · Multi 主控与从属
 
-**iT32 V1.18 · Multi R37 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r37-20261218/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r37-20261218/iT32_V1.18.bin)
+> **仓库测试版 Phase 6E**　当前 BIN 和[校验表](SHA256SUMS.txt)已同步。Multi 功率轮、次数和频率调节页、机顶与从属的长分母微调显示采用原厂 33 px 数字。中文抽屉保留 30 px 粗体。群拍选灯时，取消部分勾选会给刚取消的组排队发送 OFF。联调中对全部组应用调整后，退出时会恢复实际临时关闭的组。快速重进也会保留待恢复记录。群拍下重复载入相同预设或再次清空时，未变化的组不会收到新的指令。Gr 拖动取消后可再次点按。同组双击窗口为 512 毫秒。有本机 M 行时，D 组只切换 M 和 OFF；E 至 9 组始终只切换 M 和 OFF。补齐主控试闪有效组范围守卫并消除菜单抬手重复刷新。下方下载链接及历史截图对应此前版本。已完成 Unicorn 回放，实机验证待做。
+
+**iT32 V1.18 · Multi R38 + TTL 1210 正式版**　[下载 ZIP](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r38-20261219/iT32-Multi.zip) · [iT32_V1.18.bin](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r38-20261219/iT32_V1.18.bin)
 
 仅适用于普通 iT32。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
 [本机型截图](../screens/iT32/) · [源码](source/) · [固件校验](SHA256SUMS.txt) · [测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json) · [完整中文说明书](../docs/iT32-使用说明书.md)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r37-20261218) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r38-20261219) · [界面图集](../screens/iT32/) · [源码和重建](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/)
 
 ## Multi R37 更新
 

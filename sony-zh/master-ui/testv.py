@@ -1,4 +1,5 @@
 """Drive the packaged V100 firmware with native pointer and encoder samples."""
+from suite_guard import run_suite
 
 from pathlib import Path
 import sys, json, hashlib, traceback
@@ -48,7 +49,7 @@ def last_groups(m):
     px = shot('last-list')
     assert b.u.mem_read(S + 73, 1)[0] == target and b.u.mem_read(S + 80, 1)[0] == 0
     for top in (42, 128, 214):
-        assert sum(px[y*480+x] == 65535 for y in range(top+10, top+56)
+        assert sum(px[y*480+x] == 0x630c for y in range(top+10, top+56)
                    for x in range(6, 43)) > 45, (m, top)
     for enabled in (True, False, True):
         gesture([(190, 248)])
@@ -92,6 +93,8 @@ def run(m):
     def tap(x, y):
         feed(x, y)
         feed(x, y, 0)
+        if byte(75) == 3 and not u.mem_read(b.ui + 2, 1)[0]:
+            b.layout_now()
 
     def drag(points):
         for x, y in points:
@@ -105,6 +108,7 @@ def run(m):
         return u.mem_read(S + k, 1)[0]
 
     def shot(tag):
+        root = b.rd(b.ui + (0x64 if byte(75) == 3 else 0x68))
         print(
             m,
             tag,
@@ -274,10 +278,13 @@ def run(m):
     b.settle()
     shot("back")
     zoom_state(False)
+    assert byte(72) == 0  # A was edited, even when the edge drag crossed B.
     drag([(x, 100) for x in [465, 415, 350, 295, 203]])
     shot("zoomSwipe")
     zoom_state(True)
     tap(237, 330)
+    zoom_state(True)
+    tap(80, 330)
     zoom_state(False)
     a = sync()
     assert (
@@ -285,7 +292,25 @@ def run(m):
         and (11, 189, 33) in a
     )
     original = bytes(u.mem_read(S, 64))
-    tap(332, 18)
+
+    def link():
+        tap(332, 18)
+        b.settle()
+        feed(0, 0, 0)  # Open native tile 11 after the menu transition.
+        b.layout_now()
+        assert byte(75) == 3 and u.mem_read(b.ui + 7, 1)[0] == 5
+
+    def close_link():
+        nonlocal root
+        tap(430, 200)
+        feed(0, 0, 0)
+        b.settle()
+        feed(0, 0, 0)
+        b.layout_now()
+        root = b.rd(b.ui + 0x68)
+        assert u.mem_read(b.ui + 7, 1)[0] == 1
+
+    link()
     assert byte(75) == 3
     pick = shot("linkPick")
     for i in range(1 - shift, 3):
@@ -299,22 +324,9 @@ def run(m):
         return b.rd(S + 104)
 
     def test_key(local):
-        from unicorn.arm_const import UC_ARM_REG_SP, UC_ARM_REG_PC, UC_ARM_REG_R0
-        from vsim import BASE, SP
-
-        pc = BASE + dict(C=0x869A, F=0x9206, N=0x840A, O=0x85B2, S=0x91FE)[m]
-        saved = u.context_save()
-        stop = pc + 16  # after CMP, before the conditional return
+        from strobe import replay_test
         b.wire.clear()
-        u.reg_write(UC_ARM_REG_SP, SP)
-        u.emu_start(pc | 1, stop, count=1000000)
-        assert u.reg_read(UC_ARM_REG_PC) == stop and u.reg_read(UC_ARM_REG_SP) == SP, (
-            m,
-            hex(u.reg_read(UC_ARM_REG_PC)),
-            local,
-        )
-        assert (u.reg_read(UC_ARM_REG_R0) == 0) == local
-        u.context_restore(saved)
+        replay_test(b, not local)
         assert b.wire.count(bytes.fromhex("7fd509353b")) == 1
         return {
             b.wire[i + 2]: b.wire[i + 4]
@@ -344,9 +356,9 @@ def run(m):
     assert powers[10] == 100 and powers[11] == 255, powers
     tap(394, 299)
     assert not selected()
-    tap(430, 200)
+    close_link()
     assert not byte(75) and (11, 189, 33) in sync()
-    tap(332, 18)
+    link()
     tap(169, 295)
     shot("linkValue")
     b.feed("wheel", diff=1)
@@ -361,9 +373,9 @@ def run(m):
     assert row(0) == [97, 3, 5, 2] and row(1)[0] == 33
     tap(400, 204)
     tap(55, 47)
-    tap(430, 200)
+    close_link()
     assert not byte(75) and row(0) == [97, 3, 5, 2] and row(1)[0] == 33
-    tap(332, 18)
+    link()
     tap(169, 295)
     tap(212, 47)
     tap(95, 251)
@@ -373,13 +385,20 @@ def run(m):
     tap(400, 47)
     assert row(0) == [97, 3, 5, 2]
     tap(55, 47)
-    tap(430, 200)
+    close_link()
     assert not byte(75)
     b.nav(5)
     u.mem_write(c["ctrl"], b"\0")
     b.nav(1)
     root = b.rd(b.ui + 0x68)
-    check_badges(shot("Gr"))
+    gr = shot("Gr")
+    check_badges(gr)
+    # Zoom leaves A focused. Select M first on mounts with a local row,
+    # so the following badge tap changes mode on the focused first row.
+    if shift and gr[82 * 480] != 65535:
+        tap(24, 82)
+        b.settle()
+        assert shot("GrM")[82 * 480] in (65535, 0xfce1)
 
     def gr_power():
         return u.mem_read(c["ctrl"] + 13, 1)[0]
@@ -419,8 +438,7 @@ def run(m):
     )
 
 
-if __name__ == "__main__":
-    assert __debug__
+def main():
     failed = []
     for m in sys.argv[1:] or cfg:
         try:
@@ -429,4 +447,9 @@ if __name__ == "__main__":
         except Exception:
             failed.append(m)
             traceback.print_exc()
-    assert not failed, failed
+    if failed:
+        raise SystemExit(f"Failed cases {failed}")
+
+
+if __name__ == "__main__":
+    run_suite(__file__, main)

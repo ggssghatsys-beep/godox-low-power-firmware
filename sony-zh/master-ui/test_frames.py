@@ -1,5 +1,7 @@
 """Replay timer-driven refreshes without forcing a redraw between touches."""
+from suite_guard import run_suite
 
+import hashlib
 import json
 from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R2
@@ -11,12 +13,21 @@ def run(m, c):
     n = 0
     path = H / "output/v100" / c["name"]
     paint = json.loads(path.with_suffix(".json").read_text())["symbols"]["display"]
+    # Full RGB565 frames captured before B2, after B1/B3/B4. Include all
+    # headers, clipped rows, badges, outlines and native footer pixels.
+    golden = dict(
+        C='fadfe538176283ac7b4504b1f642823ca78fd44be9ddb8a9321f35346b66c5aa',
+        F='da92f99ff3c29d1179c2165b2fb872330245348903d94986fca0dc42c762c189',
+        N='ebea45a920e0d9cb1d9be9fe7962947932d8ad49994e9b5cf5cefc8b3068cb8a',
+        O='756effb7bf97cdec4cc5d21fb48ee19d11ef747cf9601ef7ef40238709438244',
+        S='ebea45a920e0d9cb1d9be9fe7962947932d8ad49994e9b5cf5cefc8b3068cb8a',
+    )
+    sequence = hashlib.sha256()
     raw = []
 
     def before_flush(cpu, *_):
         pixels = cpu.reg_read(UC_ARM_REG_R2)
-        # The old Gr +/- and power text must never be painted underneath Multi.
-        raw.append(bytes(cpu.mem_read(pixels + 2 * 42 * 480, 2 * 254 * 480)))
+        raw.append(bytes(cpu.mem_read(pixels, 480 * 360 * 2)))
 
     b.u.hook_add(UC_HOOK_CODE, before_flush, begin=paint, end=paint)
     b.u.ctl_remove_cache(paint, paint+4)
@@ -31,9 +42,8 @@ def run(m, c):
         b.call(b.refresh, b.timer)
         assert len(raw) == len(b.frames)
         for native, frame in zip(raw, b.frames):
-            pair = b.u.mem_read(S + 75, 1)[0] == 1
-            for y in range(254):
-                assert not any(native[2*(480*y+(0 if pair else 46)):2*(480*y+478)]), (m,n,y)
+            assert native == frame, (m, n, 'late composition')
+            sequence.update(hashlib.sha256(frame).digest())
             n += 1
             px = memoryview(frame).cast("H")
             if b.u.mem_read(S + 75, 1)[0] == 1:
@@ -90,10 +100,14 @@ def run(m, c):
             feed(222, y)
         for _ in range(10):
             feed(222, y, 0)
-    assert n >= 25, n
+    assert n == 122 and sequence.hexdigest() == golden[m], (m, n, sequence.hexdigest())
     print("PASS", m, n, "frames", flush=True)
 
 
-if __name__ == "__main__":
+def main():
     for m, c in cfg.items():
         run(m, c)
+
+
+if __name__ == "__main__":
+    run_suite(__file__, main)
