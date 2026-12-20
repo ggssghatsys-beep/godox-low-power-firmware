@@ -2,9 +2,9 @@
 
 ## **禁止一切商业性行为，包括但不限于收费分发、收费安装或代刷、捆绑销售、付费下载，以及利用本项目固件、源码或其修改版本提供任何收费服务或牟利。**
 
-## 仓库测试版 · 全系 Phase 6E
+## 本次更新 · 全系 Multi R38（Phase 6E）
 
-仓库内七份 BIN 与[校验表](SHA256SUMS.txt)已同步。iT32 和 iT32R 的 Multi 功率轮、次数和频率调节页、机顶与从属的长分母微调显示改用原厂 33 px 数字，中文抽屉仍为 30 px 粗体；已修复 Gr 拖动取消后无法再点按、间隔约 4 秒的两次点击被误认成双击，并补齐主控试闪组范围守卫、消除菜单抬手重复刷新。V100 五卡口修复了预设焦距越界、列表底部分隔带误触，将 LTDC 刷新超时计数迁出 `LinkEdits` 复写区并在主控与联调页共用 `ltdc_complete()`，同时隔离锁屏下的触屏与编码器分支。下方下载链接和 R37 更新记录仍对应已发布版本。测试版仅完成 Unicorn 回放，实体屏幕快滚与刷新时序、连闪、无线传输和触控仍待实机验证。
+仓库内七份 BIN 与[校验表](SHA256SUMS.txt)已同步。iT32 和 iT32R 的 Multi 功率轮、次数和频率调节页、机顶与从属的长分母微调显示改用原厂 33 px 数字，中文抽屉仍为 30 px 粗体；已修复 Gr 拖动取消后无法再点按、间隔约 4 秒的两次点击被误认成双击，并补齐主控试闪组范围守卫、消除菜单抬手重复刷新。V100 五卡口修复了预设焦距越界、列表底部分隔带误触，将 LTDC 刷新超时计数迁出 `LinkEdits` 复写区并在主控与联调页共用 `ltdc_complete()`，同时隔离锁屏下的触屏与编码器分支。全系 7 固件已通过 `verify_master.py`、21 组 Unicorn 离线回归（659 项检查）及双轮确定性重建；实体屏幕快滚与刷新时序、连闪、无线传输、Flash 掉电预设写入和触控仍待实机验证。
 
 - 群拍选灯时，iT32 和 iT32R 取消 A 并保留 B 会立即将 A 的关闭命令加入队列。联调对全部组应用调整后，取消最后一个勾选或退出会恢复实际临时关闭的组。快速重进仍会保留待恢复记录。群拍载入或清空 Multi 预设时只同步有变化的无线组。单人模式保留全组同步。
 - V100 五卡口恢复 Multi 预设时同步仅开关变化的无线组。按 SET 切换功率和参数页后，抬手再拖动才会调节新页面的参数。联调右缘仍可点选或左滑退出，超出点按范围再折返不会误选参数。
@@ -30,7 +30,7 @@
 
 **12 月 19 日 · 全系 7 固件 · Multi R38（Phase 6E）**　[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r38-20261219) · [V100 五卡口合集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r38-20261219/V100-Multi.zip) · [R38 附件校验](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r38-20261219/SHA256SUMS.txt) · [R36 归档](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r36-20261218) · [R35 归档](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r35-20261218) · [R11 归档](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r11-20261216) · [R10 归档](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r10-20261216) · [R9 归档](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r9-20261216) · [R8 归档](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [普通款中文手册](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/iT32-Manual.html) · [界面预览](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html)
 
-## 本次更新 · iT32 / iT32R & V100 五卡口 Multi R37
+## 历史更新 · iT32 / iT32R & V100 五卡口 Multi R37
 
 全面打磨 **全系 7 固件（iT32 / iT32R / V100 C·F·N·O·S）** 在 Gr 与 Multi 模式间的页面切换、手势、抽屉定位、滚动流畅度、卡片亮度及分组隐藏恢复一致性：
 
