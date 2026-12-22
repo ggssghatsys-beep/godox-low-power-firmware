@@ -11,7 +11,7 @@ from unicorn import (Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS,
 from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_PRIMASK,
                                UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_SP)
 from testv import Board, H, S, cfg
-from v100_abi import INVALID
+from v100_abi import INVALID, locked_addr
 from vsim import BASE, SP, STOP, swipe
 
 SRCR, IER, ISR, ICR, CFBAR = (0x40016800 + n for n in (0x24, 0x34, 0x38, 0x3c, 0xac))
@@ -32,7 +32,7 @@ def setup_ltdc(m, scene='Multi', with_touch=False, expect_vblank=True):
         b.nav(1)
     elif scene == 'lock':
         b.nav(5)
-        b.u.mem_write(c['ctrl'] + (0x86 if m == 'N' else 0x88), b'\1')
+        b.u.mem_write(locked_addr(m, c['ctrl']), b'\1')
         b.nav(1)
         assert b.rd(b.ui + 0x84)
     elif scene == 'Zoom':

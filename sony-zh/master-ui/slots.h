@@ -4,7 +4,7 @@ typedef uint8_t U;
 #define CALL(a) NATIVE(unsigned (*)(), a)
 #define R32(a) (*(volatile unsigned *)(a))
 static U *root6(unsigned i) {
-    return (U *)(0x1000fde0 + 40 * i);
+    return SLOT_REC(i);
 }
 int aux_multi(unsigned i, U *r, U *dst) {
     if (!r[34] || r[34] > 31)
@@ -32,21 +32,18 @@ static int is6(unsigned i) {
 // the valid (Hz, count) pairs within each raw level. The largest bucket
 // has 4650 pairs. All 81 buckets fit above the legacy 1620000 values.
 static unsigned hidden6(unsigned raw, unsigned hz, unsigned count, int encode, Pulse *out) {
-    Pulse q = {(uint8_t)raw, 100, 1};
     unsigned n = 0;
     for (unsigned i = 1; i <= 100; i++) {
-        q.hz = i;
-        q.count = 100;
-        limit10(&q);
         if (encode && i == hz)
             return 1620000 + (raw - 20) * 4650 + n + count - 1;
-        if (!encode && count < n + q.count) {
-            q.count = count - n + 1;
-            q.power |= 128;
-            *out = q;
+        unsigned cap = (unsigned)ceiling((int)raw, (int)i);
+        if (!encode && count < n + cap) {
+            out->power = (uint8_t)(raw | 128);
+            out->count = (uint8_t)(count - n + 1);
+            out->hz = (uint8_t)i;
             return 1;
         }
-        n += q.count;
+        n += cap;
     }
     return 0;
 }
@@ -60,10 +57,8 @@ static int decode6(unsigned i, int apply) {
         x[j] = r[j];
     x[45] = 0;
     for (int j = 0; j < 17; j++) {
-        unsigned k = j * 21, off = k >> 3, v = 0;
-        for (int l = 0; l < 4; l++)
-            if (off + l < 45)
-                v |= (unsigned)x[off + l] << (8 * l);
+        unsigned k = j * 21, off = k >> 3, v;
+        __builtin_memcpy(&v, x + off, 4);
         v = v >> (k & 7) & 2097151;
         if (v >= 1620000) {
             v -= 1620000;
@@ -78,12 +73,11 @@ static int decode6(unsigned i, int apply) {
         v /= 100;
         if (v >= 162)
             return 0;
-        t[j].power = 20 + v % 81 + (v >= 81 ? 128 : 0);
+        t[j].power = v >= 81 ? v + 67 : v + 20;
         limit10(t + j);
     }
     for (int j = 0; j < 16; j++) {
-        unsigned z = r[25 + j / 2] >> (4 * (j & 1)) & 15;
-        if (z > 9 && z != 15)
+        if (!zpack_valid(zpack_get(r + 25, j)))
             return 0;
     }
     if (apply) {
@@ -122,11 +116,10 @@ unsigned save6(unsigned i, unsigned mask) {
                      (p.count - 1) * 100 + p.hz - 1;
         if (Q->hidden >> j & 1)
             v = hidden6(p.power & 127, p.hz, p.count, 1, 0);
-        unsigned k = j * 21;
-        v <<= k & 7;
-        for (int l = 0; l < 4; l++)
-            if ((k >> 3) + l < 45)
-                x[(k >> 3) + l] |= v >> (8 * l);
+        unsigned k = j * 21, off = k >> 3, w;
+        __builtin_memcpy(&w, x + off, 4);
+        w |= v << (k & 7);
+        __builtin_memcpy(x + off, &w, 4);
     }
     for (int j = 0; j < 40; j++)
         r[j] = j < 24 ? x[j] : 0;
@@ -135,7 +128,7 @@ unsigned save6(unsigned i, unsigned mask) {
     r[39] = 165;
     if (mask & 2)
         for (int j = 0; j < 16; j++)
-            r[25 + j / 2] |= ((STATE->managed >> j & 1) ? zoom_choice(j) : 15) << (4 * (j & 1));
+            zpack_set(r + 25, j, (STATE->managed >> j & 1) ? zoom_choice(j) : 15);
     if (MEM8(0x1000fdc4) > 29 && CALL(0x8094246)(R32(0x1000fd3c) >> 21 & 7, 1))
         return 1;
     return CALL(0x8094832)(i, r, x + 24);
@@ -143,7 +136,7 @@ unsigned save6(unsigned i, unsigned mask) {
 unsigned clear6(void) {
     if (!M10)
         return CALL(0x809506c)();
-    if (MEM8(0x20000be3) != 1 || MEM8(0x20000828) != 3 || B10 > 1)
+    if (SCENE != 1 || RADIO_MODE != 3 || B10 > 1)
         return 1;
     multi_clear_state();
     invalidate(top_layer());

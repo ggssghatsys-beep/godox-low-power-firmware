@@ -7,7 +7,7 @@ import sys
 from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2
 from testv import Board, H, cfg
-from test_v100_ltdc import INVALID
+from v100_abi import INVALID, locked_addr
 from vsim import BASE, swipe
 
 FULL = (0, 0, 479, 359)
@@ -22,7 +22,7 @@ def run(m):
     disp = b.call(c['ready']+14)
     root = rd(disp+16)
     listing, buttons = (b.call(c['child'], root, i) for i in (13, 17))
-    locked = c['ctrl'] + (0x86 if m == 'N' else 0x88)
+    locked = locked_addr(m, c['ctrl'])
     ctxs, draws, raw = {}, [], []
     def record(cpu, pc, *_):
         if pc == syms['display']:

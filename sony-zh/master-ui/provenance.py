@@ -62,7 +62,7 @@ def source_digest():
     # A single identity for the seven-image source set. Exclude outputs,
     # expected digests, standalone tests, timestamps and absolute paths.
     files = [p for p in H.iterdir() if p.suffix in ('.c', '.h', '.S')]
-    files += [H / n for n in ('build_master.py', 'local.py', 'provenance.py', 'vfont.py', 'v100_abi.py',
+    files += [H / n for n in ('build_master.py', 'toolchain.py', 'it_map.py', 'it_build.py', 'v100_build.py', 'local.py', 'provenance.py', 'vfont.py', 'v100_abi.py',
                               'subset.hex', 'parents.json', 'zoom_mounts.json')]
     files += [SRC / n for n in ('elf.py', 'linkbuild.py', 'packfont.py', 'words.py', 'native.h',
               'flash_math.h', 'edit.h', 'digits.h', 'radioR.S', 'glyphR.c',

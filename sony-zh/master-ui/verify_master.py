@@ -62,9 +62,16 @@ def verify(name, expected):
 
     if it:
         require(hashlib.md5(data[:0xE1000]).digest() == data[0xE1000:0xE1010], name)
-        intact(limit, 0xE1000, "X5")
+        intact(0xA8000, 0xC1000, "X5_pre_S")
+        intact(0xCB000, 0xE1000, "X5_post_S")
         intact(0xE1010, len(data), "container footer")
+        require(digest(data[limit:0xA8000]) == meta["x5n_sha256"], f"{name} X5N SHA-256")
+        require(digest(data[0xC1000:0xCB000]) == meta["x5s_sha256"], f"{name} X5S SHA-256")
+        for lo, hi in ((0xC1000, 0xC9264), (0xC9268, 0xCAE50), (0xCAE60, 0xCB000)):
+            intact(lo, hi, "X5S_unpatched")
         report["x5_sha256"] = digest(data[limit:0xE1000])
+        report["x5n_sha256"] = meta["x5n_sha256"]
+        report["x5s_sha256"] = meta["x5s_sha256"]
         report["md5"] = data[0xE1000:0xE1010].hex()
         check_glyphs(name, meta["edits"])
         for i, j, tag in meta["edits"]:
@@ -82,7 +89,14 @@ def verify(name, expected):
         require(b"mm\x00" in data and b"AUTO\x00" in data, name)
     else:
         mount = Path(name).name[4]
-        intact(limit, len(data), "container tail")
+        if mount == "S":
+            intact(limit, 0xF0000, "container tail pre-sub")
+            require(digest(data[0xF0000:]) == meta["v100s_sub_sha256"], f"{name} V100S sub-MCU SHA-256")
+            for lo, hi in ((0xF0000, 0xF0010), (0xF0020, 0xF610A), (0xF610E, len(data))):
+                intact(lo, hi, "V100S_sub_unpatched")
+            report["v100s_sub_sha256"] = meta["v100s_sub_sha256"]
+        else:
+            intact(limit, len(data), "container tail")
         # TEST is relative to the V100 application base (vsim.BASE).
         site = TEST[mount] + 34
         pc = 0x08008000 + site

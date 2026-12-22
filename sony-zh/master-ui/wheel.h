@@ -33,6 +33,13 @@ _Static_assert(offsetof(Wheel, gr_press) == 57 && offsetof(Wheel, x) == 58 &&
 #define ACC10 0xfd00
 static void mirror10(void);
 #include "quick.h"
+static inline unsigned group_addr(unsigned i) {
+    return (i + B10 - (i >= 6 ? 16 : 0)) & 255;
+}
+static inline unsigned group_face(unsigned g) {
+    return g < 6 ? 0x8078da4 : g == 6 ? 0x809cfc4 : 0x809cfa8;
+}
+// zpack_get / zpack_set / zpack_valid live in ../flash_math.h
 static __attribute__((noinline)) int ceiling(int p, int h) {
     return times_limit(0x8061ff6, p, h);
 }
@@ -49,16 +56,19 @@ static __attribute__((noinline)) void start10(void) {
         clamp12();
     W->origin_cap = 100;
     if (!W->ready) {
+        unsigned v = MEM8(0x1000ff34);
+        if (v < 20 || v > 100)
+            v = 20;
+        Pulse base = {(uint8_t)v, (uint8_t)bound(MEM8(0x20000ae0), 1, 100),
+                      (uint8_t)bound(MEM8(0x20000ae2), 1, 100)};
+        limit10(&base);
+        int b10 = B10;
         for (int i = 0; i <= 16; i++) {
             Pulse *p = W->p + i;
-            unsigned v = MEM8(0x1000ff34);
-            if (v < 20 || v > 100)
-                v = 20;
-            p->power =
-                v | ((i < 1 - B10 || i >= 5 - B10 || MEM8(0x20000b3b + i + B10) != 1) ? 128 : 0);
-            p->count = bound(MEM8(0x20000ae0), 1, 100);
-            p->hz = bound(MEM8(0x20000ae2), 1, 100);
-            limit10(p);
+            p->power = base.power |
+                ((i < 1 - b10 || i >= 5 - b10 || MEM8(0x20000b3b + i + b10) != 1) ? 128 : 0);
+            p->count = base.count;
+            p->hz = base.hz;
         }
         W->sel = HIDDEN->multi_last_sel < 17 ? HIDDEN->multi_last_sel : 1;
         W->ready = 1;
@@ -93,7 +103,7 @@ static __attribute__((noinline)) void mirror10(void) {
     MEM8(0x20000ae0) = p->count;
     MEM8(0x20000ae2) = p->hz;
 }
-static __attribute__((noinline)) int units12(int v) { return MEM8(0x20000115) ? deci_to_third(v) : v; }
+static __attribute__((noinline)) int units12(int v) { return THIRDS ? deci_to_third(v) : v; }
 static __attribute__((noinline)) void clamp12(void) {
     if (!W->ready)
         return;
@@ -106,16 +116,17 @@ static __attribute__((noinline)) void clamp12(void) {
 static __attribute__((noinline)) void change10(int d, int toggle) {
     int s = W->sel, f = W->focus, old_focus = f;
     Pulse *p = W->p + s;
-    if (!(visible_mask() >> s & 1))
+    unsigned vis = visible_mask();
+    if (!(vis >> s & 1))
         return;
     int old_s = s, old_p = p->power, old_n = p->count, old_h = p->hz;
     int old_z = s ? (int)zoom_choice(s - 1) : 0;
     if (toggle)
         p->power ^= 128;
     else if (!f) {
-        HIDDEN->multi_last_sel = W->sel = next_group(s, bound(d, -16, 16), visible_mask());
+        HIDDEN->multi_last_sel = W->sel = next_group(s, bound(d, -16, 16), vis);
     } else if (f == 1)
-        p->power = step_power(p->power & 127, d, 100, MEM8(0x20000115));
+        p->power = step_power(p->power & 127, d, 100, THIRDS);
     else if (f == 2)
         p->count = bound(p->count + d, 1, 100);
     else if (f == 3)
@@ -197,11 +208,12 @@ static __attribute__((noinline)) void detail_draw11(void *c) {
 #include "zoom.h"
 
 static void native_power_off(void *c) {
-    label_font(c, (Area){64, 87, 318, 128}, "OFF", 65535, 0x807bee4);
+    label_font(c, (Area){64, 87, 318, 128}, "OFF", 65535, FONT_LG);
 }
 static __attribute__((noinline)) void wheel_draw(void *c) {
     start10();
-    if (W->panel == 1 && visible_mask()) {
+    unsigned vm = visible_mask();
+    if (W->panel == 1 && vm) {
         detail_draw11(c);
         return;
     }
@@ -210,22 +222,19 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
     int raw = p->power & 127, v = (raw + 9) / 10;
     fill(c, (Area){0, 28, 319, 171}, 0, 0);
     fill(c, (Area){3, 30, 60, 169}, 0x2104, 10);
-    if (!visible_mask()) {
+    if (!vm) {
         native_power_off(c);
         return;
     }
     fill(c, (Area){4, 75, 59, 124}, f ? 0x3186 : 0x4208, 6);
     for (int j = -1; j <= 1; j++) {
-        int a = next_group(s, j, visible_mask());
+        int a = next_group(s, j, vm);
         if (j && a == s)
             continue;
 
         char name[2] = {groups11[a], 0};
         text10(c, 4, j ? 86 + 45 * j : 83, 57, name, j ? 0x94b2 : 65535,
-               j        ? 0x80679f0
-               : a <= 5 ? 0x8078da4
-               : a == 6 ? 0x809cfc4
-                        : 0x809cfa8);
+               j ? 0x80679f0 : group_face(a));
         if (!j)
             fill(c, (Area){19, 116, 45, 119}, ACC10, 2);
     }
@@ -244,7 +253,7 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
     for (int i = 0; i < 5; i++) {
         int z = i >= 2, x = (z ? 216 : 62) + (i & 1);
         label_font(c, (Area){x, 36 + i, x + (z ? 102 : 152), 69}, z ? focal : pair,
-                   z && !s ? 0x8c71 : 65535, z ? 0x80747a8 : 0x8078024);
+                   z && !s ? 0x8c71 : 65535, z ? 0x80747a8 : FONT_MED);
     }
     if (f == 2 || f == 3) {
         int x0 = 62 + (153 - (16 * (nc + nh) + 49)) / 2;
@@ -274,10 +283,10 @@ static __attribute__((noinline)) void wheel_draw(void *c) {
     int hi = W->press && !W->moved && W->y >= 76 && W->y < 132;
     unsigned mc = raw >= 100 ? 0x6b4d : hi && W->x >= 56 && W->x < 114 ? ACC10 : 65535;
     unsigned pc = raw <= 20 ? 0x6b4d : hi && W->x >= 269 ? ACC10 : 65535;
-    text10(c, 64, 89, 43, "-", mc, 0x8078024);
-    text10(c, 275, 89, 43, "+", pc, 0x8078024);
+    text10(c, 64, 89, 43, "-", mc, FONT_MED);
+    text10(c, 275, 89, 43, "+", pc, FONT_MED);
     fill(c, (Area){76, 147, 306, 154}, 0x4208, 4);
-    int x = 76 + (100 - raw) * 230 / (100 - 20);
+    int x = 76 + (((100 - raw) * 23) >> 3);
     fill(c, (Area){76, 147, x + 1, 154}, f == 1 ? ACC10 : 0x8410, 4);
 }
 static __attribute__((noinline)) int tx10(void) { return MEM8(0x20000828) == 3 && !(MEM8(0x200000a5) & 128) && B10 <= 1; }
@@ -298,19 +307,19 @@ void multi_rf(unsigned force) {
                 if ((STATE->managed >> i & 1) && !zoom_choice(i) && !(W->p[i + 1].power & 128))
                     W->dirty |= 1u << i;
     }
-    if (force || !W->synced || W->channel != MEM8(0x20000829) || W->id != MEM8(0x2000082b) ||
-        W->mount != B10) {
+    unsigned ch = RF_CH, id = RF_ID, mt = B10;
+    if (force || !W->synced || W->channel != ch || W->id != id || W->mount != mt) {
         if (!shoot_all10())
             W->dirty = 65535;
-        W->channel = MEM8(0x20000829);
-        W->id = MEM8(0x2000082b);
-        W->mount = B10;
+        W->channel = ch;
+        W->id = id;
+        W->mount = mt;
         W->synced = W->restore = 1;
     }
     for (unsigned i = 0; i < 16; i++) {
         if (!(W->dirty >> i & 1))
             continue;
-        unsigned addr = (i + B10 - (i >= 6 ? 16 : 0)) & 255;
+        unsigned addr = group_addr(i);
         Pulse p = W->p[i + 1];
         unsigned bit = 1u << i;
         int masked = !(p.power & 128) && !included(i + 1);
@@ -318,10 +327,10 @@ void multi_rf(unsigned force) {
             p.power |= 128;
         unsigned z = zoom_choice(i);
         unsigned mm = z ? focal_steps[z].mm : MEM8(0x200009f7);
-        unsigned values[] = {p.power & 128 ? 255 : p.power, p.count, p.hz, mm};
+        uint8_t values[4] = {(uint8_t)(p.power & 128 ? 255 : p.power), p.count, p.hz, (uint8_t)mm};
         if (!tx10() || !M10)
             return;
-        it_send(addr, 0xb1, 2);
+        it_send(addr, RF_MODE, 2);
         it_wait(500);
         for (int j = 0; j < 4; j++) {
             if (!tx10() || !M10)
@@ -334,7 +343,7 @@ void multi_rf(unsigned force) {
                 if (mm < 24)
                     values[3] = 24;
             }
-            it_send(addr, j == 3 ? 0xb2 : 0xbd + j, values[j]);
+            it_send(addr, j == 3 ? RF_ZOOM : RF_POWER + j, values[j]);
             if (masked) // OFF is the only payload for a masked row.
                 Q->masked_off |= bit;
             it_wait(500);
@@ -362,10 +371,10 @@ void multi_restore(void) {
         return;
     }
     W->restore = 0;
-    if (W->channel != MEM8(0x20000829) || W->id != MEM8(0x2000082b) || W->mount != B10)
+    if (W->channel != RF_CH || W->id != RF_ID || W->mount != B10)
         return;
     for (unsigned i = 4; i < 16; i++) {
-        unsigned addr = (i + B10 - (i >= 6 ? 16 : 0)) & 255;
+        unsigned addr = group_addr(i);
         volatile uint8_t *row = gr_mode(i + 1);
         unsigned mode = row[0], power = row[1];
         if (!tx10() || M10)

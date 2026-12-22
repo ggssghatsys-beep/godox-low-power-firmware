@@ -4,11 +4,11 @@ import hashlib
 import json
 import struct
 import sys
+from v100_abi import locked_addr
 from testv import Board, H, S, cfg
-from v100_abi import LOCAL
+from v100_abi import LOCAL, MENU_KEY as MENU
 from strobe import replay_test
 
-MENU = dict(C=0x9DA0, F=0xAB84, N=0x9D2C, O=0x9C80, S=0xA914)
 M = 1 << 16
 
 
@@ -29,7 +29,7 @@ def run(m):
     b = Board(m, image)
     u, rd = b.u, b.rd
     shift = c['shift']
-    locked = c['ctrl'] + (0x86 if m == 'N' else 0x88)
+    locked = locked_addr(m, c['ctrl'])
     traces = []
 
     def byte(a):

@@ -6,6 +6,7 @@ from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_SP
 from testrx import RX
 from testv import Board, H, S, cfg
+from v100_abi import INVALID
 from vsim import BASE, swipe
 
 POWERS = (20, 40, 59, 70, 99, 100, 255)
@@ -41,7 +42,7 @@ def frame(b):
     b.raw.clear()
     b.labels.clear()
     root = b.rd(b.call(b.cfg['ready']+14)+16)
-    b.call(dict(S=0x34D10, F=0x34CA0, C=0x34BC4, N=0x343F0, O=0x341A4)[b.m], root)
+    b.call(INVALID[b.m], root)
     b.take(None, None)
     assert len(b.raw) == len(b.frames) == 1
     return memoryview(b.frames[-1]).cast('H')

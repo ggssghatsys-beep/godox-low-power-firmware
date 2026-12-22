@@ -17,4 +17,19 @@
 #define EXT_TAIL 11
 #define EXT_BYTES 244
 #define MULTI_SAVE 128
+#define RF_BUSY_ADDR 0x20000035
+#define STEP_DIRTY_ADDR 0x1000fe14
+#define EXT_SLOT_BASE 0x1000ff88
+#define SHOOT_ALL_ADDR 0x1000ffe4
+#define LAMP_PENDING_ADDR 0x1000fff8
+#define LAMP_FLAG_ADDR 0x1000ffff
+#define LEGACY_ADDR 0x1000fe38u
+#define LINK_SCRATCH_BASE 0x1000fc7cu
+#define LINK_CTX_ADDR 0x1000fe84u
+#define THIRD_ADDR 0x2000005au
+#define LTDC_BASE 0x40016800u
+#define LTDC_SRCR_OFF 0x24u
+#define LTDC_IER_OFF 0x34u
+#define LTDC_ISR_OFF 0x38u
+#define LTDC_ICR_OFF 0x3cu
 #endif

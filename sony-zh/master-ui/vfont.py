@@ -21,8 +21,8 @@ SIZE = 30
 # V100 English LINK is drawn through the native ASCII face. The generated
 # 30 px Chinese drawer glyphs remain shared by all five mounts.
 GLYPHS = (
-    ("PIN", "频"), ("LIAN", "联"), ("TIAO", "调"), ("FAN", "返"),
-    ("HUI", "回"), ("LV", "率"), ("CI", "次"), ("SHU", "数"),
+    ("PIN", "频"), ("LV", "率"), ("LIAN", "联"), ("TIAO", "调"),
+    ("FAN", "返"), ("HUI", "回"), ("CI", "次"), ("SHU", "数"),
 )
 packed = bytearray()
 offset = []

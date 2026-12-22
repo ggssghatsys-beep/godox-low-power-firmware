@@ -134,6 +134,61 @@ def it_mod_leave(r):
     print('PASS', name, 'stale Quick.reservedTap==4 strictly cleared before gr_touch coords', flush=True)
 
 
+def it_master_mod_no_hijack(r):
+    """Verify Master 16-group MOD panel is not hijacked by local ML_PAGE==11 drag/wheel."""
+    name = 'iT32R' if r else 'iT32'
+    b = launch_it(r, 0)
+    u = b.u
+    ml_page = 0x20000be7 if r else 0x20000be3
+    ml_level = 0x20000aeb if r else 0x20000ae9
+    ml_master = 0x1000fcda if r else 0x1000fce8
+    ml_ui = 0x20001ef4 if r else 0x20001eb0
+    # Clear LVGL widget pointers so ml_set_level() only touches ML_LEVEL if invoked.
+    u.mem_write(ml_ui + 0x24, b'\x00' * 4)
+    u.mem_write(ml_ui + 0x30, b'\x00' * 4)
+    u.mem_write(ml_page, bytes([1 if r else 11]))
+    u.mem_write(ml_level, bytes([3]))
+    u.mem_write(ml_master, bytes([2 if r else 1]))
+    if r:
+        u.mem_write(0x1000fce1, bytes([1]))  # iT32R master MOD runs on scene 1
+    u.mem_write(0x1000f53a, b'\x00')  # Quick.reservedTap = 0
+    # 1. Master MOD active: horizontal drag must NOT change ML_LEVEL (group M) or latch reservedTap.
+    b.touch(80, 90, 1)
+    b.touch(160, 90, 1)
+    b.touch(160, 90, 0)
+    assert u.mem_read(ml_level, 1)[0] == 3, (name, 'master MOD drag mutated local ML_LEVEL')
+    assert u.mem_read(0x1000f53a, 1)[0] == 0, (name, 'master MOD drag latched Quick.reservedTap')
+    # 2. Master MOD active: wheel delta must NOT change ML_LEVEL.
+    u.mem_write(0x20000094, struct.pack('<i', 2))
+    b.poll(2)
+    assert u.mem_read(ml_level, 1)[0] == 3, (name, 'master MOD wheel mutated local ML_LEVEL')
+    # 2b. Local MOD page with drawer open or lock screen active: drag/wheel must be blocked by shared guard.
+    drawer_addr = 0x20000db0 if r else 0x20000db4
+    lock_addr = 0x20000be2 if r else 0x20000bde
+    u.mem_write(ml_page, bytes([11]))
+    u.mem_write(ml_master, b'\x00')
+    for guard_name, guard_addr in (('drawer', drawer_addr), ('lock', lock_addr)):
+        u.mem_write(guard_addr, b'\x01')
+        b.touch(80, 90, 1)
+        b.touch(140, 90, 1)
+        b.touch(140, 90, 0)
+        b.poll(2)
+        assert u.mem_read(ml_level, 1)[0] == 3, (name, guard_name, 'mutated local ML_LEVEL')
+        assert u.mem_read(0x1000f53a, 1)[0] == 0, (name, guard_name, 'latched Quick.reservedTap')
+        u.mem_write(guard_addr, b'\x00')
+    # 3. Local MOD active (ML_PAGE == 11, ML_MASTER == 0): horizontal drag and wheel MUST still update ML_LEVEL.
+    u.mem_write(ml_page, bytes([11]))
+    u.mem_write(ml_master, b'\x00')
+    b.touch(80, 90, 1)
+    b.touch(120, 90, 1)  # dx = 40 -> +2 steps (3 -> 5)
+    b.touch(120, 90, 0)
+    assert u.mem_read(ml_level, 1)[0] == 5, (name, 'local MOD drag failed to update ML_LEVEL', u.mem_read(ml_level, 1)[0])
+    u.mem_write(0x20000094, struct.pack('<i', 1))
+    b.poll(1)
+    assert u.mem_read(ml_level, 1)[0] == 6, (name, 'local MOD wheel failed to update ML_LEVEL', u.mem_read(ml_level, 1)[0])
+    print('PASS', name, 'master MOD drag/wheel not hijacked; local MOD drag/wheel intact', flush=True)
+
+
 def menu_state(m):
     c = cfg[m]
     path = H / 'output/v100' / c['name']
@@ -172,6 +227,7 @@ def main():
         menu_state(m)
     for r in (0, 1):
         it_mod_leave(r)
+        it_master_mod_no_hijack(r)
 
 
 if __name__ == '__main__':

@@ -45,7 +45,8 @@ static __attribute__((noinline)) unsigned next_group(int g, int step, unsigned m
         step = 1;
     for (int n = magnitude(step); n; n--) {
         do {
-            g = (g + d + 17) % 17;
+            g += d;
+            if ((unsigned)g >= 17u) g = d > 0 ? 0 : 16;
         } while (!(mask >> g & 1));
     }
     return g;
@@ -66,12 +67,12 @@ static __attribute__((noinline)) int popups_clear(void) {
     return !PTR(0x1000fa78) && !PTR(0x1000ffbc);
 }
 static __attribute__((noinline)) int input_clear(void) {
-    return popups_clear() && !MEM8(0x20000bdd) && !MEM8(0x20000bde) &&
+    return popups_clear() && !POPUP_FLAG && !LOCK_FLAG &&
            !MEM8(0x20000b86) && !MEM8(0x20000b70) && !MEM8(0x20000ab7);
 }
 // Drawer and page eligibility depend on the caller (Gr also allows zoom).
 static __attribute__((noinline)) int tx_ready(void) {
-    return B10 <= 1 && MEM8(0x20000be3) == 1 && MEM8(0x20000828) == 3 && input_clear();
+    return B10 <= 1 && SCENE == 1 && MEM8(0x20000828) == 3 && input_clear();
 }
 static __attribute__((noinline)) int master_ready(void) {
     return !MEM8(0x20000db4) && tx_ready();
@@ -83,7 +84,7 @@ static __attribute__((noinline)) int gr_live(void) {
     return !M10 && STATE->page <= 1 && master_ready();
 }
 static __attribute__((noinline)) void **gr_rows(void) {
-    uint8_t *root = PTR(0x200019e8);
+    uint8_t *root = GR_ROOT;
     if (!root || B10 > 1 || !it_valid(root)) return 0;
     uint8_t *attr = PTR(root + 8);
     return attr && *(unsigned *)(attr + 4) == 16 + B10 ? *(void ***)attr : 0;
@@ -122,7 +123,7 @@ int ringHeight(void) {
     return 71 * bound(count_bits(visible_mask()), 1, 17);
 }
 int refreshY(void *root, void *row, int proposed) {
-    if (!root || root != PTR(0x200019e8) || MEM8(0x20000be3) != 1 || M10)
+    if (!root || root != GR_ROOT || SCENE != 1 || M10)
         return proposed;
     int n = -1, k = selected_row(root, row, &n);
     return n >= 0 ? row_y(root, k, n) : proposed;
@@ -156,11 +157,11 @@ void placeRows(void *root, int span) {
 }
 static __attribute__((noinline)) void mute_hidden(void);
 static __attribute__((noinline)) void gr_layout(int behind_drawer) {
-    void *root = PTR(0x200019e8);
+    void *root = GR_ROOT;
     // A subpage can rebuild Gr while the drawer still owns encoder focus.
     // Position its rows before the first strip of the list is exposed.
     if (behind_drawer) {
-        if (M10 || B10 > 1 || MEM8(0x20000be3) != 1 || STATE->page || MEM8(0x20000bde)) return;
+        if (M10 || B10 > 1 || SCENE != 1 || STATE->page || LOCK_FLAG) return;
     } else if (!gr_live() || Q->root == root) return;
     void **rows = gr_rows();
     if (!rows) return;
@@ -199,7 +200,7 @@ static __attribute__((noinline)) void gr_layout(int behind_drawer) {
 #define HIDE_SLOTS 512u
 #define HIDE_MASK  0x1ffffu
 #define HIDE_V2    0xa6000000u
-#define FLASH_API (IS_R ? 0x08019CF0u : 0x08019DA8u)
+#define FLASH_API 0x08019DA8u
 // Test7 link_group_can_ttl: the four TTL slots are M/A/B/C or A/B/C/D.
 enum { GR_TTL, GR_MANUAL, GR_OFF };
 static int gr_can_ttl(unsigned g) {
@@ -215,7 +216,7 @@ static __attribute__((noinline)) void set_mode(unsigned g, unsigned mode) {
     if (g < 5)
         MEM8(0x1000ffc0 + (g + B10 - 1) * 6) = mode;
     else
-        MEM16(0x1000ff90) |= 1u << (g - 5);
+        EXT_DIRTY_MASK |= 1u << (g - 5);
 }
 static void clear_shadow(void) {
     HIDDEN->gr_saved_mode = ~0u;
@@ -275,11 +276,11 @@ static __attribute__((noinline)) void hidden_flash(int write, unsigned added) {
         // Match the native settings rollover at 0x801ff36 / 0x801ff56.
         // Its preset-aware erase leaves the settings write to its caller.
         if (write != 1) return;
-        NATIVE(int (*)(void), IS_R ? 0x80aa1d0 : 0x80a85d8)();
+        NATIVE(int (*)(void), 0x80a85d8)();
         p = (const volatile uint32_t *)HIDE_BASE;
         if (*p != ~0u) return;
         MEM8(0x2000081e) = 0;
-        NATIVE(void (*)(unsigned), IS_R ? 0x802a1b0 : 0x802a204)(0);
+        NATIVE(void (*)(unsigned), 0x802a204)(0);
         added = Q->hidden;
     }
     added &= available();
@@ -319,17 +320,19 @@ static __attribute__((noinline)) void load_parameters(void) {
                 MEM8(0x1000ff20+j) = MEM8(0x1000ffc1+6*j) = v;
                 MEM8(0x20000b26+j) = MEM8(0x1000ffc2+6*j) = v >> 8;
             } else gr_mode(g)[1] = v;
-            if (g) STATE->managed &= ~(1u << (g-1));
-            if (g && (v >> 16)) {
-                STATE->zoom[g-1] = (v >> 16) - 1;
-                STATE->managed |= 1u << (g-1);
+            if (g) {
+                STATE->managed &= ~(1u << (g - 1));
+                if (v >> 16) {
+                    STATE->zoom[g - 1] = (v >> 16) - 1;
+                    STATE->managed |= 1u << (g - 1);
+                }
             }
         }
     }
 }
 int preserve_hidden(void) {
     if (HIDDEN->cold && B10 <= 1) start10();
-    int rc = NATIVE(int (*)(void), IS_R ? 0x80aa1d0 : 0x80a85d8)();
+    int rc = NATIVE(int (*)(void), 0x80a85d8)();
     hidden_flash(2, Q->hidden);
     return rc;
 }
@@ -365,7 +368,7 @@ static __attribute__((noinline)) void hide_groups(unsigned hidden, int preset) {
                 if (g == 16) h->mode16 = mode;
                 else h->gr_saved_mode = (h->gr_saved_mode & ~(3u << shift)) | (mode << shift);
                 if (!(W->p[g].power & 128)) h->multi_saved_on |= bit;
-            } else if ((Q->hidden & ~hidden) & bit) {
+            } else if (restored & bit) {
                 unsigned mode = saved_mode(g);
                 if (mode < 2) set_mode(g, mode);
                 if (g == 16) h->mode16 = 3;
@@ -386,11 +389,12 @@ static __attribute__((noinline)) void hide_groups(unsigned hidden, int preset) {
     Q->root = 0;
     mute_hidden();
     unsigned sel = h->multi_last_sel;
-    W->sel = next_group(sel < 17 ? sel : W->sel, 0, visible_mask());
-    W->top = first_group(visible_mask() & ~1u);
+    unsigned vis = visible_mask();
+    W->sel = next_group(sel < 17 ? sel : W->sel, 0, vis);
+    W->top = first_group(vis & ~1u);
     if (M10 && W->ready) mirror10();
     if (!M10 && !preset) {
-        NATIVE(void (*)(void), IS_R ? 0x80a6764 : 0x80a429a)(); // native power widgets
+        NATIVE(void (*)(void), 0x80a429a)(); // native power widgets
         MEM8(0x1000fdc2) = !NATIVE(int (*)(void), 0x809f5fc)(); // same RF retry as presets
     }
     refresh();
@@ -410,8 +414,9 @@ static void pick_group(int i) {
         Q->quick = W->key = W->press = 0;
         if (i == ACCEPT) {
             hide_groups(~Q->draft, 0);
-            if (W->panel == 2 && (visible_mask() & ~1u)) {
-                W->sel = next_group(W->sel, 0, visible_mask() & ~1u);
+            unsigned vis = visible_mask() & ~1u;
+            if (W->panel == 2 && vis) {
+                W->sel = next_group(W->sel, 0, vis);
                 W->focus = 0;
                 zoom_window();
             } else
@@ -452,6 +457,7 @@ static int quick_hit(int x, int y) {
     return y >= 130 ? (x < 64 ? CANCEL : ACCEPT)
                     : grid_hit(x, y, QUICK_TOP, QUICK_STEP, 0);
 }
+__attribute__((noinline))
 static int quick_touch(int x, int y, int down) {
     if (!Q->quick)
         return 0;

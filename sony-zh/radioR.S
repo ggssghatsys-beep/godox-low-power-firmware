@@ -96,8 +96,8 @@ showRows:
  blx r2
  cmp r0,#4
  bne 2f
- ldr r2,=0x200000bc
- ldrb r2,[r2]
+ ldr r1,=0x200000bc
+ ldrb r2,[r1]
  subs r3,r2,#1
  cmp r3,#6
  bhi 2f
@@ -107,8 +107,7 @@ showRows:
  ite eq
  moveq r3,#0
  movne r3,#1
- ldr r2,=0x200000c9
- ldrb r2,[r2]
+ ldrb r2,[r1,#13]
  cmp r2,r3
  bne 2f
  ldr r2,=0x809dbc7

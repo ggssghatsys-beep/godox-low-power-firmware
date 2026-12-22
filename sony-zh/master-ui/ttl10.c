@@ -12,14 +12,14 @@ unsigned direct_ev(unsigned g, unsigned k, unsigned v) {
     NEXT = 0;
     if ((IS_R ? (B(0x1000fc00) & 1) : B(0x1000fa4c) != 1) || B(0x20000828) != 4)
         return 0;
-    if (k == 0xb9 || k == 0xc0 || (k == 0xe0 && v >> 4 != 4 && v >> 4 != 5))
+    if (k == 0xb9 || k == 0xc0 || (k == 0xe0 && (v & 0xe0) != 0x40))
         ACTIVE = 0;
     // A previous Direct EV sets brand 1. Legacy code would then accept even
     // an orphan E5, so consume incomplete follow-ups until protocol change.
     if (g != 80 && k == 0xe5 && ACTIVE && (next != k || g != GROUP))
         return 2;
     if (g == 80) {
-        if (k == 0xe0 && (v >> 4 == 4 || v >> 4 == 5) && (v & 5) != 5) {
+        if (k == 0xe0 && (v & 0xe0) == 0x40 && (v & 5) != 5) {
             ACTIVE = 1;
             HEADER = v;
             NEXT = 0xe1;
@@ -39,7 +39,7 @@ unsigned direct_ev(unsigned g, unsigned k, unsigned v) {
         NEXT = k + 1;
         return 0;
     }
-    if ((B(0x20000af9 + 2 * IS_R) & 3) || B(0x20000b3b + 2 * IS_R) > 16)
+    if ((B(0x20000af9) & 3) || B(0x20000b3b) > 16)
         return 2;
     return 1;
 }

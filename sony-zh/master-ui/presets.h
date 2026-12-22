@@ -49,8 +49,8 @@ unsigned compare6(unsigned i, void *buf) {
     unsigned mask = NATIVE(unsigned (*)(unsigned, void *), 0x809446c)(i, buf);
     if (!mask || i >= 8)
         return mask;
-    uint8_t *r = (uint8_t *)(0x1000fde0 + 40 * i);
-    int packed = MEM8(0x1000fdc6) >> i & 1;
+    uint8_t *r = SLOT_REC(i);
+    int packed = SLOT_PACKED_MASK >> i & 1;
     return read_gr(r, packed, mask) == Q->hidden ? mask : 0;
 }
 unsigned storeMain(unsigned i, uint8_t *r, unsigned packed) {
@@ -65,15 +65,15 @@ unsigned storeAux(unsigned i, uint8_t *r, void *aux) {
 static unsigned gr_native(unsigned i, int apply) {
     if (i >= 8)
         return apply;
-    uint8_t *r = (uint8_t *)(0x1000fde0 + 40 * i);
-    int packed = MEM8(0x1000fdc6) >> i & 1;
+    uint8_t *r = SLOT_REC(i);
+    int packed = SLOT_PACKED_MASK >> i & 1;
     unsigned fields = packed ? (IS_R ? r[36] : r[33] ? r[33] & 7 : 3) : 1;
     unsigned hide = read_gr(r, packed, fields);
     int partial = !(fields & 1) && hide;
     if (partial)
         r[21] = r[22] = r[23] = 0;
     unsigned rc =
-        NATIVE(unsigned (*)(unsigned), apply ? (IS_R ? 0x80a9372 : 0x80948bc) : 0x8094436)(i);
+        NATIVE(unsigned (*)(unsigned), apply ? 0x80948bc : 0x8094436)(i);
     if (partial) {
         r[21] = hide;
         r[22] = hide >> 8;
@@ -99,7 +99,7 @@ static __attribute__((noinline)) void multi_rows(const Pulse *t, const uint8_t *
         if (old.power != next.power || old.count != next.count || old.hz != next.hz)
             changed |= bit;
         if (has_zoom) {
-            unsigned z = zpack ? zpack[i / 2] >> (4 * (i & 1)) & 15 : 15;
+            unsigned z = zpack ? zpack_get(zpack, i) : 15;
             managed &= ~bit;
             if (z != 15) managed |= bit;
             else z = 0;

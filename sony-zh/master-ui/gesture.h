@@ -16,15 +16,15 @@ static __attribute__((noinline)) void open_zoom(void) {
     refresh();
 }
 static void zoom_move(int d) {
-    unsigned mask = visible_mask() & ~1u;
+    unsigned vm = visible_mask(), mask = vm & ~1u;
     if (!mask)
         return;
     W->sel = next_group(W->sel, d, mask);
     W->focus = 0;
-    if (count_bits(visible_mask()) <= 2)
+    if (count_bits(vm) <= 2)
         zoom_window();
-    else if (W->sel != W->top && next_group(W->top, 1, visible_mask()) != W->sel)
-        W->top = d > 0 ? next_group(W->sel, -1, visible_mask()) : W->sel;
+    else if (W->sel != W->top && next_group(W->top, 1, vm) != W->sel)
+        W->top = d > 0 ? next_group(W->sel, -1, vm) : W->sel;
     refresh();
 }
 static unsigned zoom_hit(int y) {
@@ -34,7 +34,7 @@ static unsigned zoom_hit(int y) {
     return next_group(W->top, y >= 101, m);
 }
 static __attribute__((noinline)) int zoom_rel(int x, int cur) {
-    int sum = x - Q->prev + Q->carry, step = sum / 15, raw = cur + step, next = bound(raw, 0, 9);
+    int sum = x - Q->prev + Q->carry, step = sum / 15, raw = cur + step, next = bound(raw, 0, ZOOM_MAX);
     Q->prev = x;
     Q->carry = raw == next ? sum - step * 15 : 0;
     return next - cur;
@@ -42,7 +42,7 @@ static __attribute__((noinline)) int zoom_rel(int x, int cur) {
 int gr_zoom_drag(unsigned group, int x) {
     int cur = (int)zoom_choice(group);
     int delta = zoom_rel(x, cur);
-    return delta ? NATIVE(int (*)(unsigned, unsigned), IS_R ? 0x80a8a30 : 0x80aac5c)(
+    return delta ? NATIVE(int (*)(unsigned, unsigned), 0x80aac5c)(
                        group, (unsigned)(cur + delta))
                  : 0;
 }
@@ -157,7 +157,7 @@ static void power_drag(int x) {
     // Feed relative, speed-weighted travel to the Gr slider. Its anchor and
     // end-stop handling operate on the Multi range 1/4 through 1/1024.
     int raw = W->p[W->sel].power & 127;
-    int span = MEM8(0x20000115) ? 12 : 8;
+    int span = THIRDS ? 12 : 8;
     int sum = dx * speed + Q->carry;
     STATE->drag_x = 0;
     STATE->drag_carry = units12(100 - raw);
@@ -168,6 +168,9 @@ static void power_drag(int x) {
         change10(delta, 0);
 }
 static void open_link(void);
+#if !IS_R
+__attribute__((noinline))
+#endif
 static int wheel_touch(void *data, int x, int y, int down) {
     if (!wheel_live()) {
         W->press = 0;
@@ -209,7 +212,7 @@ static int wheel_touch(void *data, int x, int y, int down) {
             int old_focus = W->focus;
             W->moved = 2;
             W->focus = 1;
-            if (old_focus == 1 && W->focus == 1)
+            if (old_focus == 1)
                 refresh_area(62, 76, 319, 132);
             else
                 refresh();
@@ -217,8 +220,9 @@ static int wheel_touch(void *data, int x, int y, int down) {
             W->moved = 4;
     }
     if (W->moved == 1 && ay >= 28) {
-        change10(dy / 28, 0);
-        W->y -= dy / 28 * 28;
+        int steps = dy / 28;
+        change10(steps, 0);
+        W->y -= steps * 28;
     }
     if (W->moved == 2)
         power_drag(x);

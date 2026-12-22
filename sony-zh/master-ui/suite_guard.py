@@ -13,7 +13,7 @@ MIN_PASS = {
     'test_ttl10': 46, 'test_step': 16, 'test_drawer': 24, 'test_frames': 5,
     'test_v100_scroll': 10, 'test_v100_layers': 20, 'test_v100_ltdc': 35,
     'test_continuation': 9, 'test_local_focus': 16, 'test_gestures': 68,
-    'test_phase4a': 52, 'test_full_matrix': 134, 'test_phase6c': 13,
+    'test_phase4a': 52, 'test_full_matrix': 134, 'test_phase6c': 13, 'test_power_slide': 30, 'test_sony_mi_clamp': 3,
 }
 
 

@@ -30,4 +30,21 @@ static __attribute__((noinline)) char *write_decimal(char *t, unsigned n) {
 #define FOCAL_VALUES(F) F(24), F(28), F(35), F(50), F(70), F(80), F(105), F(135), F(200)
 enum { ZOOM_MAX = 9 };
 static unsigned zoom_index(unsigned z) { return z <= ZOOM_MAX ? z : 0; }
+
+// Shared Godox 2.4 GHz Multi/Gr RF command IDs & wire range constants.
+enum {
+    RF_MODE = 0xb1, RF_ZOOM = 0xb2, RF_GR_POWER = 0xbc,
+    RF_POWER = 0xbd, RF_COUNT = 0xbe, RF_HZ = 0xbf,
+    PWR_MIN = 20, PWR_MAX = 100, PWR_OFF = 255,
+    CNT_MIN = 1, CNT_MAX = 100, HZ_MIN = 1, HZ_MAX = 100,
+    ZOOM_UNSAVED = 15
+};
+static inline unsigned zpack_get(const uint8_t *p, unsigned i) {
+    return (p[i >> 1] >> ((i & 1) * 4)) & 15;
+}
+static inline void zpack_set(uint8_t *p, unsigned i, unsigned v) {
+    int s = (i & 1) * 4;
+    p[i >> 1] = (uint8_t)((p[i >> 1] & ~(15u << s)) | ((v & 15u) << s));
+}
+static inline int zpack_valid(unsigned z) { return z <= ZOOM_MAX || z == ZOOM_UNSAVED; }
 #endif
