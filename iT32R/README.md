@@ -1,20 +1,23 @@
 # iT32R V1.02 · X5 联动版 · Multi 主控与从属
 
-## Multi R42 更新
+## Multi R44 更新
 
-- **Gr 主控摘下转从属**。当 A 组开启、设为手动 M 且功率有效，灯体实际摘下并转入 A 组从属时，沿用当前 A 组功率。例如 A 组设为 1/32，摘下后就接着用 1/32。佳能、尼康、索尼和徕卡卡口也不再取上次从属功率。A 组关闭、设为 TTL、接收其他组或只在菜单切换时不适用。
-- **单灯 M 摘下**。从灯体检测到接触丢失到确认分离之间，底座最后一帧 TTL 指令可能使灯跳到 TTL。R42 在确认分离时恢复此前的 M 和功率。若恰在这段时间主动切 TTL，也可能保留 M。此前已经生效的 TTL 不受这项处理影响。
-- **X5F 和 X5O**。这两个底座的内嵌程序调整了分离时的手动功率交接，X5F 还调整了接触抖动时的处理。其他底座程序沿用 R41。摘下后收到有效无线 TTL 指令仍会切档，需要时可快速双击灯屏中央数值切回 M。
+- **休眠时造型灯保持熄灭**。灯体比相机先休眠时，底座的空闲通信可能让造型灯反复亮灭。R44 在后台探测期间保持熄灭。半按快门真正唤醒后，睡前开灯的恢复原档，睡前关灯的仍然关闭。这项改动针对通电待机，未验证断电重启后的记忆。
+- **佳能主控造型页可单独控制机顶 M**。从主控下拉菜单点灯泡，短按 M 开关机顶造型灯，在「亮度」里调节 1 至 10 档。即使 A 组关闭，M 仍可用。ALL 继续控制可用的远端组。
 
-本版为非官方改版固件。R42 的变化已做固件仿真，尚未实机验证接触时序、无线收发和出光。仓内构建源码仍对应 R40，不能直接复现 R42。 本次未证实解决 X5F 直插异常或佳能 R8 分离不闪。
+本次只改两款灯体，内嵌底座程序沿用 R42。
 
-**iT32R V1.02 · Multi R42 + TTL 1210 正式版**　[下载 ZIP](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/releases/multi-link-r42-20261227/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/main/releases/multi-link-r42-20261227/iT32R_V1.02.bin)
+本版为非官方改版固件。已做固件仿真，尚未实机验证灯光、唤醒时延、温升及无线收发。仓内构建源码仍对应 R40，不能直接复现 R44。
+
+先让灯体进入休眠，分别在睡前开启低档造型灯和关闭造型灯的状态下测试。确认休眠时保持熄灭，再半按快门并保持，观察唤醒后的开关和亮度。恰逢休眠切换时，首帧可能被拒，需要等待底座续传。短促点按或连续失答时的表现待实测。若前台任务阻塞超过整个探测期，造型灯仍可能重新点亮。
+
+**iT32R V1.02 · Multi R44 + TTL 1210 正式版**　[下载 ZIP](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/multi-link-r44-20261228/releases/multi-link-r44-20261228/iT32R-X5-Multi.zip) · [iT32R_V1.02.bin](https://raw.githubusercontent.com/ggssghatsys-beep/godox-low-power-firmware/multi-link-r44-20261228/releases/multi-link-r44-20261228/iT32R_V1.02.bin)
 
 仅适用于 iT32R X5 联动版。六卡口共用一份固件。 **iT32 与 iT32R 不可互刷。** [返回全部机型](../README.md#最新固件下载)
 
 [本机型截图](../screens/iT32R/) · [历史源码](source/) · [完整中文说明书](../docs/iT32R-使用说明书.md) · [固件校验](SHA256SUMS.txt) · [历史测试记录](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/checks.json)
 
-[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/main/releases/multi-link-r42-20261227) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [历史源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
+[发布说明](https://github.com/ggssghatsys-beep/godox-low-power-firmware/tree/multi-link-r44-20261228/releases/multi-link-r44-20261228) · [界面图集](../screens/iT32R/) · [离线图集](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Preview.html) · [历史待机核验记录](../sony-zh/diagnostics/IT32R-X5-STANDBY.md) · [历史源码包](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [重建说明](../sony-zh/master-ui/) · [固件校验](SHA256SUMS.txt)
 
 ## Multi R37 更新
 
