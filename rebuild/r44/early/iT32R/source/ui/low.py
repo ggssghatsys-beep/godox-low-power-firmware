@@ -1,0 +1,11 @@
+from ui.screens import *
+b=Board(sys.argv[1],2)
+b.set(0x20000af9,1)
+b.set(0x20000af6,100)
+b.u.mem_write(0x1000ff20,b'\x64'*17)
+b.scene(0)
+print('local',b.read(0x20000af8))
+capture(b,'LowPower')
+b.scene(1)
+b.check_rows(True)
+capture(b,'GrLow')

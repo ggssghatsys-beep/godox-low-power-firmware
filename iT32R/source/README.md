@@ -1,5 +1,7 @@
 # iT32R 固件源码
 
+[从两份原厂 BIN 重建通用版 R44](../../rebuild/r44/)。已有 R42 的用户也可使用[增量源码](../../iT32/source/r44/)。
+
 [Multi 联调 R8 正式版](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r8-20261216) · [重建源码](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Source-Rebuild.zip) · [模拟日志](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/download/multi-link-r8-20261216/Checks.zip)
 
 [TTL 1210 接收逻辑](../../sony-zh/master-ui/ttl10.c) · [协议回放](../../sony-zh/master-ui/test_ttl10.py)

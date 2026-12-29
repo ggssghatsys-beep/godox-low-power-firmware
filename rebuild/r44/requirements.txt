@@ -1,0 +1,7 @@
+ziglang==0.16.0
+unicorn==2.1.4
+Pillow==13.0.0
+capstone==5.0.7
+
+keystone-engine==0.9.2
+rapidfuzz==3.14.7

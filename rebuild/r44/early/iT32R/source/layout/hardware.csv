@@ -1,0 +1,72 @@
+0x1360,4,manual-wake 熄屏及拨轮触控按键唤醒和 LCD/PWM
+0x8386,32,it32-next-integration/encoder PC9及PC7原始拨轮采样优化
+0x8460,4,halfshutter-wake 拨轮与实体键活动计时
+0x84bc,4,manual-wake 熄屏及拨轮触控按键唤醒和 LCD/PWM
+0x96a0,4,manual-wake 熄屏及拨轮触控按键唤醒和 LCD/PWM
+0xa894,8,standby-fix 与 ttl-duplex/power 热靴中断及 PC13 去抖与采样
+0xa8b8,14,standby-fix 与 ttl-duplex/power 热靴中断及 PC13 去抖与采样
+0xaa5e,4,触屏采样及 EXTI4 活动上报和触摸唤醒
+0xaa7a,4,触屏采样及 EXTI4 活动上报和触摸唤醒
+0xaa8a,4,manual-wake 熄屏及拨轮触控按键唤醒和 LCD/PWM
+0xaaa2,4,manual-wake 熄屏及拨轮触控按键唤醒和 LCD/PWM
+0xc054,4,standby-fix 热靴触发及唤醒探测
+0xc0d2,4,standby-fix 热靴触发及唤醒探测
+0xc19e,4,standby-fix 热靴触发及唤醒探测
+0xc2d8,4,halfshutter-wake 试闪或闪光结束及无线接收和外设恢复的活动计时
+0xc7fc,4,standby-fix ready_green 就绪指示灯
+0x10b24,6,halfshutter-wake 装卸热靴及相机 B0 待机偏好
+0x10b42,4,halfshutter-wake 装卸热靴及相机 B0 待机偏好
+0x10c08,6,halfshutter-wake 装卸热靴及相机 B0 待机偏好
+0x10c2a,4,halfshutter-wake 装卸热靴及相机 B0 待机偏好
+0x10e2c,4,halfshutter-wake 装卸热靴及相机 B0 待机偏好
+0x12120,4,preset-page/entry MENU+SET组合键采样和唤醒，保留下拉卡片入口
+0x1219c,4,it32-remember 试闪与热靴活动记录及主循环延时写入造型灯亮度
+0x121e6,4,halfshutter-wake 拨轮与实体键活动计时
+0x12206,4,manual-wake 熄屏及拨轮触控按键唤醒和 LCD/PWM
+0x12550,4,manual-wake 熄屏及拨轮触控按键唤醒和 LCD/PWM
+0x13fa0,4,notification-policy 无线状态更新唤醒策略
+0x146a4,4,link/build_zoom_step 的屏幕待机扩展选项与计时必须同步退回原厂
+0x16faa,4,halfshutter-wake 关联的无线空闲计时分支
+0x17042,4,halfshutter-wake 试闪或闪光结束及无线接收和外设恢复的活动计时
+0x17854,4,it32-auto-off/unified 自动关机入口
+0x1c378,4,it32-remember 试闪与热靴活动记录及主循环延时写入造型灯亮度
+0x1cdf6,10,halfshutter-wake SPI2帧分派与测光唤醒
+0x1ce94,4,halfshutter-wake SPI2帧分派与测光唤醒
+0x1cf1c,4,halfshutter-wake SPI2帧分派与测光唤醒
+0x1ddf2,2,notification-policy 无线状态更新唤醒策略
+0x1dea8,2,notification-policy 无线状态更新唤醒策略
+0x1f1b8,4,link/build_zoom_step 的屏幕待机扩展选项与计时必须同步退回原厂
+0x1f1c8,6,link/build_zoom_step 的屏幕待机扩展选项与计时必须同步退回原厂
+0x1f280,4,link/build_zoom_step 的屏幕待机扩展选项与计时必须同步退回原厂
+0x216f2,4,it32_boot_credit 启动画面署名，保留原厂开机界面
+0x22e42,18,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x22eb6,4,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x22eea,3,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x22f28,4,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x22f3e,4,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x22f4a,4,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x22f74,16,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x23030,18,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x230c4,8,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x23102,4,standby-fix 与 unified 及 charge-standby 的 STOP 进入和退出及 RTC 与时钟恢复
+0x231bc,4,manual-wake 熄屏及拨轮触控按键唤醒和 LCD/PWM
+0x2321c,8,前台自动关机与暗屏待机及充电定时
+0x2328e,4,link/build_zoom_step 的屏幕待机扩展选项与计时必须同步退回原厂
+0x2331e,4,前台自动关机与暗屏待机及充电定时
+0x233ae,6,前台自动关机与暗屏待机及充电定时
+0x233c0,4,前台自动关机与暗屏待机及充电定时
+0x23d42,4,mounted-idle TIM6及主循环空闲调度
+0x248d4,4,触屏采样及 EXTI4 活动上报和触摸唤醒
+0x24f98,3,halfshutter-wake 试闪或闪光结束及无线接收和外设恢复的活动计时
+0x257c4,4,halfshutter-wake 关联的无线空闲计时分支
+0x257dc,4,halfshutter-wake 关联的无线空闲计时分支
+0x29acc,4,前台自动关机与暗屏待机及充电定时
+0x34966,4,link/build_zoom_step 的屏幕待机扩展选项与计时必须同步退回原厂
+0x49d6e,4,主循环无线轮询包装，退回原厂后造型灯远端队列可能不再发送
+0x49d7c,6,mounted-idle TIM6及主循环空闲调度
+0x49db2,3,it32-remember 试闪与热靴活动记录及主循环延时写入造型灯亮度
+0x4b56c,4,it32_boot_credit 启动画面署名，保留原厂开机界面
+0x4b57c,4,it32_boot_credit 启动画面署名，保留原厂开机界面
+0x50b76,6,link/build_zoom_step 的屏幕待机扩展选项与计时必须同步退回原厂
+0x50bda,4,link/build_zoom_step 的屏幕待机扩展选项与计时必须同步退回原厂
+0x50c16,4,link/build_zoom_step 的屏幕待机扩展选项与计时必须同步退回原厂
